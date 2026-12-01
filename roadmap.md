@@ -1,6 +1,6 @@
 # Roadmap — Backend integration
 
-1. [ ] Database choice confirmed (MongoDB Atlas URI vs Lovable Cloud) — waiting on user
+1. [x] Database: MongoDB Atlas chosen — waiting on MONGO_URI secret
 2. [ ] Owner Telegram ID + bot connection — waiting on user
 3. [ ] Telegram initData verification, Owner-only admin guard, sessions, login history
 4. [ ] Collections/schemas, indexes, server functions replacing in-memory stores (plans, settings, content, theme first so Admin→Mini App sync is real)
