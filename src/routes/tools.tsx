@@ -139,11 +139,7 @@ function ToolsPage() {
 
         {notice && <p role="status" className="glass rounded-xl p-2 text-center text-xs text-success">{notice}</p>}
 
-        <div className="flex items-center justify-between gap-2">
-          <Link to="/analytics" className="glass flex items-center gap-1 rounded-xl px-4 py-2.5 text-sm"><ChevronLeft className="size-4" /> Previous</Link>
-          <div className="text-center"><p className="text-sm">Page 6 of 6</p><div className="mt-1 flex justify-center gap-1.5">{[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className={`size-2 rounded-full ${i === 5 ? "bg-primary" : "bg-muted-foreground"}`} />)}</div></div>
-          <button onClick={save} className="btn-glow flex items-center gap-1 rounded-xl px-4 py-2.5 text-sm font-semibold">Save Settings <Check className="size-4" /></button>
-        </div>
+        <button onClick={save} className="btn-glow flex w-full items-center justify-center gap-1 rounded-xl px-4 py-3 text-sm font-semibold">Save Settings <Check className="size-4" /></button>
       </div>
     </main>
   );

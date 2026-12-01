@@ -39,7 +39,7 @@ function GroupsPage() {
     (g.name.toLowerCase().includes(q.toLowerCase()) || g.id.includes(q))), [groups, q, tab]);
   const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const cur = Math.min(page, pages);
-  const rows = filtered.slice((cur - 1) * PER_PAGE, cur * PER_PAGE);
+  const rows = filtered; void setPage;
   const allSel = filtered.length > 0 && filtered.every((g) => selected.has(g.id));
 
   const toggle = (id: string) => { const s = new Set(selected); s.has(id) ? s.delete(id) : s.add(id); setSelected(s); };
@@ -118,11 +118,6 @@ function GroupsPage() {
           ))}
         </section>
 
-        <div className="flex items-center justify-between gap-2">
-          <button disabled={cur <= 1} onClick={() => setPage(cur - 1)} className="glass flex items-center gap-1 rounded-xl px-4 py-2.5 text-sm disabled:opacity-40"><ChevronLeft className="size-4" /> Previous</button>
-          <span className="text-sm">Page {cur} of {pages.toLocaleString()}</span>
-          <button disabled={cur >= pages} onClick={() => setPage(cur + 1)} className="btn-glow flex items-center gap-1 rounded-xl px-4 py-2.5 text-sm disabled:opacity-40">Next <ChevronRight className="size-4" /></button>
-        </div>
       </div>
 
       {editing && <EditDialog group={editing} isNew={isNew} onClose={() => setEditing(null)} onSave={save} />}

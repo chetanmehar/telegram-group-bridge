@@ -168,11 +168,6 @@ function SchedulePage() {
           </table>
         </section>
 
-        <div className="flex items-center justify-between gap-2">
-          <Link to="/accounts" className="glass flex items-center gap-1 rounded-xl px-4 py-2.5 text-sm"><ChevronLeft className="size-4" /> Previous</Link>
-          <div className="text-center"><p className="text-sm">Page 3 of 6</p><div className="mt-1 flex justify-center gap-1.5">{[0, 1, 2, 3, 4].map((i) => <span key={i} className={`size-2 rounded-full ${i === 2 ? "bg-primary" : "bg-muted-foreground"}`} />)}</div></div>
-          <Link to="/settings" className="btn-glow flex items-center gap-1 rounded-xl px-4 py-2.5 text-sm">Next <ChevronRight className="size-4" /></Link>
-        </div>
       </div>
     </main>
   );
