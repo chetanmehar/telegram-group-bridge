@@ -58,3 +58,4 @@ use the editor.
 - users collection is snake_case (user's spec); others keep telegramId. Owner user edits only via /api/admin/users (validated + logged).
 - User writes call requireActiveUser so bans apply instantly; wallets is the balance source, users.wallet_balance a mirror.
 - Browser /api calls go through src/lib/api-client.ts (Telegram initData sign-in; useMe polls 15s for sync).
+- Billing: pure rules in src/lib/backend/billing.ts (tested), DB ops in billing.server.ts; pages use /api routes only. Wallet receives only verified money (Stars webhook, HMAC webhook, Owner manual check). Expiry runs lazily via processExpiries (no timers on Workers). Withdrawals pending→processing→completed/rejected, status-guarded. Gateway secrets referenced by env name only.

@@ -1,11 +1,11 @@
 # Roadmap — Backend integration
 
-1. [ ] MONGO_URI + TELEGRAM_BOT_TOKEN not yet added (user declined form)
-2. [x] Owner Telegram ID saved server-side (OWNER_TELEGRAM_ID); bot token still needed for initData checks
-3. [x] initData verification, Owner guard, sessions, login history (needs TELEGRAM_BOT_TOKEN to sign in)
-4. [~] Collections/schemas, indexes, APIs done; next: wire pages replacing in-memory stores (plans, settings, content, theme first so Admin→Mini App sync is real)
-5. [x] Users Management on MongoDB (Owner APIs, ban/deactivate gate, plan/limits, wallet adjust, histories) — live DB test waits on MONGO_URI
-6. [ ] Wallet (atomic, approvals, withdrawal requests + Owner approval), groups, referrals, notifications, support, scheduler, logs, backups
-7. [ ] Payment provider verification + webhooks — waiting on provider choice
-8. [ ] Forwarding engine — needs separate worker service for Telegram user accounts
-9. [ ] Full browser test pass, desktop + mobile
+1. [ ] MONGO_URI + TELEGRAM_BOT_TOKEN not yet added (blocks all live DB/Telegram tests)
+2. [x] Owner ID, initData verification, sessions (Step 1–2)
+3. [x] Users Management on MongoDB (Step 2)
+4. [~] Step 3 Plans/Subscriptions/Wallet/Payments/Withdrawals — APIs done; Mini App wallet page wiring in progress
+5. [ ] Step 4 Groups · 5 Accounts · 6 Forwarding engine (needs separate always-on worker, not Workers runtime)
+6. [ ] Step 7 Referrals · 8 Broadcasts · 9 Content · 10 App Settings · 11 Theme · 12 Notifications
+7. [ ] Step 13 Support · 14 Scheduler (persistent worker) · 15 Security · 16 Logs · 17 Backups · 18 Integrations
+8. [ ] Step 19 Mini App sync for all pages · 20 audit · 21 full test pass
+9. [ ] Step 22 GitHub/Koyeb docs (note: app runs on Workers runtime; Koyeb needs a Node adapter or a separate worker)
