@@ -18,7 +18,7 @@ const sections = [
   { l: "Plans & Subscription", I: Crown, to: "/admin/plans" }, { l: "Wallet & Payments", I: Wallet, to: "/admin/wallet" }, { l: "Groups & Channels", I: Megaphone, to: "/admin/groups" },
   { l: "Forwarding Control", I: Send, to: "/admin/forwarding" }, { l: "Accounts Management", I: Database, to: "/admin/accounts" }, { l: "Referral & Rewards", I: Gift, to: "/admin/referrals" },
   { l: "Broadcast & Messages", I: Radio, to: "/admin/broadcasts" }, { l: "Content & Templates", I: Image, to: "/admin/content" }, { l: "App Settings", I: Settings, to: "/admin/app-settings" },
-  { l: "Appearance & Theme", I: Palette, to: "/admin/appearance" }, { l: "Admin & Permissions", I: ShieldCheck }, { l: "Logs & Reports", I: BarChart3 },
+  { l: "Appearance & Theme", I: Palette, to: "/admin/appearance" }, { l: "Notifications Center", I: Bell, to: "/admin/notifications" }, { l: "Admin & Permissions", I: ShieldCheck }, { l: "Logs & Reports", I: BarChart3 },
   { l: "Database & Backup", I: Database }, { l: "API & Integrations", I: Link2 },
 ] as const;
 const stats = [
@@ -34,7 +34,7 @@ const series = [
 ];
 const actions = [
   { l: "Add User", I: UserPlus, to: "/users" }, { l: "Add Plan", I: Crown, to: "/admin/plans" }, { l: "Add Balance", I: Wallet, to: "/users" }, { l: "Broadcast", I: Send, to: "/admin/broadcasts" },
-  { l: "Edit Settings", I: Settings, to: "/admin/app-settings" }, { l: "Manage Groups", I: Users, to: "/admin/groups" }, { l: "Push Notice", I: Bell }, { l: "System Tools", I: Wrench },
+  { l: "Edit Settings", I: Settings, to: "/admin/app-settings" }, { l: "Manage Groups", I: Users, to: "/admin/groups" }, { l: "Push Notice", I: Bell, to: "/admin/notifications" }, { l: "System Tools", I: Wrench },
 ] as const;
 const activities = [
   ["New user added: @Rahul123", "2 min ago"], ["Plan updated: Pro Plan (₹499)", "6 min ago"], ["Balance added: ₹1,000 (User: @AmitX)", "8 min ago"],

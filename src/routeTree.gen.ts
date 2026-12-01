@@ -31,6 +31,7 @@ import { Route as AdminBroadcastsRouteImport } from './routes/admin_.broadcasts'
 import { Route as AdminContentRouteImport } from './routes/admin_.content'
 import { Route as AdminForwardingRouteImport } from './routes/admin_.forwarding'
 import { Route as AdminGroupsRouteImport } from './routes/admin_.groups'
+import { Route as AdminNotificationsRouteImport } from './routes/admin_.notifications'
 import { Route as AdminPlansRouteImport } from './routes/admin_.plans'
 import { Route as AdminReferralsRouteImport } from './routes/admin_.referrals'
 import { Route as AdminWalletRouteImport } from './routes/admin_.wallet'
@@ -145,6 +146,11 @@ const AdminGroupsRoute = AdminGroupsRouteImport.update({
   path: '/admin/groups',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminNotificationsRoute = AdminNotificationsRouteImport.update({
+  id: '/admin_/notifications',
+  path: '/admin/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminPlansRoute = AdminPlansRouteImport.update({
   id: '/admin_/plans',
   path: '/admin/plans',
@@ -184,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/admin/content': typeof AdminContentRoute
   '/admin/forwarding': typeof AdminForwardingRoute
   '/admin/groups': typeof AdminGroupsRoute
+  '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/referrals': typeof AdminReferralsRoute
   '/admin/wallet': typeof AdminWalletRoute
@@ -211,6 +218,7 @@ export interface FileRoutesByTo {
   '/admin/content': typeof AdminContentRoute
   '/admin/forwarding': typeof AdminForwardingRoute
   '/admin/groups': typeof AdminGroupsRoute
+  '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/referrals': typeof AdminReferralsRoute
   '/admin/wallet': typeof AdminWalletRoute
@@ -239,6 +247,7 @@ export interface FileRoutesById {
   '/admin_/content': typeof AdminContentRoute
   '/admin_/forwarding': typeof AdminForwardingRoute
   '/admin_/groups': typeof AdminGroupsRoute
+  '/admin_/notifications': typeof AdminNotificationsRoute
   '/admin_/plans': typeof AdminPlansRoute
   '/admin_/referrals': typeof AdminReferralsRoute
   '/admin_/wallet': typeof AdminWalletRoute
@@ -268,6 +277,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/forwarding'
     | '/admin/groups'
+    | '/admin/notifications'
     | '/admin/plans'
     | '/admin/referrals'
     | '/admin/wallet'
@@ -295,6 +305,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/forwarding'
     | '/admin/groups'
+    | '/admin/notifications'
     | '/admin/plans'
     | '/admin/referrals'
     | '/admin/wallet'
@@ -322,6 +333,7 @@ export interface FileRouteTypes {
     | '/admin_/content'
     | '/admin_/forwarding'
     | '/admin_/groups'
+    | '/admin_/notifications'
     | '/admin_/plans'
     | '/admin_/referrals'
     | '/admin_/wallet'
@@ -350,6 +362,7 @@ export interface RootRouteChildren {
   AdminContentRoute: typeof AdminContentRoute
   AdminForwardingRoute: typeof AdminForwardingRoute
   AdminGroupsRoute: typeof AdminGroupsRoute
+  AdminNotificationsRoute: typeof AdminNotificationsRoute
   AdminPlansRoute: typeof AdminPlansRoute
   AdminReferralsRoute: typeof AdminReferralsRoute
   AdminWalletRoute: typeof AdminWalletRoute
@@ -511,6 +524,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminGroupsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/notifications': {
+      id: '/admin_/notifications'
+      path: '/admin/notifications'
+      fullPath: '/admin/notifications'
+      preLoaderRoute: typeof AdminNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/plans': {
       id: '/admin_/plans'
       path: '/admin/plans'
@@ -558,6 +578,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminContentRoute: AdminContentRoute,
   AdminForwardingRoute: AdminForwardingRoute,
   AdminGroupsRoute: AdminGroupsRoute,
+  AdminNotificationsRoute: AdminNotificationsRoute,
   AdminPlansRoute: AdminPlansRoute,
   AdminReferralsRoute: AdminReferralsRoute,
   AdminWalletRoute: AdminWalletRoute,

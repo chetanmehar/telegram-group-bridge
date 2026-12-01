@@ -21,4 +21,6 @@
 - [x] Verify saved settings, disabled pages, limits, reset and mobile layout (59 tests and desktop/mobile browser flow passed).
 - [x] Appearance & Theme Manager with shared draft/apply styling, identity, local image previews and mobile/desktop full-app preview.
 - [x] Verify theme application, draft isolation, presets, reset, uploads and desktop/mobile layouts (52 tests and browser workflows passed).
+- [x] Notifications Center Manager: templates shared with Mini App, audience/media previews, schedules, alerts and reports.
+- [x] Verify notification targeting, template synchronization, pin/read state and desktop/mobile flows.
 - [ ] Remaining admin pages one by one — awaiting their feature lists / references.
