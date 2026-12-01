@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Wallet, Crown, Bell, User, Plus, Upload, Clock, CreditCard, ArrowDown, ArrowUp, Landmark, Check, Send, Info, ShieldCheck, Headphones, IndianRupee, ArrowRight } from "lucide-react";
+import { Wallet, Crown, Bell, User, Plus, Clock, CreditCard, ArrowDown, ArrowUp, Check, Send, Info, Headphones, IndianRupee, ArrowRight } from "lucide-react";
 import { AppMenu } from "@/components/AppMenu";
 import { PayLogo } from "@/components/PayLogo";
 
@@ -8,9 +8,9 @@ export const Route = createFileRoute("/wallet")({
   head: () => ({
     meta: [
       { title: "Wallet & Payments — Yonic Forward Pro" },
-      { name: "description", content: "Add balance, withdraw funds and view transaction history." },
+      { name: "description", content: "Add balance and view transaction history." },
       { property: "og:title", content: "Wallet & Payments — Yonic Forward Pro" },
-      { property: "og:description", content: "Add balance, withdraw funds and view transaction history." },
+      { property: "og:description", content: "Add balance and view transaction history." },
     ],
   }),
   component: WalletPage,
@@ -34,8 +34,6 @@ function WalletPage() {
   const [amt, setAmt] = useState(999);
   const [custom, setCustom] = useState("");
   const [method, setMethod] = useState("Telegram Stars");
-  const [wAmt, setWAmt] = useState("");
-  const [wMethod, setWMethod] = useState("USDT (TRC20)");
   const [notice, setNotice] = useState("");
   const balance = 4850;
   const box = "glass rounded-2xl p-3";
@@ -44,12 +42,6 @@ function WalletPage() {
     if (!v || v < 1) return setNotice("Enter a valid amount");
     setNotice(`${inr(v)} via ${method}: payment is not connected yet`);
   };
-  const withdraw = () => {
-    const v = Number(wAmt);
-    if (!v || v < 200) return setNotice("Minimum withdraw is ₹200");
-    if (v > balance) return setNotice("Amount is more than your wallet balance");
-    setNotice("Withdrawals are not connected yet");
-  };
 
   return (
     <main className="min-h-screen bg-app px-3 py-4 text-foreground">
@@ -57,19 +49,19 @@ function WalletPage() {
         <header className="flex items-center gap-3">
           <AppMenu />
           <Wallet className="size-9 shrink-0" />
-          <div className="min-w-0 flex-1"><h1 className="truncate text-lg font-black italic">Wallet & Payments</h1><p className="truncate text-[10px] text-muted-foreground">Add Balance, Manage Funds, View History & Withdraw</p></div>
+          <div className="min-w-0 flex-1"><h1 className="truncate text-lg font-black italic">Wallet & Payments</h1><p className="truncate text-[10px] text-muted-foreground">Add Balance, Manage Funds & View History</p></div>
           <span className="flex items-center gap-1 rounded-full border border-gold px-2 py-1 text-xs font-bold"><Crown className="size-4 text-gold" /> PRO</span>
           <Bell className="size-5 shrink-0" /><User className="size-5 shrink-0" />
         </header>
 
         <nav className="flex gap-1.5 overflow-x-auto">
-          {([["My Wallet", Wallet], ["Add Balance", Plus], ["Withdraw", Upload], ["Transactions", Clock], ["Payment Methods", CreditCard]] as const).map(([k, I]) => (
+          {([["My Wallet", Wallet], ["Add Balance", Plus], ["Transactions", Clock], ["Payment Methods", CreditCard]] as const).map(([k, I]) => (
             <button key={k} onClick={() => setTab(k)} className={`flex shrink-0 items-center gap-1 rounded-xl px-3 py-2 text-[11px] ${tab === k ? "btn-glow" : "glass"}`}><I className="size-4" />{k}</button>
           ))}
         </nav>
 
-        <div className="grid grid-cols-2 gap-2">
-          {[{ l: "Wallet Balance", v: balance, I: Wallet, c: "border-sky-400" }, { l: "Total Added", v: 12000, I: ArrowDown, c: "border-success" }, { l: "Total Spent", v: 7150, I: ArrowUp, c: "border-destructive" }, { l: "Total Withdrawn", v: 0, I: Landmark, c: "border-primary" }].map(({ l, v, I, c }) => (
+        <div className="grid grid-cols-3 gap-2">
+          {[{ l: "Wallet Balance", v: balance, I: Wallet, c: "border-sky-400" }, { l: "Total Added", v: 12000, I: ArrowDown, c: "border-success" }, { l: "Total Spent", v: 7150, I: ArrowUp, c: "border-destructive" }].map(({ l, v, I, c }) => (
             <div key={l} className={`glass flex items-center gap-2 rounded-2xl border p-2.5 ${c}`}><I className="size-7 shrink-0" /><div className="min-w-0"><p className="text-[10px] text-muted-foreground">{l}</p><p className="truncate text-base font-black">{inr(v)}</p></div></div>
           ))}
         </div>
@@ -96,14 +88,6 @@ function WalletPage() {
           ))}</div>
         </section>
 
-        <section className={box}>
-          <p className="mb-2 flex items-center gap-1.5 font-semibold"><Upload className="size-4" /> Withdraw Funds</p>
-          <p className="mb-1 text-xs">Withdraw Amount (₹)</p>
-          <label className="flex items-center gap-1 rounded-xl border border-border bg-input px-2"><IndianRupee className="size-4" /><input aria-label="Withdraw Amount" inputMode="numeric" value={wAmt} onChange={(e) => setWAmt(e.target.value.replace(/\D/g, ""))} placeholder="Enter amount (Min ₹200)" className="w-full bg-transparent py-2 text-xs outline-hidden" /><button onClick={() => setWAmt(String(balance))} className="btn-glow rounded-md px-2 text-[10px]">Max</button></label>
-          <p className="mb-1 mt-2 text-xs">Withdraw Method</p>
-          <div className="flex items-center gap-2"><PayLogo name={wMethod} size={30} /><select aria-label="Withdraw Method" value={wMethod} onChange={(e) => setWMethod(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-border bg-input px-2 py-2 text-xs">{["USDT (TRC20)", "USDT (BEP20)"].map((m) => <option key={m}>{m}</option>)}</select></div>
-          <button onClick={withdraw} className="btn-glow mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold"><Send className="size-4" />Request Withdraw</button>
-        </section>
 
         {notice && <p role="status" className="glass rounded-xl p-2 text-center text-xs text-gold">{notice}</p>}
 
@@ -123,20 +107,16 @@ function WalletPage() {
           </table>
         </section>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div>
           <section className={box}>
             <p className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold"><Info className="size-4" /> Payment Info</p>
             {["Instant Balance Update", "Multiple Payment Methods", "Secure & Encrypted Payments", "24×7 Payment Support"].map((t) => <p key={t} className="flex items-center gap-1 text-[10px]"><Check className="size-3.5 shrink-0 text-success" />{t}</p>)}
-          </section>
-          <section className={box}>
-            <p className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold"><ShieldCheck className="size-4" /> Withdraw Rules</p>
-            {["Minimum Withdraw: ₹200", "Processing Time: 5 – 30 Minutes", "Methods: USDT (TRC20/BEP20)", "Only Verified Users Can Withdraw"].map((t) => <p key={t} className="flex items-center gap-1 text-[10px]"><Check className="size-3.5 shrink-0 text-success" />{t}</p>)}
           </section>
         </div>
 
         <section className={`${box} text-center`}>
           <p className="flex items-center justify-center gap-1.5 font-semibold"><Headphones className="size-4" /> Need Help?</p>
-          <p className="my-1 text-xs text-muted-foreground">Payment or Withdraw Issue?</p>
+          <p className="my-1 text-xs text-muted-foreground">Payment Issue?</p>
           <button onClick={() => setNotice("Support contact is not set up yet")} className="btn-glow inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold"><Send className="size-4" />Contact Support</button>
         </section>
       </div>
