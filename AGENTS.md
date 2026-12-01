@@ -55,6 +55,6 @@ use the editor.
 - MongoDB uses the official driver with one client per request (Workers can't reuse sockets across requests); never cache data in server memory.
 - Owner status is recomputed from OWNER_TELEGRAM_ID on every request; sessions are HMAC-signed from verified Telegram initData only. Never store or trust an owner role.
 - Money collections (wallets, transactions, payments, withdrawals) are written only via atomic endpoints with idempotency keys and status-guarded updates, never generic CRUD.
-- The users collection uses snake_case fields (telegram_id, account_status, subscription_id, forwarding_limits…) as the user specified; other collections keep telegramId. Owner user changes go only through /api/admin/users routes (users is not generic CRUD) so every action is validated and logged.
-- Protected user writes call requireActiveUser (re-reads account_status from MongoDB) so bans/deactivation apply immediately; wallets collection stays the balance source of truth, users.wallet_balance is a mirror.
-- Browser calls /api via src/lib/api-client.ts, which signs in only with Telegram initData; useMe polls every 15s for Admin→Mini App sync.
+- users collection is snake_case (user's spec); others keep telegramId. Owner user edits only via /api/admin/users (validated + logged).
+- User writes call requireActiveUser so bans apply instantly; wallets is the balance source, users.wallet_balance a mirror.
+- Browser /api calls go through src/lib/api-client.ts (Telegram initData sign-in; useMe polls 15s for sync).
