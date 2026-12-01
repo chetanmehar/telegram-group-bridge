@@ -11,4 +11,6 @@
 - [x] Verify forwarding task validation, Telegram wait safety and desktop/mobile controls (22 tests and browser flow passed).
 - [x] Admin Accounts Management: sample catalogue, add/edit, metadata import/export, assignments, forwarding controls, tools and history.
 - [x] Verify accounts validation, bulk edits, assignments and desktop/mobile workflows (19 tests and browser flows passed).
+- [x] Referral Manager and shared Mini App commission/bonus settings, requests and reports.
+- [x] Verify settings synchronization, request decisions and mobile layouts (22 tests and browser workflows passed).
 - [ ] Remaining admin pages one by one — awaiting their feature lists / references.

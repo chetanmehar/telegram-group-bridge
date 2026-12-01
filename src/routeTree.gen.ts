@@ -28,6 +28,7 @@ import { Route as AdminAccountsRouteImport } from './routes/admin_.accounts'
 import { Route as AdminForwardingRouteImport } from './routes/admin_.forwarding'
 import { Route as AdminGroupsRouteImport } from './routes/admin_.groups'
 import { Route as AdminPlansRouteImport } from './routes/admin_.plans'
+import { Route as AdminReferralsRouteImport } from './routes/admin_.referrals'
 import { Route as AdminWalletRouteImport } from './routes/admin_.wallet'
 
 const IndexRoute = IndexRouteImport.update({
@@ -125,6 +126,11 @@ const AdminPlansRoute = AdminPlansRouteImport.update({
   path: '/admin/plans',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminReferralsRoute = AdminReferralsRouteImport.update({
+  id: '/admin_/referrals',
+  path: '/admin/referrals',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminWalletRoute = AdminWalletRouteImport.update({
   id: '/admin_/wallet',
   path: '/admin/wallet',
@@ -151,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/admin/forwarding': typeof AdminForwardingRoute
   '/admin/groups': typeof AdminGroupsRoute
   '/admin/plans': typeof AdminPlansRoute
+  '/admin/referrals': typeof AdminReferralsRoute
   '/admin/wallet': typeof AdminWalletRoute
 }
 export interface FileRoutesByTo {
@@ -173,6 +180,7 @@ export interface FileRoutesByTo {
   '/admin/forwarding': typeof AdminForwardingRoute
   '/admin/groups': typeof AdminGroupsRoute
   '/admin/plans': typeof AdminPlansRoute
+  '/admin/referrals': typeof AdminReferralsRoute
   '/admin/wallet': typeof AdminWalletRoute
 }
 export interface FileRoutesById {
@@ -196,6 +204,7 @@ export interface FileRoutesById {
   '/admin_/forwarding': typeof AdminForwardingRoute
   '/admin_/groups': typeof AdminGroupsRoute
   '/admin_/plans': typeof AdminPlansRoute
+  '/admin_/referrals': typeof AdminReferralsRoute
   '/admin_/wallet': typeof AdminWalletRoute
 }
 export interface FileRouteTypes {
@@ -220,6 +229,7 @@ export interface FileRouteTypes {
     | '/admin/forwarding'
     | '/admin/groups'
     | '/admin/plans'
+    | '/admin/referrals'
     | '/admin/wallet'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -242,6 +252,7 @@ export interface FileRouteTypes {
     | '/admin/forwarding'
     | '/admin/groups'
     | '/admin/plans'
+    | '/admin/referrals'
     | '/admin/wallet'
   id:
     | '__root__'
@@ -264,6 +275,7 @@ export interface FileRouteTypes {
     | '/admin_/forwarding'
     | '/admin_/groups'
     | '/admin_/plans'
+    | '/admin_/referrals'
     | '/admin_/wallet'
   fileRoutesById: FileRoutesById
 }
@@ -287,6 +299,7 @@ export interface RootRouteChildren {
   AdminForwardingRoute: typeof AdminForwardingRoute
   AdminGroupsRoute: typeof AdminGroupsRoute
   AdminPlansRoute: typeof AdminPlansRoute
+  AdminReferralsRoute: typeof AdminReferralsRoute
   AdminWalletRoute: typeof AdminWalletRoute
 }
 
@@ -425,6 +438,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPlansRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/referrals': {
+      id: '/admin_/referrals'
+      path: '/admin/referrals'
+      fullPath: '/admin/referrals'
+      preLoaderRoute: typeof AdminReferralsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/wallet': {
       id: '/admin_/wallet'
       path: '/admin/wallet'
@@ -455,6 +475,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminForwardingRoute: AdminForwardingRoute,
   AdminGroupsRoute: AdminGroupsRoute,
   AdminPlansRoute: AdminPlansRoute,
+  AdminReferralsRoute: AdminReferralsRoute,
   AdminWalletRoute: AdminWalletRoute,
 }
 export const routeTree = rootRouteImport
