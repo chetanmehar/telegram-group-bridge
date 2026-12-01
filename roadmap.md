@@ -1,29 +1,10 @@
-- [x] Add sample Referral & Rewards page with commission levels, referral history and milestone bonuses.
-- [x] Place Referral and Notifications immediately below Wallet in the menu.
-- [x] Verify sharing, filters, navigation and responsive layouts.
-- [x] Add supplied Telegram bot link to referral preview and copy/share actions; referral tracking remains unconnected.
-- [x] Keep referral withdrawals absent, as confirmed by the user.
-- [x] Owner Admin Panel dashboard at /admin
-- [x] Admin Plans & Subscription Manager
-- [x] Admin Wallet & Payments Manager
-- [x] Admin Groups & Channels Manager; disabled or blocked groups unavailable in Mini App forwarding, CSV and bulk actions verified.
-- [x] Admin Forwarding Control Center: sample task monitor, creation, controls, logs, settings and analytics.
-- [x] Verify forwarding task validation, Telegram wait safety and desktop/mobile controls (22 tests and browser flow passed).
-- [x] Admin Accounts Management: sample catalogue, add/edit, metadata import/export, assignments, forwarding controls, tools and history.
-- [x] Verify accounts validation, bulk edits, assignments and desktop/mobile workflows (19 tests and browser flows passed).
-- [x] Referral Manager and shared Mini App commission/bonus settings, requests and reports.
-- [x] Verify settings synchronization, request decisions and mobile layouts (22 tests and browser workflows passed).
-- [x] Broadcast Manager: eligible audiences, composer/media/buttons, templates, drafts, schedule/repeat and sample reports.
-- [x] Verify bot-contact eligibility and broadcast workflows on desktop/mobile (22 tests and browser workflows passed).
-- [x] Content & Templates Manager: messages, buttons, labels, local media, static pages, variables and preview/publish.
-- [x] Verify published Welcome Message / Button Link synchronization, template chooser, images, static pages and desktop/mobile controls (19 tests and browser flows passed).
-- [x] App Settings Manager with shared Mini App configuration, feature gates, limits and maintenance.
-- [x] Verify saved settings, disabled pages, limits, reset and mobile layout (59 tests and desktop/mobile browser flow passed).
-- [x] Appearance & Theme Manager with shared draft/apply styling, identity, local image previews and mobile/desktop full-app preview.
-- [x] Verify theme application, draft isolation, presets, reset, uploads and desktop/mobile layouts (52 tests and browser workflows passed).
-- [x] Notifications Center Manager: templates shared with Mini App, audience/media previews, schedules, alerts and reports.
-- [x] Verify notification targeting, template synchronization, pin/read state and desktop/mobile flows.
-- [x] Support & Help Desk Manager with tickets, replies, FAQ, settings, auto/canned replies shared with Mini App.
-- [x] Scheduler & Automation Manager shared with Mini App scheduler.
-- [x] System Security & Owner Control page (single Owner).
-- [ ] Remaining admin pages one by one — awaiting their feature lists / references.
+# Roadmap — Backend integration
+
+1. [ ] Database choice confirmed (MongoDB Atlas URI vs Lovable Cloud) — waiting on user
+2. [ ] Owner Telegram ID + bot connection — waiting on user
+3. [ ] Telegram initData verification, Owner-only admin guard, sessions, login history
+4. [ ] Collections/schemas, indexes, server functions replacing in-memory stores (plans, settings, content, theme first so Admin→Mini App sync is real)
+5. [ ] Users, wallet (atomic, approvals), groups, referrals, notifications, support, scheduler, logs, backups
+6. [ ] Payment provider verification + webhooks — waiting on provider choice
+7. [ ] Forwarding engine — needs separate worker service for Telegram user accounts
+8. [ ] Full browser test pass, desktop + mobile
