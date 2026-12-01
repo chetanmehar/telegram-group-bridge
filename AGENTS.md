@@ -37,7 +37,7 @@ use the editor.
 - Admin and Mini App referral previews share referral-store settings; prospective rates and bonuses update immediately while recorded earnings retain their original amounts, and sample approvals never credit money.
 - Owner Admin Panel lives at /admin with its own sidebar; sections without a page yet show a 'coming next' notice instead of fake controls.
 - Admin and Mini App share plan data through src/lib/plan-store.ts (in-memory store) so admin price edits show in the Mini App; swap its internals for the backend later.
-- Admin wallet and Mini App wallet share src/lib/wallet-store.ts (in-memory); deposits need owner approval before crediting; no withdrawal flows by owner rule.
+- Admin wallet and Mini App wallet share src/lib/wallet-store.ts (in-memory); deposits need owner approval before crediting; withdrawals are allowed (owner reversed earlier ban) and must go through Owner approval with atomic balance holds.
 - Admin and Mini App group selectors share the validated in-memory group-store catalogue; every forwarding selector filters both active status and forwarding permission so owner-disabled records cannot be selected. Join/source settings are drafts only, not Telegram operations.
 - Forwarding Control uses browser-safe forwarding-demo helpers for validated sample tasks, transitions and draft settings; provider timing helpers take actual API intervals and FloodWait timestamps, and no presentation action sends messages.
 - Owner Accounts Management uses validated in-memory metadata in accounts-demo; imports never accept credentials or session payloads, and login, verification, session renewal and reconnect tools remain unavailable until authenticated Telegram services exist.
@@ -48,6 +48,6 @@ use the editor.
 - Support Help Desk (/admin/support) and Mini App /support share the validated in-memory support-store (tickets, FAQs, canned/auto replies, support settings); admin replies show in the Mini App only and are never claimed as Telegram deliveries until authenticated services exist.
 - Scheduler & Automation (/admin/scheduler) and Mini App /schedule share the validated in-memory scheduler-store; the Owner sees every user's tasks, stopped tasks cannot resume, and no task ever runs or sends until authenticated services exist.
 - Security page (/admin/security) uses security-demo helpers; login, 2FA, sessions, API keys and IP enforcement stay disabled/labelled until real Owner auth exists, while maintenance, lockdown and settings backup act on the in-memory stores.
-- Logs & Reports (/admin/logs) uses sample logs-demo data; withdrawal logs are omitted per the no-withdrawals owner rule, and exports cover the filtered rows.
+- Logs & Reports (/admin/logs) uses sample logs-demo data; withdrawal logs to be added with the withdrawal workflow, and exports cover the filtered rows.
 - Database & Backup (/admin/database) uses db-demo sample collections; restore is blocked until a backup newer than the last data change exists, and MongoDB stays labelled not connected.
 - API & Integrations (/admin/integrations) edits only non-secret config (HTTPS URLs, toggles, limits, webhooks) via integrations-demo; API keys are never entered or shown in the browser and must live in server-side secrets once the backend exists.
