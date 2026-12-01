@@ -38,3 +38,4 @@ use the editor.
 - Admin and Mini App share plan data through src/lib/plan-store.ts (in-memory store) so admin price edits show in the Mini App; swap its internals for the backend later.
 - Admin wallet and Mini App wallet share src/lib/wallet-store.ts (in-memory); deposits need owner approval before crediting; no withdrawal flows by owner rule.
 - Admin and Mini App group selectors share the validated in-memory group-store catalogue; every forwarding selector filters both active status and forwarding permission so owner-disabled records cannot be selected. Join/source settings are drafts only, not Telegram operations.
+- Forwarding Control uses browser-safe forwarding-demo helpers for validated sample tasks, transitions and draft settings; provider timing helpers take actual API intervals and FloodWait timestamps, and no presentation action sends messages.

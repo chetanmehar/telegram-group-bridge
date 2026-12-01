@@ -7,4 +7,6 @@
 - [x] Admin Plans & Subscription Manager
 - [x] Admin Wallet & Payments Manager
 - [x] Admin Groups & Channels Manager; disabled or blocked groups unavailable in Mini App forwarding, CSV and bulk actions verified.
+- [x] Admin Forwarding Control Center: sample task monitor, creation, controls, logs, settings and analytics.
+- [x] Verify forwarding task validation, Telegram wait safety and desktop/mobile controls (22 tests and browser flow passed).
 - [ ] Remaining admin pages one by one — awaiting their feature lists / references.
