@@ -49,3 +49,4 @@ use the editor.
 - Scheduler & Automation (/admin/scheduler) and Mini App /schedule share the validated in-memory scheduler-store; the Owner sees every user's tasks, stopped tasks cannot resume, and no task ever runs or sends until authenticated services exist.
 - Security page (/admin/security) uses security-demo helpers; login, 2FA, sessions, API keys and IP enforcement stay disabled/labelled until real Owner auth exists, while maintenance, lockdown and settings backup act on the in-memory stores.
 - Logs & Reports (/admin/logs) uses sample logs-demo data; withdrawal logs are omitted per the no-withdrawals owner rule, and exports cover the filtered rows.
+- Database & Backup (/admin/database) uses db-demo sample collections; restore is blocked until a backup newer than the last data change exists, and MongoDB stays labelled not connected.

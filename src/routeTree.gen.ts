@@ -29,6 +29,7 @@ import { Route as AdminAppSettingsRouteImport } from './routes/admin_.app-settin
 import { Route as AdminAppearanceRouteImport } from './routes/admin_.appearance'
 import { Route as AdminBroadcastsRouteImport } from './routes/admin_.broadcasts'
 import { Route as AdminContentRouteImport } from './routes/admin_.content'
+import { Route as AdminDatabaseRouteImport } from './routes/admin_.database'
 import { Route as AdminForwardingRouteImport } from './routes/admin_.forwarding'
 import { Route as AdminGroupsRouteImport } from './routes/admin_.groups'
 import { Route as AdminLogsRouteImport } from './routes/admin_.logs'
@@ -140,6 +141,11 @@ const AdminContentRoute = AdminContentRouteImport.update({
   path: '/admin/content',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminDatabaseRoute = AdminDatabaseRouteImport.update({
+  id: '/admin_/database',
+  path: '/admin/database',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminForwardingRoute = AdminForwardingRouteImport.update({
   id: '/admin_/forwarding',
   path: '/admin/forwarding',
@@ -212,6 +218,7 @@ export interface FileRoutesByFullPath {
   '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/broadcasts': typeof AdminBroadcastsRoute
   '/admin/content': typeof AdminContentRoute
+  '/admin/database': typeof AdminDatabaseRoute
   '/admin/forwarding': typeof AdminForwardingRoute
   '/admin/groups': typeof AdminGroupsRoute
   '/admin/logs': typeof AdminLogsRoute
@@ -244,6 +251,7 @@ export interface FileRoutesByTo {
   '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/broadcasts': typeof AdminBroadcastsRoute
   '/admin/content': typeof AdminContentRoute
+  '/admin/database': typeof AdminDatabaseRoute
   '/admin/forwarding': typeof AdminForwardingRoute
   '/admin/groups': typeof AdminGroupsRoute
   '/admin/logs': typeof AdminLogsRoute
@@ -277,6 +285,7 @@ export interface FileRoutesById {
   '/admin_/appearance': typeof AdminAppearanceRoute
   '/admin_/broadcasts': typeof AdminBroadcastsRoute
   '/admin_/content': typeof AdminContentRoute
+  '/admin_/database': typeof AdminDatabaseRoute
   '/admin_/forwarding': typeof AdminForwardingRoute
   '/admin_/groups': typeof AdminGroupsRoute
   '/admin_/logs': typeof AdminLogsRoute
@@ -311,6 +320,7 @@ export interface FileRouteTypes {
     | '/admin/appearance'
     | '/admin/broadcasts'
     | '/admin/content'
+    | '/admin/database'
     | '/admin/forwarding'
     | '/admin/groups'
     | '/admin/logs'
@@ -343,6 +353,7 @@ export interface FileRouteTypes {
     | '/admin/appearance'
     | '/admin/broadcasts'
     | '/admin/content'
+    | '/admin/database'
     | '/admin/forwarding'
     | '/admin/groups'
     | '/admin/logs'
@@ -375,6 +386,7 @@ export interface FileRouteTypes {
     | '/admin_/appearance'
     | '/admin_/broadcasts'
     | '/admin_/content'
+    | '/admin_/database'
     | '/admin_/forwarding'
     | '/admin_/groups'
     | '/admin_/logs'
@@ -408,6 +420,7 @@ export interface RootRouteChildren {
   AdminAppearanceRoute: typeof AdminAppearanceRoute
   AdminBroadcastsRoute: typeof AdminBroadcastsRoute
   AdminContentRoute: typeof AdminContentRoute
+  AdminDatabaseRoute: typeof AdminDatabaseRoute
   AdminForwardingRoute: typeof AdminForwardingRoute
   AdminGroupsRoute: typeof AdminGroupsRoute
   AdminLogsRoute: typeof AdminLogsRoute
@@ -562,6 +575,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/database': {
+      id: '/admin_/database'
+      path: '/admin/database'
+      fullPath: '/admin/database'
+      preLoaderRoute: typeof AdminDatabaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/forwarding': {
       id: '/admin_/forwarding'
       path: '/admin/forwarding'
@@ -656,6 +676,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminAppearanceRoute: AdminAppearanceRoute,
   AdminBroadcastsRoute: AdminBroadcastsRoute,
   AdminContentRoute: AdminContentRoute,
+  AdminDatabaseRoute: AdminDatabaseRoute,
   AdminForwardingRoute: AdminForwardingRoute,
   AdminGroupsRoute: AdminGroupsRoute,
   AdminLogsRoute: AdminLogsRoute,
