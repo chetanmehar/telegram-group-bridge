@@ -62,3 +62,12 @@ export async function requireOwner(request: Request) {
   if (!s.isOwner) throw new HttpError(403, "Owner only");
   return s;
 }
+
+/** Signed-in user whose account the Owner has not banned or deactivated. Checked against MongoDB on every protected call. */
+export async function requireActiveUser(db: import("mongodb").Db, s: { tgId: number }) {
+  const user = await db.collection("users").findOne({ telegram_id: s.tgId });
+  if (!user) throw new HttpError(404, "User not found");
+  if (user["account_status"] === "banned") throw new HttpError(403, "This account is banned");
+  if (user["account_status"] === "inactive") throw new HttpError(403, "This account is deactivated");
+  return user;
+}

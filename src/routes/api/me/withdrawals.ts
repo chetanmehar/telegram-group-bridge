@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { api, HttpError, readJson, requireUser } from "@/lib/backend/http.server";
+import { api, HttpError, readJson, requireUser, requireActiveUser } from "@/lib/backend/http.server";
 import { logActivity, withDb } from "@/lib/backend/mongo.server";
 import { withdrawalRequest } from "@/lib/backend/schemas";
 
@@ -13,8 +13,7 @@ export const Route = createFileRoute("/api/me/withdrawals")({
       const s = await requireUser(request);
       const input = withdrawalRequest.parse(await readJson(request));
       return withDb(async (db) => {
-        const user = await db.collection("users").findOne({ telegramId: s.tgId });
-        if (!user || user["status"] === "banned") throw new HttpError(403, "Account cannot withdraw");
+        await requireActiveUser(db, s);
         const ins = await db.collection("withdrawals").insertOne({ ...input, telegramId: s.tgId, status: "holding", createdAt: new Date() });
         const held = await db.collection("wallets").updateOne({ telegramId: s.tgId, balance: { $gte: input.amount } }, { $inc: { balance: -input.amount, held: input.amount } });
         if (!held.modifiedCount) {

@@ -23,7 +23,7 @@ export async function withDb<T>(fn: (db: Db) => Promise<T>): Promise<T> {
 }
 
 export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; unique?: boolean; sparse?: boolean }[]> = {
-  users: [{ key: { telegramId: 1 }, unique: true }, { key: { username: 1 } }, { key: { status: 1, lastActiveAt: -1 } }],
+  users: [{ key: { telegram_id: 1 }, unique: true }, { key: { username: 1 } }, { key: { account_status: 1, last_active: -1 } }, { key: { registration_date: -1 } }, { key: { subscription_id: 1 } }, { key: { referral_code: 1 }, unique: true, sparse: true }],
   plans: [{ key: { code: 1 }, unique: true }],
   subscriptions: [{ key: { telegramId: 1, status: 1 } }, { key: { endsAt: 1 } }],
   wallets: [{ key: { telegramId: 1 }, unique: true }],

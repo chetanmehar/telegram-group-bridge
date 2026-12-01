@@ -21,12 +21,13 @@ export const Route = createFileRoute("/api/auth/telegram")({
         const profile = await withDb(async (db) => {
           const now = new Date();
           const doc = await db.collection("users").findOneAndUpdate(
-            { telegramId: user.id },
-            { $set: { username: user.username, firstName: user.first_name, photoUrl: user.photo_url, lastActiveAt: now },
-              $setOnInsert: { telegramId: user.id, status: "active", createdAt: now, botContactAllowed: false } },
+            { telegram_id: user.id },
+            { $set: { username: user.username ?? null, first_name: user.first_name ?? null, last_name: user.last_name ?? null, profile_photo: user.photo_url ?? null, last_active: now, updated_at: now },
+              $setOnInsert: { telegram_id: user.id, account_status: "active", subscription_id: "free", wallet_balance: 0, registration_date: now, created_at: now,
+                forwarding_used: 0, connected_accounts: 0, referral_code: `YF${user.id.toString(36).toUpperCase()}`, botContactAllowed: false } },
             { upsert: true, returnDocument: "after" },
           );
-          if (doc?.["status"] === "banned") throw new HttpError(403, "This account is banned");
+          if (doc?.["account_status"] === "banned") throw new HttpError(403, "This account is banned");
           await db.collection("wallets").updateOne({ telegramId: user.id }, { $setOnInsert: { telegramId: user.id, balance: 0, held: 0, createdAt: now } }, { upsert: true });
           await logActivity(db, { telegramId: user.id, action: isOwner ? "owner_login" : "login", meta: { sid, ua: request.headers.get("user-agent")?.slice(0, 200) } });
           return doc;

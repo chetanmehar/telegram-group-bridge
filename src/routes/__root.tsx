@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { MiniAppSettingsGate } from "@/components/MiniAppSettingsGate";
+import { AccountGate } from "@/components/AccountGate";
 import { MiniAppTheme } from "@/components/MiniAppTheme";
 
 import appCss from "../styles.css?url";
@@ -112,6 +113,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <script src="https://telegram.org/js/telegram-web-app.js" />
       </head>
       <body>
         {children}
@@ -127,7 +129,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <MiniAppTheme><MiniAppSettingsGate><Outlet /></MiniAppSettingsGate></MiniAppTheme>
+      <MiniAppTheme><MiniAppSettingsGate><AccountGate><Outlet /></AccountGate></MiniAppSettingsGate></MiniAppTheme>
     </QueryClientProvider>
   );
 }

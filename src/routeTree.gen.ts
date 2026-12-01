@@ -55,6 +55,8 @@ import { Route as ApiMeDepositsRouteImport } from './routes/api/me/deposits'
 import { Route as ApiMeWithdrawalsRouteImport } from './routes/api/me/withdrawals'
 import { Route as ApiAdminCollectionIdRouteImport } from './routes/api/admin/$collection.$id'
 import { Route as ApiAdminPaymentsIdRouteImport } from './routes/api/admin/payments/$id'
+import { Route as ApiAdminUsersIndexRouteImport } from './routes/api/admin/users/index'
+import { Route as ApiAdminUsersIdRouteImport } from './routes/api/admin/users/$id'
 import { Route as ApiAdminWalletAdjustRouteImport } from './routes/api/admin/wallet/adjust'
 import { Route as ApiAdminWithdrawalsIdRouteImport } from './routes/api/admin/withdrawals/$id'
 
@@ -288,6 +290,16 @@ const ApiAdminPaymentsIdRoute = ApiAdminPaymentsIdRouteImport.update({
   path: '/api/admin/payments/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminUsersIndexRoute = ApiAdminUsersIndexRouteImport.update({
+  id: '/api/admin/users/',
+  path: '/api/admin/users/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminUsersIdRoute = ApiAdminUsersIdRouteImport.update({
+  id: '/api/admin/users/$id',
+  path: '/api/admin/users/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminWalletAdjustRoute = ApiAdminWalletAdjustRouteImport.update({
   id: '/api/admin/wallet/adjust',
   path: '/api/admin/wallet/adjust',
@@ -346,8 +358,10 @@ export interface FileRoutesByFullPath {
   '/api/me/': typeof ApiMeIndexRoute
   '/api/admin/$collection/$id': typeof ApiAdminCollectionIdRoute
   '/api/admin/payments/$id': typeof ApiAdminPaymentsIdRoute
+  '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
   '/api/admin/withdrawals/$id': typeof ApiAdminWithdrawalsIdRoute
+  '/api/admin/users/': typeof ApiAdminUsersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -396,8 +410,10 @@ export interface FileRoutesByTo {
   '/api/me': typeof ApiMeIndexRoute
   '/api/admin/$collection/$id': typeof ApiAdminCollectionIdRoute
   '/api/admin/payments/$id': typeof ApiAdminPaymentsIdRoute
+  '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
   '/api/admin/withdrawals/$id': typeof ApiAdminWithdrawalsIdRoute
+  '/api/admin/users': typeof ApiAdminUsersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -447,8 +463,10 @@ export interface FileRoutesById {
   '/api/me/': typeof ApiMeIndexRoute
   '/api/admin/$collection/$id': typeof ApiAdminCollectionIdRoute
   '/api/admin/payments/$id': typeof ApiAdminPaymentsIdRoute
+  '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
   '/api/admin/withdrawals/$id': typeof ApiAdminWithdrawalsIdRoute
+  '/api/admin/users/': typeof ApiAdminUsersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -499,8 +517,10 @@ export interface FileRouteTypes {
     | '/api/me/'
     | '/api/admin/$collection/$id'
     | '/api/admin/payments/$id'
+    | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
     | '/api/admin/withdrawals/$id'
+    | '/api/admin/users/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -549,8 +569,10 @@ export interface FileRouteTypes {
     | '/api/me'
     | '/api/admin/$collection/$id'
     | '/api/admin/payments/$id'
+    | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
     | '/api/admin/withdrawals/$id'
+    | '/api/admin/users'
   id:
     | '__root__'
     | '/'
@@ -599,8 +621,10 @@ export interface FileRouteTypes {
     | '/api/me/'
     | '/api/admin/$collection/$id'
     | '/api/admin/payments/$id'
+    | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
     | '/api/admin/withdrawals/$id'
+    | '/api/admin/users/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -649,8 +673,10 @@ export interface RootRouteChildren {
   ApiMeWithdrawalsRoute: typeof ApiMeWithdrawalsRoute
   ApiMeIndexRoute: typeof ApiMeIndexRoute
   ApiAdminPaymentsIdRoute: typeof ApiAdminPaymentsIdRoute
+  ApiAdminUsersIdRoute: typeof ApiAdminUsersIdRoute
   ApiAdminWalletAdjustRoute: typeof ApiAdminWalletAdjustRoute
   ApiAdminWithdrawalsIdRoute: typeof ApiAdminWithdrawalsIdRoute
+  ApiAdminUsersIndexRoute: typeof ApiAdminUsersIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -977,6 +1003,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminPaymentsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/users/': {
+      id: '/api/admin/users/'
+      path: '/api/admin/users'
+      fullPath: '/api/admin/users/'
+      preLoaderRoute: typeof ApiAdminUsersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/users/$id': {
+      id: '/api/admin/users/$id'
+      path: '/api/admin/users/$id'
+      fullPath: '/api/admin/users/$id'
+      preLoaderRoute: typeof ApiAdminUsersIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/wallet/adjust': {
       id: '/api/admin/wallet/adjust'
       path: '/api/admin/wallet/adjust'
@@ -1051,8 +1091,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMeWithdrawalsRoute: ApiMeWithdrawalsRoute,
   ApiMeIndexRoute: ApiMeIndexRoute,
   ApiAdminPaymentsIdRoute: ApiAdminPaymentsIdRoute,
+  ApiAdminUsersIdRoute: ApiAdminUsersIdRoute,
   ApiAdminWalletAdjustRoute: ApiAdminWalletAdjustRoute,
   ApiAdminWithdrawalsIdRoute: ApiAdminWithdrawalsIdRoute,
+  ApiAdminUsersIndexRoute: ApiAdminUsersIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

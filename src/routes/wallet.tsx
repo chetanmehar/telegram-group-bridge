@@ -20,6 +20,7 @@ export const Route = createFileRoute("/wallet")({
 
 const AMOUNTS = [99, 199, 499, 999, 2499, 4999];
 import { useWallet, requestDeposit, ME } from "@/lib/wallet-store";
+import { useMe } from "@/lib/api-client";
 const GW: Record<string, string> = { "UPI / Bank Transfer": "UPI (Auto)", "USDT (TRC20)": "USDT (TRC20)", "USDT (BEP20)": "USDT (BEP20)" };
 const METHODS = [
   { n: "Telegram Stars", d: "Pay via Telegram Stars (Instant)" }, { n: "TON (Toncoin)", d: "Crypto Payment (Fast & Low Fee)" },
@@ -35,7 +36,8 @@ function WalletPage() {
   const [method, setMethod] = useState("Telegram Stars");
   const [notice, setNotice] = useState("");
   const w = useWallet();
-  const balance = w.balances[ME] ?? 0;
+  const me = useMe();
+  const balance = me.data ? me.data.wallet.balance : (w.balances[ME] ?? 0);
   const myTx = w.txs.filter(t => t.user === ME);
   const box = "glass rounded-2xl p-3";
   const addNow = () => {
