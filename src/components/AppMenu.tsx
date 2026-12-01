@@ -10,6 +10,7 @@ const ITEMS = [
   { to: "/referrals", l: "Referral & Rewards", I: Gift },
   { to: "/notifications", l: "Notifications Center", I: Bell },
   { to: "/support", l: "Support / Help", I: Headphones },
+  { to: "/admin", l: "Owner Admin Panel", I: Crown },
 ] as const;
 
 export function AppMenu() {

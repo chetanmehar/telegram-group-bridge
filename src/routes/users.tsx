@@ -21,7 +21,7 @@ export const Route = createFileRoute("/users")({
   component: UsersPage,
 });
 const nav = [
-  { to: "/", label: "Dashboard", icon: Home }, { to: "/users", label: "Users Management", icon: Users },
+  { to: "/admin", label: "Admin Dashboard", icon: Home }, { to: "/users", label: "Users Management", icon: Users },
   { to: "/plans", label: "Plans & Subscription", icon: Crown }, { to: "/wallet", label: "Payments & Wallets", icon: Wallet },
   { to: "/settings", label: "Forwarding Control", icon: Send }, { to: "/accounts", label: "Accounts Manager", icon: UserRound },
   { to: "/groups", label: "Groups Manager", icon: Users }, { to: "/schedule", label: "Scheduler & Automation", icon: Clock },
