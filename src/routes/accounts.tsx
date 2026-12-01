@@ -41,7 +41,7 @@ function AccountsPage() {
   const list = accs.filter((a) => tab === "All" || a.status === tab);
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const cur = Math.min(page, pages);
-  const rows = list.slice((cur - 1) * PER_PAGE, cur * PER_PAGE);
+  const rows = list; void cur;
   const toggle = (id: number) => setAccs(accs.map((a) => a.id !== id || a.status === "Banned" ? a : a.status === "Active" ? { ...a, status: "Paused", speed: 0 } : { ...a, status: "Active", speed: 1000 }));
   const soon = () => setNotice("Real Telegram account login is not connected yet.");
 
@@ -125,14 +125,6 @@ function AccountsPage() {
           </div>
         </section>
 
-        <div className="flex items-center justify-between gap-2">
-          <Link to="/" className="glass flex items-center gap-1 rounded-xl px-4 py-2.5 text-sm"><ChevronLeft className="size-4" /> Dashboard</Link>
-          <div className="text-center">
-            <p className="text-sm">Page {cur} of {pages}</p>
-            <div className="mt-1 flex justify-center gap-1.5">{Array.from({ length: pages }, (_, i) => <button key={i} aria-label={`Page ${i + 1}`} onClick={() => setPage(i + 1)} className={`size-2 rounded-full ${i + 1 === cur ? "bg-primary" : "bg-muted-foreground"}`} />)}</div>
-          </div>
-          <button disabled={cur >= pages} onClick={() => setPage(cur + 1)} className="btn-glow flex items-center gap-1 rounded-xl px-4 py-2.5 text-sm disabled:opacity-40">Next <ChevronRight className="size-4" /></button>
-        </div>
       </div>
     </main>
   );
