@@ -32,6 +32,7 @@ import { Route as AdminContentRouteImport } from './routes/admin_.content'
 import { Route as AdminDatabaseRouteImport } from './routes/admin_.database'
 import { Route as AdminForwardingRouteImport } from './routes/admin_.forwarding'
 import { Route as AdminGroupsRouteImport } from './routes/admin_.groups'
+import { Route as AdminIntegrationsRouteImport } from './routes/admin_.integrations'
 import { Route as AdminLogsRouteImport } from './routes/admin_.logs'
 import { Route as AdminNotificationsRouteImport } from './routes/admin_.notifications'
 import { Route as AdminPlansRouteImport } from './routes/admin_.plans'
@@ -156,6 +157,11 @@ const AdminGroupsRoute = AdminGroupsRouteImport.update({
   path: '/admin/groups',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIntegrationsRoute = AdminIntegrationsRouteImport.update({
+  id: '/admin_/integrations',
+  path: '/admin/integrations',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminLogsRoute = AdminLogsRouteImport.update({
   id: '/admin_/logs',
   path: '/admin/logs',
@@ -221,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/admin/database': typeof AdminDatabaseRoute
   '/admin/forwarding': typeof AdminForwardingRoute
   '/admin/groups': typeof AdminGroupsRoute
+  '/admin/integrations': typeof AdminIntegrationsRoute
   '/admin/logs': typeof AdminLogsRoute
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/plans': typeof AdminPlansRoute
@@ -254,6 +261,7 @@ export interface FileRoutesByTo {
   '/admin/database': typeof AdminDatabaseRoute
   '/admin/forwarding': typeof AdminForwardingRoute
   '/admin/groups': typeof AdminGroupsRoute
+  '/admin/integrations': typeof AdminIntegrationsRoute
   '/admin/logs': typeof AdminLogsRoute
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/plans': typeof AdminPlansRoute
@@ -288,6 +296,7 @@ export interface FileRoutesById {
   '/admin_/database': typeof AdminDatabaseRoute
   '/admin_/forwarding': typeof AdminForwardingRoute
   '/admin_/groups': typeof AdminGroupsRoute
+  '/admin_/integrations': typeof AdminIntegrationsRoute
   '/admin_/logs': typeof AdminLogsRoute
   '/admin_/notifications': typeof AdminNotificationsRoute
   '/admin_/plans': typeof AdminPlansRoute
@@ -323,6 +332,7 @@ export interface FileRouteTypes {
     | '/admin/database'
     | '/admin/forwarding'
     | '/admin/groups'
+    | '/admin/integrations'
     | '/admin/logs'
     | '/admin/notifications'
     | '/admin/plans'
@@ -356,6 +366,7 @@ export interface FileRouteTypes {
     | '/admin/database'
     | '/admin/forwarding'
     | '/admin/groups'
+    | '/admin/integrations'
     | '/admin/logs'
     | '/admin/notifications'
     | '/admin/plans'
@@ -389,6 +400,7 @@ export interface FileRouteTypes {
     | '/admin_/database'
     | '/admin_/forwarding'
     | '/admin_/groups'
+    | '/admin_/integrations'
     | '/admin_/logs'
     | '/admin_/notifications'
     | '/admin_/plans'
@@ -423,6 +435,7 @@ export interface RootRouteChildren {
   AdminDatabaseRoute: typeof AdminDatabaseRoute
   AdminForwardingRoute: typeof AdminForwardingRoute
   AdminGroupsRoute: typeof AdminGroupsRoute
+  AdminIntegrationsRoute: typeof AdminIntegrationsRoute
   AdminLogsRoute: typeof AdminLogsRoute
   AdminNotificationsRoute: typeof AdminNotificationsRoute
   AdminPlansRoute: typeof AdminPlansRoute
@@ -596,6 +609,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminGroupsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/integrations': {
+      id: '/admin_/integrations'
+      path: '/admin/integrations'
+      fullPath: '/admin/integrations'
+      preLoaderRoute: typeof AdminIntegrationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/logs': {
       id: '/admin_/logs'
       path: '/admin/logs'
@@ -679,6 +699,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminDatabaseRoute: AdminDatabaseRoute,
   AdminForwardingRoute: AdminForwardingRoute,
   AdminGroupsRoute: AdminGroupsRoute,
+  AdminIntegrationsRoute: AdminIntegrationsRoute,
   AdminLogsRoute: AdminLogsRoute,
   AdminNotificationsRoute: AdminNotificationsRoute,
   AdminPlansRoute: AdminPlansRoute,
