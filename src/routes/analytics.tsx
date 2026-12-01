@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Menu, Crown, Bell, TrendingUp, BarChart3, ScrollText, CheckSquare, AlertCircle, FileText, Send, CheckCircle2, XCircle, Zap, Clock, Layers, Gauge, History, ArrowRight, Download, PieChart, Users, ChevronLeft, ChevronRight, Check } from "lucide-react";
 
+import { AppMenu } from "@/components/AppMenu";
+
 export const Route = createFileRoute("/analytics")({
   head: () => ({
     meta: [
@@ -49,7 +51,7 @@ function AnalyticsPage() {
     <main className="min-h-screen bg-app px-3 py-4 text-foreground">
       <div className="mx-auto max-w-md space-y-4">
         <header className="flex items-center gap-3">
-          <Link to="/groups" aria-label="Menu" className="glass grid size-11 place-items-center rounded-full"><Menu className="size-5" /></Link>
+          <AppMenu />
           <Crown className="size-6 text-gold" fill="currentColor" />
           <div className="min-w-0 flex-1"><p className="truncate font-semibold">Yonic Forward Pro</p><p className="text-xs text-muted-foreground">Mini App</p></div>
           <span className="flex items-center gap-1 rounded-full border border-gold px-3 py-1 text-sm font-bold"><Crown className="size-4 text-gold" /> PRO</span>
@@ -131,7 +133,7 @@ function AnalyticsPage() {
         <div className="flex items-center justify-between gap-2">
           <Link to="/settings" className="glass flex items-center gap-1 rounded-xl px-4 py-2.5 text-sm"><ChevronLeft className="size-4" /> Previous</Link>
           <div className="text-center"><p className="text-sm">Page 5 of 6</p><div className="mt-1 flex justify-center gap-1.5">{[0, 1, 2, 3, 4].map((i) => <span key={i} className={`size-2 rounded-full ${i === 4 ? "bg-primary" : "bg-muted-foreground"}`} />)}</div></div>
-          <Link to="/groups" className="btn-glow flex items-center gap-1 rounded-xl px-4 py-2.5 text-sm">Next <ChevronRight className="size-4" /></Link>
+          <Link to="/tools" className="btn-glow flex items-center gap-1 rounded-xl px-4 py-2.5 text-sm">Next <ChevronRight className="size-4" /></Link>
         </div>
       </div>
     </main>

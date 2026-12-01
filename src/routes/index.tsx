@@ -6,6 +6,8 @@ import {
   Video, File, BarChart3, Pencil, ChevronRight, Check, Rocket,
 } from "lucide-react";
 
+import { AppMenu } from "@/components/AppMenu";
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -54,7 +56,7 @@ function Index() {
     <main className="min-h-screen bg-app px-3 py-4 text-foreground">
       <div className="mx-auto max-w-md space-y-4">
         <header className="flex items-center gap-3">
-          <Link to="/groups" aria-label="Menu" className="glass grid size-11 place-items-center rounded-full"><Menu className="size-5" /></Link>
+          <AppMenu />
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">Yonic Forward Pro</p>
             <p className="text-xs text-muted-foreground">Mini App</p>

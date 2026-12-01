@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Menu, Crown, CalendarClock, Clock, Send, RefreshCw, CheckCircle2, CalendarDays, Megaphone, Layers, CalendarPlus, Type, Image, PlayCircle, File, Bold, Italic, Underline, Link2, Code, Smile, Repeat, Hourglass, Plus, Users, Search, Check, ChevronRight, ChevronLeft, Zap, Timer, ShieldCheck, Pencil, Pause, Play, Trash2, ArrowRight } from "lucide-react";
 
+import { AppMenu } from "@/components/AppMenu";
+
 export const Route = createFileRoute("/schedule")({
   head: () => ({
     meta: [
@@ -62,7 +64,7 @@ function SchedulePage() {
     <main className="min-h-screen bg-app px-3 py-4 text-foreground">
       <div className="mx-auto max-w-md space-y-4">
         <header className="flex items-center gap-3">
-          <Link to="/groups" aria-label="Menu" className="glass grid size-11 place-items-center rounded-full"><Menu className="size-5" /></Link>
+          <AppMenu />
           <div className="min-w-0 flex-1"><p className="truncate font-semibold">Yonic Forward Pro</p><p className="text-xs text-muted-foreground">Mini App</p></div>
           <span className="flex items-center gap-1 rounded-full border border-gold px-3 py-1 text-sm font-bold"><Crown className="size-4 text-gold" /> PRO</span>
         </header>
