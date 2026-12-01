@@ -36,3 +36,4 @@ use the editor.
 - Referral previews keep commission calculations in a tested browser-safe module; sample rewards never credit wallets, redeem bonuses or fund subscriptions without connected services.
 - Owner Admin Panel lives at /admin with its own sidebar; sections without a page yet show a 'coming next' notice instead of fake controls.
 - Admin and Mini App share plan data through src/lib/plan-store.ts (in-memory store) so admin price edits show in the Mini App; swap its internals for the backend later.
+- Admin wallet and Mini App wallet share src/lib/wallet-store.ts (in-memory); deposits need owner approval before crediting; no withdrawal flows by owner rule.

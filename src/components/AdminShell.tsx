@@ -4,7 +4,7 @@ import { Home, Users, Crown, Wallet, Megaphone, Send, Database, Gift, Radio, Ima
 
 const sections = [
   { l: "Dashboard", I: Home, to: "/admin" }, { l: "Users Management", I: Users, to: "/users" }, { l: "Plans & Subscription", I: Crown, to: "/admin/plans" },
-  { l: "Wallet & Payments", I: Wallet }, { l: "Groups & Channels", I: Megaphone }, { l: "Forwarding Control", I: Send }, { l: "Accounts Management", I: Database },
+  { l: "Wallet & Payments", I: Wallet, to: "/admin/wallet" }, { l: "Groups & Channels", I: Megaphone }, { l: "Forwarding Control", I: Send }, { l: "Accounts Management", I: Database },
   { l: "Referral & Rewards", I: Gift }, { l: "Broadcast & Messages", I: Radio }, { l: "Content & Templates", I: Image }, { l: "App Settings", I: Settings },
   { l: "Appearance & Theme", I: Palette }, { l: "Admin & Permissions", I: ShieldCheck }, { l: "Logs & Reports", I: BarChart3 }, { l: "Database & Backup", I: Database }, { l: "API & Integrations", I: Link2 },
 ] as const;

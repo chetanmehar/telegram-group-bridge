@@ -19,15 +19,12 @@ export const Route = createFileRoute("/wallet")({
 });
 
 const AMOUNTS = [99, 199, 499, 999, 2499, 4999];
+import { useWallet, requestDeposit, ME } from "@/lib/wallet-store";
+const GW: Record<string, string> = { "UPI / Bank Transfer": "UPI (Auto)", "USDT (TRC20)": "USDT (TRC20)", "USDT (BEP20)": "USDT (BEP20)" };
 const METHODS = [
   { n: "Telegram Stars", d: "Pay via Telegram Stars (Instant)" }, { n: "TON (Toncoin)", d: "Crypto Payment (Fast & Low Fee)" },
   { n: "USDT (TRC20)", d: "Stablecoin (TRON Network)" }, { n: "USDT (BEP20)", d: "Stablecoin (BNB Smart Chain)" },
   { n: "UPI / Bank Transfer", d: "Pay via UPI, PhonePe, GPay, Bank" },
-];
-const TX = [
-  { t: "Add Balance", a: 999, m: "UPI", d: "08 Nov 2026, 02:14 PM" }, { t: "Plan Purchase", a: -499, m: "Wallet", d: "06 Nov 2026, 11:20 AM" },
-  { t: "Add Balance", a: 2499, m: "Stars", d: "05 Nov 2026, 09:35 PM" }, { t: "Forwarding", a: -150, m: "Wallet", d: "05 Nov 2026, 07:10 PM" },
-  { t: "Plan Purchase", a: -199, m: "Wallet", d: "04 Nov 2026, 04:22 PM" },
 ];
 const inr = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
 
@@ -37,12 +34,15 @@ function WalletPage() {
   const [custom, setCustom] = useState("");
   const [method, setMethod] = useState("Telegram Stars");
   const [notice, setNotice] = useState("");
-  const balance = 4850;
+  const w = useWallet();
+  const balance = w.balances[ME] ?? 0;
+  const myTx = w.txs.filter(t => t.user === ME);
   const box = "glass rounded-2xl p-3";
   const addNow = () => {
     const v = custom ? Number(custom) : amt;
     if (!v || v < 1) return setNotice("Enter a valid amount");
-    setNotice(`${inr(v)} via ${method}: payment is not connected yet`);
+    try { requestDeposit(ME, v, GW[method] ?? "UPI (Auto)"); setNotice(`${inr(v)} request sent — balance updates after owner approval (sample, no real payment)`); }
+    catch (e) { setNotice(e instanceof Error ? e.message : "Request failed"); }
   };
 
   return (
@@ -97,13 +97,13 @@ function WalletPage() {
           <p className="mb-2 flex items-center gap-1.5 font-semibold"><Clock className="size-4" /> Recent Transactions</p>
           <table className="w-full text-[10px]">
             <thead><tr className="border-b border-border text-left"><th className="py-1">Type</th><th>Amount</th><th>Method</th><th>Status</th><th>Date & Time</th></tr></thead>
-            <tbody>{TX.map((x, i) => (
-              <tr key={i} className="border-b border-border/50">
-                <td className="py-1.5">{x.a > 0 ? "+ " : "− "}{x.t}</td>
-                <td className={x.a > 0 ? "text-success" : "text-destructive"}>{x.a > 0 ? "+" : "−"}{inr(Math.abs(x.a))}</td>
-                <td>{x.m}</td>
-                <td><span className="rounded-full bg-success/20 px-1.5 text-success">✓ Success</span></td>
-                <td>{x.d}</td>
+            <tbody>{myTx.map((x) => (
+              <tr key={x.id} className="border-b border-border/50">
+                <td className="py-1.5">{x.type}</td>
+                <td className={x.amount > 0 ? "text-success" : "text-destructive"}>{x.amount > 0 ? "+" : "−"}{inr(Math.abs(x.amount))}</td>
+                <td>{x.gateway}</td>
+                <td><span className={`rounded-full px-1.5 ${x.status === "Success" ? "bg-success/20 text-success" : x.status === "Pending" ? "bg-gold/20 text-gold" : "bg-destructive/20 text-destructive"}`}>{x.status}</span></td>
+                <td>{x.date}</td>
               </tr>
             ))}</tbody>
           </table>

@@ -5,4 +5,5 @@
 - [x] Keep referral withdrawals absent, as confirmed by the user.
 - [x] Owner Admin Panel dashboard at /admin
 - [x] Admin Plans & Subscription Manager
+- [x] Admin Wallet & Payments Manager
 - [ ] Next admin pages one by one (Wallet, Groups, Forwarding…)
