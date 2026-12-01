@@ -32,7 +32,7 @@ function WalletPage() {
   const [tab, setTab] = useState("My Wallet");
   const [amt, setAmt] = useState(999);
   const [custom, setCustom] = useState("");
-  const [method, setMethod] = useState(METHODS[0].n);
+  const [method, setMethod] = useState("Telegram Stars");
   const [wAmt, setWAmt] = useState("");
   const [wMethod, setWMethod] = useState("USDT (TRC20)");
   const [notice, setNotice] = useState("");
