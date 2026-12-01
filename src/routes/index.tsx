@@ -8,6 +8,7 @@ import {
 
 import { AppMenu } from "@/components/AppMenu";
 import { Button } from "@/components/ui/button";
+import { useManagedGroups, forwardingGroups } from "@/lib/group-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -39,19 +40,16 @@ const TYPES = [
   { k: "Text", Icon: FileText }, { k: "Photo", Icon: Image }, { k: "Video", Icon: Video },
   { k: "File", Icon: File }, { k: "Poll", Icon: BarChart3 },
 ];
-const INITIAL_GROUPS = [
-  { id: 1, name: "Deals & Offers 🔥", members: "256,840", on: true },
-  { id: 2, name: "Crypto Trading 💰", members: "185,320", on: true },
-  { id: 3, name: "Movies Hub 🎬", members: "92,540", on: true },
-];
 
 function Index() {
   const [tab, setTab] = useState("Forward");
   const [type, setType] = useState("Text");
   const [msg, setMsg] = useState("");
   const [activeOnly, setActiveOnly] = useState(true);
-  const [groups, setGroups] = useState(INITIAL_GROUPS);
-  const allOn = groups.every((g) => g.on);
+  const catalogue = useManagedGroups();
+  const groups = forwardingGroups(catalogue);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const allOn = groups.length > 0 && groups.every(g => selected.has(g.id));
 
   return (
     <main className="min-h-screen bg-app px-3 py-4 text-foreground">
@@ -120,10 +118,10 @@ function Index() {
         </div>
 
         <section className="glass overflow-hidden rounded-2xl">
-          <Link to="/groups" className="flex items-center justify-between border-b border-border p-3 font-semibold">Select Groups (12,840) <span className="text-xs text-primary">Manage →</span></Link>
+          <Link to="/groups" className="flex items-center justify-between border-b border-border p-3 font-semibold">Select Groups ({groups.length}) <span className="text-xs text-primary">Manage →</span></Link>
           <div className="flex items-center gap-3 border-b border-border p-3 text-sm">
-            <Box on={allOn} onClick={() => setGroups(groups.map((g) => ({ ...g, on: !allOn })))} />
-            <span className="flex-1">Select All Groups (12,840)</span>
+            <Box on={allOn} onClick={() => setSelected(allOn ? new Set() : new Set(groups.map(g => g.id)))} />
+            <span className="flex-1">Select All Groups ({groups.length})</span>
             <Check className="size-4 text-success" /> Active Only
             <button aria-label="Active only" onClick={() => setActiveOnly(!activeOnly)} className={`relative h-6 w-11 rounded-full transition ${activeOnly ? "bg-success" : "bg-muted"}`}>
               <span className={`absolute top-0.5 size-5 rounded-full bg-white transition ${activeOnly ? "left-5" : "left-0.5"}`} />
@@ -131,17 +129,18 @@ function Index() {
           </div>
           {groups.map((g) => (
             <div key={g.id} className="flex items-center gap-3 border-b border-border p-3 last:border-0">
-              <Box on={g.on} onClick={() => setGroups(groups.map((x) => x.id === g.id ? { ...x, on: !x.on } : x))} />
+              <Box on={selected.has(g.id)} onClick={() => setSelected(s => { const next = new Set(s); next.has(g.id) ? next.delete(g.id) : next.add(g.id); return next; })} />
               <div className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/30 font-bold">{g.name[0]}</div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{g.name}</p>
-                <p className="text-xs text-accent-foreground">{g.members} members</p>
+                <p className="text-xs text-accent-foreground">{g.members.toLocaleString()} members</p>
               </div>
               <span className="rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-success-foreground">Active</span>
               <Pencil className="size-4 text-muted-foreground" />
               <ChevronRight className="size-4 text-muted-foreground" />
             </div>
           ))}
+          {!groups.length && <p className="p-3 text-sm text-muted-foreground">No groups available for forwarding</p>}
         </section>
 
         <button className="btn-glow flex w-full items-center justify-center gap-3 rounded-full py-4">

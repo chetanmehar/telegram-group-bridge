@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Menu, Crown, CalendarClock, Clock, Send, RefreshCw, CheckCircle2, CalendarDays, Megaphone, Layers, CalendarPlus, Type, Image, PlayCircle, File, Bold, Italic, Underline, Link2, Code, Smile, Repeat, Hourglass, Plus, Users, Search, Check, ChevronRight, ChevronLeft, Zap, Timer, ShieldCheck, Pencil, Pause, Play, Trash2, ArrowRight } from "lucide-react";
 
 import { AppMenu } from "@/components/AppMenu";
+import { useManagedGroups, forwardingGroups } from "@/lib/group-store";
 
 export const Route = createFileRoute("/schedule")({
   head: () => ({
@@ -19,11 +20,6 @@ export const Route = createFileRoute("/schedule")({
 });
 
 type Item = { id: number; text: string; groups: number; time: string; repeat: string; running: boolean };
-const GROUPS = [
-  { id: 1, name: "Deals & Offers 🔥", members: "256,840" },
-  { id: 2, name: "Crypto Trading 💰", members: "185,320" },
-  { id: 3, name: "Movies Hub 🎬", members: "92,540" },
-];
 const TABS = [{ k: "Schedule", I: CalendarDays }, { k: "Auto Forward", I: RefreshCw }, { k: "Campaigns", I: Megaphone }, { k: "Bulk Plan", I: Layers }];
 const TOOLS = [
   { k: "Auto Forward (New Messages)", I: Send }, { k: "Auto Repeat (Loop)", I: RefreshCw }, { k: "Random Delay (5 – 30 Sec)", I: Timer },
@@ -39,7 +35,9 @@ function SchedulePage() {
   const [time, setTime] = useState("14:30");
   const [repeat, setRepeat] = useState("Daily");
   const [duration, setDuration] = useState("No Limit");
-  const [sel, setSel] = useState<Set<number>>(new Set([1, 2, 3]));
+  const catalogue = useManagedGroups();
+  const GROUPS = forwardingGroups(catalogue);
+  const [sel, setSel] = useState<Set<string>>(new Set());
   const [activeOnly, setActiveOnly] = useState(true);
   const [q, setQ] = useState("");
   const [tools, setTools] = useState<Record<string, boolean>>(Object.fromEntries(TOOLS.map((t) => [t.k, true])));
@@ -48,10 +46,11 @@ function SchedulePage() {
     { id: 2, text: "🔥 Special Offer Today Only...", groups: 8540, time: "08:00 PM", repeat: "Once", running: false },
     { id: 3, text: "🎁 Airdrop Live Now...", groups: 12840, time: "10:00 AM", repeat: "Daily", running: false },
   ]);
-  const allSel = GROUPS.every((g) => sel.has(g.id));
+  const selectedCount = GROUPS.filter(g => sel.has(g.id)).length;
+  const allSel = GROUPS.length > 0 && selectedCount === GROUPS.length;
   const add = () => {
-    if (!msg.trim() || sel.size === 0) return;
-    setItems([{ id: Date.now(), text: msg.trim().slice(0, 28) + (msg.length > 28 ? "..." : ""), groups: allSel ? 12840 : sel.size, time: fmt(time), repeat, running: false }, ...items]);
+    if (!msg.trim() || selectedCount === 0) return;
+    setItems([{ id: Date.now(), text: msg.trim().slice(0, 28) + (msg.length > 28 ? "..." : ""), groups: selectedCount, time: fmt(time), repeat, running: false }, ...items]);
     setMsg("");
   };
   const STATS = [
@@ -113,12 +112,12 @@ function SchedulePage() {
                 <select aria-label="Duration" value={duration} onChange={(e) => setDuration(e.target.value)} className={sel2}>{["No Limit", "1 Day", "7 Days", "30 Days"].map((o) => <option key={o}>{o}</option>)}</select></label>
             </div>
           </div>
-          <button onClick={add} disabled={!msg.trim()} className="btn-glow flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50"><Plus className="size-4" /> Add to Schedule</button>
+          <button onClick={add} disabled={!msg.trim() || !selectedCount} className="btn-glow flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50"><Plus className="size-4" /> Add to Schedule</button>
         </section>
 
         <div className="grid grid-cols-2 gap-2">
           <section className="glass space-y-2 rounded-2xl p-2.5">
-            <div className="flex items-center justify-between"><p className="flex items-center gap-1 text-sm font-semibold"><Users className="size-4" /> Select Groups</p><span className="rounded-full border border-primary px-2 text-[9px]">{allSel ? "12,840" : sel.size}</span></div>
+            <div className="flex items-center justify-between"><p className="flex items-center gap-1 text-sm font-semibold"><Users className="size-4" /> Select Groups</p><span className="rounded-full border border-primary px-2 text-[9px]">{selectedCount}</span></div>
             <div className="flex items-center gap-2 text-[11px]">
               <button aria-label="Select all groups" onClick={() => setSel(allSel ? new Set() : new Set(GROUPS.map((g) => g.id)))}><Box on={allSel} /></button>
               <span className="flex-1">Select All</span>
@@ -128,7 +127,7 @@ function SchedulePage() {
             {GROUPS.filter((g) => g.name.toLowerCase().includes(q.toLowerCase())).map((g) => (
               <div key={g.id} className="flex items-center gap-1.5">
                 <button aria-label={`Select ${g.name}`} onClick={() => { const s = new Set(sel); s.has(g.id) ? s.delete(g.id) : s.add(g.id); setSel(s); }}><Box on={sel.has(g.id)} /></button>
-                <div className="min-w-0 flex-1"><p className="truncate text-[11px] font-semibold">{g.name}</p><p className="text-[9px] text-muted-foreground">{g.members} members</p></div>
+                <div className="min-w-0 flex-1"><p className="truncate text-[11px] font-semibold">{g.name}</p><p className="text-[9px] text-muted-foreground">{g.members.toLocaleString()} members</p></div>
                 <ChevronRight className="size-3 shrink-0" />
               </div>
             ))}

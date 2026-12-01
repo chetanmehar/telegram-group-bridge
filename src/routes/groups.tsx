@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { ArrowLeft, Crown, UsersRound, Search, Filter, Plus, Download, Upload, Pencil, MoreVertical, Trash2, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { SAMPLE_GROUPS, toCsv, fromCsv, type Group } from "@/lib/groups";
+import { toCsv, fromCsv, type Group } from "@/lib/groups";
+import { useManagedGroups, forwardingGroups, updateMiniGroups } from "@/lib/group-store";
 
 import { AppMenu } from "@/components/AppMenu";
 
@@ -23,7 +24,10 @@ const PER_PAGE = 6;
 type Tab = "all" | "active" | "inactive";
 
 function GroupsPage() {
-  const [groups, setGroups] = useState<Group[]>(SAMPLE_GROUPS);
+  const catalogue = useManagedGroups();
+  const groups = forwardingGroups(catalogue);
+  const [error, setError] = useState("");
+  const setGroups = (next: Group[]) => { try { updateMiniGroups(next); setError(""); } catch (e) { setError(e instanceof Error ? e.message : "Invalid group"); } };
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<Tab>("all");
   const [page, setPage] = useState(1);
@@ -99,6 +103,7 @@ function GroupsPage() {
         </div>
 
         <section className="space-y-2">
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           {rows.length === 0 && <p className="glass rounded-xl p-6 text-center text-sm text-muted-foreground">No groups found</p>}
           {rows.map((g) => (
             <div key={g.id} className="glass relative flex items-center gap-3 rounded-xl p-3">

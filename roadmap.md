@@ -6,4 +6,5 @@
 - [x] Owner Admin Panel dashboard at /admin
 - [x] Admin Plans & Subscription Manager
 - [x] Admin Wallet & Payments Manager
-- [ ] Next admin pages one by one (Wallet, Groups, Forwarding…)
+- [x] Admin Groups & Channels Manager; disabled or blocked groups unavailable in Mini App forwarding, CSV and bulk actions verified.
+- [ ] Remaining admin pages one by one — awaiting their feature lists / references.

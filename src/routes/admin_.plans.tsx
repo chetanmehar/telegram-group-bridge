@@ -11,6 +11,7 @@ export const Route = createFileRoute("/admin_/plans")({
     { name: "description", content: "Create, edit and control subscription plans, prices, limits and features." },
     { property: "og:title", content: "Plans & Subscription Manager — Yonic Forward Pro Admin" },
     { property: "og:description", content: "Create, edit and control subscription plans, prices, limits and features." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: PlansManager,
 });

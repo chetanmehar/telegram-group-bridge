@@ -8,13 +8,14 @@ export const Route = createFileRoute("/admin")({
     { name: "description", content: "Owner control panel preview for Yonic Forward Pro." },
     { property: "og:title", content: "Owner Admin Panel — Yonic Forward Pro" },
     { property: "og:description", content: "Manage users, plans, payments, forwarding and settings." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: AdminDashboard,
 });
 
 const sections = [
   { l: "Dashboard", I: Home, to: "/admin" }, { l: "Users Management", I: Users, to: "/users" },
-  { l: "Plans & Subscription", I: Crown, to: "/admin/plans" }, { l: "Wallet & Payments", I: Wallet, to: "/admin/wallet" }, { l: "Groups & Channels", I: Megaphone },
+  { l: "Plans & Subscription", I: Crown, to: "/admin/plans" }, { l: "Wallet & Payments", I: Wallet, to: "/admin/wallet" }, { l: "Groups & Channels", I: Megaphone, to: "/admin/groups" },
   { l: "Forwarding Control", I: Send }, { l: "Accounts Management", I: Database }, { l: "Referral & Rewards", I: Gift },
   { l: "Broadcast & Messages", I: Radio }, { l: "Content & Templates", I: Image }, { l: "App Settings", I: Settings },
   { l: "Appearance & Theme", I: Palette }, { l: "Admin & Permissions", I: ShieldCheck }, { l: "Logs & Reports", I: BarChart3 },
@@ -33,7 +34,7 @@ const series = [
 ];
 const actions = [
   { l: "Add User", I: UserPlus, to: "/users" }, { l: "Add Plan", I: Crown, to: "/admin/plans" }, { l: "Add Balance", I: Wallet, to: "/users" }, { l: "Broadcast", I: Send },
-  { l: "Edit Settings", I: Settings }, { l: "Manage Groups", I: Users }, { l: "Push Notice", I: Bell }, { l: "System Tools", I: Wrench },
+  { l: "Edit Settings", I: Settings }, { l: "Manage Groups", I: Users, to: "/admin/groups" }, { l: "Push Notice", I: Bell }, { l: "System Tools", I: Wrench },
 ] as const;
 const activities = [
   ["New user added: @Rahul123", "2 min ago"], ["Plan updated: Pro Plan (₹499)", "6 min ago"], ["Balance added: ₹1,000 (User: @AmitX)", "8 min ago"],

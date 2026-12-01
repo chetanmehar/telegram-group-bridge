@@ -24,6 +24,7 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as AdminGroupsRouteImport } from './routes/admin_.groups'
 import { Route as AdminPlansRouteImport } from './routes/admin_.plans'
 import { Route as AdminWalletRouteImport } from './routes/admin_.wallet'
 
@@ -102,6 +103,11 @@ const WalletRoute = WalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminGroupsRoute = AdminGroupsRouteImport.update({
+  id: '/admin_/groups',
+  path: '/admin/groups',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminPlansRoute = AdminPlansRouteImport.update({
   id: '/admin_/plans',
   path: '/admin/plans',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/tools': typeof ToolsRoute
   '/users': typeof UsersRoute
   '/wallet': typeof WalletRoute
+  '/admin/groups': typeof AdminGroupsRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/wallet': typeof AdminWalletRoute
 }
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/tools': typeof ToolsRoute
   '/users': typeof UsersRoute
   '/wallet': typeof WalletRoute
+  '/admin/groups': typeof AdminGroupsRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/wallet': typeof AdminWalletRoute
 }
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/tools': typeof ToolsRoute
   '/users': typeof UsersRoute
   '/wallet': typeof WalletRoute
+  '/admin_/groups': typeof AdminGroupsRoute
   '/admin_/plans': typeof AdminPlansRoute
   '/admin_/wallet': typeof AdminWalletRoute
 }
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/users'
     | '/wallet'
+    | '/admin/groups'
     | '/admin/plans'
     | '/admin/wallet'
   fileRoutesByTo: FileRoutesByTo
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/users'
     | '/wallet'
+    | '/admin/groups'
     | '/admin/plans'
     | '/admin/wallet'
   id:
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/users'
     | '/wallet'
+    | '/admin_/groups'
     | '/admin_/plans'
     | '/admin_/wallet'
   fileRoutesById: FileRoutesById
@@ -247,6 +259,7 @@ export interface RootRouteChildren {
   ToolsRoute: typeof ToolsRoute
   UsersRoute: typeof UsersRoute
   WalletRoute: typeof WalletRoute
+  AdminGroupsRoute: typeof AdminGroupsRoute
   AdminPlansRoute: typeof AdminPlansRoute
   AdminWalletRoute: typeof AdminWalletRoute
 }
@@ -358,6 +371,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/groups': {
+      id: '/admin_/groups'
+      path: '/admin/groups'
+      fullPath: '/admin/groups'
+      preLoaderRoute: typeof AdminGroupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/plans': {
       id: '/admin_/plans'
       path: '/admin/plans'
@@ -391,6 +411,7 @@ const rootRouteChildren: RootRouteChildren = {
   ToolsRoute: ToolsRoute,
   UsersRoute: UsersRoute,
   WalletRoute: WalletRoute,
+  AdminGroupsRoute: AdminGroupsRoute,
   AdminPlansRoute: AdminPlansRoute,
   AdminWalletRoute: AdminWalletRoute,
 }

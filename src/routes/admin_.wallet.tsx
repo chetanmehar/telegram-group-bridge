@@ -12,6 +12,7 @@ export const Route = createFileRoute("/admin_/wallet")({
     { name: "description", content: "Manage user wallets, deposits, gateways and payment reports." },
     { property: "og:title", content: "Wallet & Payments Manager — Yonic Forward Pro Admin" },
     { property: "og:description", content: "Manage user wallets, deposits, gateways and payment reports." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: WalletManager,
 });
