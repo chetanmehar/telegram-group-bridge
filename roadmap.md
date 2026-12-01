@@ -1,3 +1,3 @@
-- [x] Add reference-matched User Management screen and menu link.
-- [x] Add sample-user actions, role drafts, activity and CSV/Excel import/export.
-- [x] Check user actions, downloads and mobile layout; save changes.
+- [x] Add reference-style My Profile & Account Settings with demo-only profile edits and real page navigation.
+- [x] Update user Plans navigation and remove admin entry from the Mini App menu.
+- [x] Verify profile controls and mobile/desktop layout; save changes.

@@ -169,3 +169,12 @@
 .stat-green { background: linear-gradient(135deg, oklch(0.42 0.15 150 / 60%), oklch(0.25 0.08 170 / 60%)); border-color: oklch(0.65 0.18 145); }
 .stat-gold { background: linear-gradient(135deg, oklch(0.42 0.1 80 / 60%), oklch(0.25 0.05 70 / 60%)); border-color: var(--gold); color: var(--gold); }
 .stat-red { background: linear-gradient(135deg, oklch(0.4 0.17 25 / 60%), oklch(0.25 0.08 20 / 60%)); border-color: oklch(0.62 0.22 25); }
+
+.profile-page { --profile-panel: linear-gradient(150deg, var(--accent), var(--background) 65%); --profile-glow: 0 0 20px var(--border); }
+.profile-page[data-theme="cyan"] { --primary: oklch(0.65 0.16 230); --ring: var(--primary); --border: oklch(0.65 0.16 230 / 50%); --accent: oklch(0.28 0.08 230); }
+.profile-page[data-theme="midnight"] { --primary: oklch(0.55 0.1 275); --ring: var(--primary); --border: oklch(0.55 0.1 275 / 50%); --accent: oklch(0.23 0.03 275); }
+.profile-panel { background: var(--profile-panel); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--profile-glow); }
+.profile-avatar { background: var(--profile-panel); box-shadow: 0 0 22px var(--accent-foreground); border: 2px solid var(--accent-foreground); }
+.profile-theme-neon { background: var(--primary); }
+.profile-theme-cyan { background: var(--accent-foreground); }
+.profile-theme-midnight { background: var(--background); }
