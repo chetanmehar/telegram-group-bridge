@@ -1,3 +1,3 @@
-- [x] Add reference-style My Profile & Account Settings with demo-only profile edits and real page navigation.
-- [x] Update user Plans navigation and remove admin entry from the Mini App menu.
-- [x] Verify profile controls and mobile/desktop layout; save changes.
+- [x] Add Notifications Center with categories, detail view, unread counter and notification history.
+- [x] Connect menu/dashboard access and preview-only update/share actions.
+- [x] Verify notification behavior and mobile/desktop layouts; save changes.

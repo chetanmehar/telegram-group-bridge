@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountsRouteImport } from './routes/accounts'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as GroupsRouteImport } from './routes/groups'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PlansRouteImport } from './routes/plans'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ScheduleRouteImport } from './routes/schedule'
@@ -40,6 +41,11 @@ const AnalyticsRoute = AnalyticsRouteImport.update({
 const GroupsRoute = GroupsRouteImport.update({
   id: '/groups',
   path: '/groups',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlansRoute = PlansRouteImport.update({
@@ -88,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/accounts': typeof AccountsRoute
   '/analytics': typeof AnalyticsRoute
   '/groups': typeof GroupsRoute
+  '/notifications': typeof NotificationsRoute
   '/plans': typeof PlansRoute
   '/profile': typeof ProfileRoute
   '/schedule': typeof ScheduleRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/accounts': typeof AccountsRoute
   '/analytics': typeof AnalyticsRoute
   '/groups': typeof GroupsRoute
+  '/notifications': typeof NotificationsRoute
   '/plans': typeof PlansRoute
   '/profile': typeof ProfileRoute
   '/schedule': typeof ScheduleRoute
@@ -117,6 +125,7 @@ export interface FileRoutesById {
   '/accounts': typeof AccountsRoute
   '/analytics': typeof AnalyticsRoute
   '/groups': typeof GroupsRoute
+  '/notifications': typeof NotificationsRoute
   '/plans': typeof PlansRoute
   '/profile': typeof ProfileRoute
   '/schedule': typeof ScheduleRoute
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/analytics'
     | '/groups'
+    | '/notifications'
     | '/plans'
     | '/profile'
     | '/schedule'
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/analytics'
     | '/groups'
+    | '/notifications'
     | '/plans'
     | '/profile'
     | '/schedule'
@@ -161,6 +172,7 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/analytics'
     | '/groups'
+    | '/notifications'
     | '/plans'
     | '/profile'
     | '/schedule'
@@ -176,6 +188,7 @@ export interface RootRouteChildren {
   AccountsRoute: typeof AccountsRoute
   AnalyticsRoute: typeof AnalyticsRoute
   GroupsRoute: typeof GroupsRoute
+  NotificationsRoute: typeof NotificationsRoute
   PlansRoute: typeof PlansRoute
   ProfileRoute: typeof ProfileRoute
   ScheduleRoute: typeof ScheduleRoute
@@ -214,6 +227,13 @@ declare module '@tanstack/react-router' {
       path: '/groups'
       fullPath: '/groups'
       preLoaderRoute: typeof GroupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plans': {
@@ -280,6 +300,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountsRoute: AccountsRoute,
   AnalyticsRoute: AnalyticsRoute,
   GroupsRoute: GroupsRoute,
+  NotificationsRoute: NotificationsRoute,
   PlansRoute: PlansRoute,
   ProfileRoute: ProfileRoute,
   ScheduleRoute: ScheduleRoute,

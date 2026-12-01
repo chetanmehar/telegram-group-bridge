@@ -32,3 +32,4 @@ use the editor.
 - Admin UI at `/users` uses labeled, in-memory demo records; presentation role drafts never authorize real operations because authenticated server-side roles are not connected.
 - Validate admin demo edits and imported records with `src/lib/admin-demo.ts`; prepare Excel blobs before showing the download action to preserve browser user activation.
 - User profile previews use in-memory edits and scoped theme tokens; security and login actions remain explicitly unavailable until authenticated services exist, so presentation controls never imply real account protection.
+- Notification previews use browser-safe sample data and pure filtering/read-state helpers; updates never claim installation because no release service is connected.

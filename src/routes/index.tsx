@@ -3,10 +3,11 @@ import { useState } from "react";
 import {
   Menu, Crown, Users, User, Send, Zap, ShieldCheck, Server, Mail, Clock, Timer,
   UsersRound, Bold, Italic, Underline, Link2, Unlink, Smile, FileText, Image,
-  Video, File, BarChart3, Pencil, ChevronRight, Check, Rocket,
+  Video, File, BarChart3, Pencil, ChevronRight, Check, Rocket, Bell,
 } from "lucide-react";
 
 import { AppMenu } from "@/components/AppMenu";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -62,6 +63,7 @@ function Index() {
             <p className="text-xs text-muted-foreground">Mini App</p>
           </div>
           <span className="flex items-center gap-1 rounded-full border border-gold px-3 py-1 text-sm font-bold"><Crown className="size-4 text-gold" /> PRO</span>
+          <Button asChild variant="outline" size="icon"><Link to="/notifications" aria-label="Notifications"><Bell /></Link></Button>
         </header>
 
         <div className="flex items-center justify-center gap-3 py-2">
