@@ -31,6 +31,7 @@ import { Route as AdminBroadcastsRouteImport } from './routes/admin_.broadcasts'
 import { Route as AdminContentRouteImport } from './routes/admin_.content'
 import { Route as AdminForwardingRouteImport } from './routes/admin_.forwarding'
 import { Route as AdminGroupsRouteImport } from './routes/admin_.groups'
+import { Route as AdminLogsRouteImport } from './routes/admin_.logs'
 import { Route as AdminNotificationsRouteImport } from './routes/admin_.notifications'
 import { Route as AdminPlansRouteImport } from './routes/admin_.plans'
 import { Route as AdminReferralsRouteImport } from './routes/admin_.referrals'
@@ -149,6 +150,11 @@ const AdminGroupsRoute = AdminGroupsRouteImport.update({
   path: '/admin/groups',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminLogsRoute = AdminLogsRouteImport.update({
+  id: '/admin_/logs',
+  path: '/admin/logs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminNotificationsRoute = AdminNotificationsRouteImport.update({
   id: '/admin_/notifications',
   path: '/admin/notifications',
@@ -208,6 +214,7 @@ export interface FileRoutesByFullPath {
   '/admin/content': typeof AdminContentRoute
   '/admin/forwarding': typeof AdminForwardingRoute
   '/admin/groups': typeof AdminGroupsRoute
+  '/admin/logs': typeof AdminLogsRoute
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/referrals': typeof AdminReferralsRoute
@@ -239,6 +246,7 @@ export interface FileRoutesByTo {
   '/admin/content': typeof AdminContentRoute
   '/admin/forwarding': typeof AdminForwardingRoute
   '/admin/groups': typeof AdminGroupsRoute
+  '/admin/logs': typeof AdminLogsRoute
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/referrals': typeof AdminReferralsRoute
@@ -271,6 +279,7 @@ export interface FileRoutesById {
   '/admin_/content': typeof AdminContentRoute
   '/admin_/forwarding': typeof AdminForwardingRoute
   '/admin_/groups': typeof AdminGroupsRoute
+  '/admin_/logs': typeof AdminLogsRoute
   '/admin_/notifications': typeof AdminNotificationsRoute
   '/admin_/plans': typeof AdminPlansRoute
   '/admin_/referrals': typeof AdminReferralsRoute
@@ -304,6 +313,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/forwarding'
     | '/admin/groups'
+    | '/admin/logs'
     | '/admin/notifications'
     | '/admin/plans'
     | '/admin/referrals'
@@ -335,6 +345,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/forwarding'
     | '/admin/groups'
+    | '/admin/logs'
     | '/admin/notifications'
     | '/admin/plans'
     | '/admin/referrals'
@@ -366,6 +377,7 @@ export interface FileRouteTypes {
     | '/admin_/content'
     | '/admin_/forwarding'
     | '/admin_/groups'
+    | '/admin_/logs'
     | '/admin_/notifications'
     | '/admin_/plans'
     | '/admin_/referrals'
@@ -398,6 +410,7 @@ export interface RootRouteChildren {
   AdminContentRoute: typeof AdminContentRoute
   AdminForwardingRoute: typeof AdminForwardingRoute
   AdminGroupsRoute: typeof AdminGroupsRoute
+  AdminLogsRoute: typeof AdminLogsRoute
   AdminNotificationsRoute: typeof AdminNotificationsRoute
   AdminPlansRoute: typeof AdminPlansRoute
   AdminReferralsRoute: typeof AdminReferralsRoute
@@ -563,6 +576,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminGroupsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/logs': {
+      id: '/admin_/logs'
+      path: '/admin/logs'
+      fullPath: '/admin/logs'
+      preLoaderRoute: typeof AdminLogsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/notifications': {
       id: '/admin_/notifications'
       path: '/admin/notifications'
@@ -638,6 +658,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminContentRoute: AdminContentRoute,
   AdminForwardingRoute: AdminForwardingRoute,
   AdminGroupsRoute: AdminGroupsRoute,
+  AdminLogsRoute: AdminLogsRoute,
   AdminNotificationsRoute: AdminNotificationsRoute,
   AdminPlansRoute: AdminPlansRoute,
   AdminReferralsRoute: AdminReferralsRoute,
