@@ -13,4 +13,6 @@
 - [x] Verify accounts validation, bulk edits, assignments and desktop/mobile workflows (19 tests and browser flows passed).
 - [x] Referral Manager and shared Mini App commission/bonus settings, requests and reports.
 - [x] Verify settings synchronization, request decisions and mobile layouts (22 tests and browser workflows passed).
+- [x] Broadcast Manager: eligible audiences, composer/media/buttons, templates, drafts, schedule/repeat and sample reports.
+- [x] Verify bot-contact eligibility and broadcast workflows on desktop/mobile (22 tests and browser workflows passed).
 - [ ] Remaining admin pages one by one — awaiting their feature lists / references.
