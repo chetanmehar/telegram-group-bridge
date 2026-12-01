@@ -4,4 +4,5 @@
 - [x] Add supplied Telegram bot link to referral preview and copy/share actions; referral tracking remains unconnected.
 - [x] Keep referral withdrawals absent, as confirmed by the user.
 - [x] Owner Admin Panel dashboard at /admin
-- [ ] Next admin pages one by one (Plans, Wallet, Groups, Forwarding…)
+- [x] Admin Plans & Subscription Manager
+- [ ] Next admin pages one by one (Wallet, Groups, Forwarding…)

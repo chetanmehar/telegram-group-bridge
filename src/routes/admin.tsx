@@ -14,7 +14,7 @@ export const Route = createFileRoute("/admin")({
 
 const sections = [
   { l: "Dashboard", I: Home, to: "/admin" }, { l: "Users Management", I: Users, to: "/users" },
-  { l: "Plans & Subscription", I: Crown }, { l: "Wallet & Payments", I: Wallet }, { l: "Groups & Channels", I: Megaphone },
+  { l: "Plans & Subscription", I: Crown, to: "/admin/plans" }, { l: "Wallet & Payments", I: Wallet }, { l: "Groups & Channels", I: Megaphone },
   { l: "Forwarding Control", I: Send }, { l: "Accounts Management", I: Database }, { l: "Referral & Rewards", I: Gift },
   { l: "Broadcast & Messages", I: Radio }, { l: "Content & Templates", I: Image }, { l: "App Settings", I: Settings },
   { l: "Appearance & Theme", I: Palette }, { l: "Admin & Permissions", I: ShieldCheck }, { l: "Logs & Reports", I: BarChart3 },
@@ -32,7 +32,7 @@ const series = [
   { n: "Revenue", c: "#22c55e", d: [10, 15, 19, 25, 31, 36, 43] },
 ];
 const actions = [
-  { l: "Add User", I: UserPlus, to: "/users" }, { l: "Add Plan", I: Crown }, { l: "Add Balance", I: Wallet, to: "/users" }, { l: "Broadcast", I: Send },
+  { l: "Add User", I: UserPlus, to: "/users" }, { l: "Add Plan", I: Crown, to: "/admin/plans" }, { l: "Add Balance", I: Wallet, to: "/users" }, { l: "Broadcast", I: Send },
   { l: "Edit Settings", I: Settings }, { l: "Manage Groups", I: Users }, { l: "Push Notice", I: Bell }, { l: "System Tools", I: Wrench },
 ] as const;
 const activities = [

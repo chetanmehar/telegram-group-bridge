@@ -19,6 +19,7 @@ export const Route = createFileRoute("/plans")({
   component: PlansPage,
 });
 
+import { usePlans } from "@/lib/plan-store";
 const PLANS = [
   { n: "Free", s: "For Basic Use", p: "₹0", per: "/ Forever", I: Send, c: "border-border", f: [["1 Account", 1], ["Up to 10 Groups", 1], ["Normal Speed", 1], ["Basic Forward", 1], ["Scheduler", 0], ["Auto Forward", 0]] },
   { n: "Basic", s: "For Regular Users", p: "₹199", per: "/ Month", I: Zap, c: "border-accent-foreground", f: [["Up to 5 Accounts", 1], ["Up to 1,000 Groups", 1], ["High Speed", 1], ["Scheduler", 1], ["Auto Forward", 1], ["API Access", 0]] },
@@ -33,6 +34,7 @@ const CMP: [string, ...(string | boolean)[]][] = [
 const PAY = ["Telegram Stars", "TON (Toncoin)", "USDT (TRC20)", "USDT (BEP20)", "UPI / Card", "Crypto (Other)"];
 
 function PlansPage() {
+  const live = usePlans();
   const [tab, setTab] = useState("All Plans");
   const [current, setCurrent] = useState("Free");
   const [pay, setPay] = useState(PAY[0]);
@@ -64,7 +66,7 @@ function PlansPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card p-3 text-sm"><span className="flex items-center gap-2"><Crown className="size-5 text-gold" />Your Current Plan <b className="text-primary">{current} Plan</b></span><span className="text-success">Valid Till: Forever · Demo</span></div>
 
         {(tab === "All Plans" || tab === "Upgrade / Renew") && <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {PLANS.map(({ n, s, p, per, I, c, f }) => (
+          {PLANS.filter(x => live.find(l => l.id === x.n.toLowerCase())?.active !== false).map(({ n, s, p: base, per, I, c, f }) => { const lp = live.find(l => l.id === n.toLowerCase()); const p = lp ? `₹${lp.price.toLocaleString("en-IN")}` : base; return (
             <section key={n} className={`glass relative space-y-2 rounded-2xl border-2 p-2.5 ${c}`}>
               {n === "Pro" && <span className="btn-glow absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 text-[9px]">★ Most Popular ★</span>}
               <div className="flex items-center gap-1.5"><I className={`size-6 shrink-0 ${n === "Ultra" || n === "Pro" ? "text-gold" : ""}`} /><div className="min-w-0"><p className="text-sm font-bold">{n} Plan</p><p className="text-[9px] text-muted-foreground">{s}</p></div></div>
@@ -74,7 +76,7 @@ function PlansPage() {
                 ? <p className="rounded-xl border border-border py-1.5 text-center text-[11px]">Current Plan</p>
                 : <Button variant="outline" onClick={() => choose(n)} className={`w-full rounded-xl py-1.5 text-[11px] font-semibold ${n === "Ultra" ? "bg-gold text-background" : n === "Basic" ? "bg-accent text-accent-foreground" : "btn-glow"}`}>{n === "Basic" ? "Choose Plan" : `Get ${n} Now`}</Button>}
             </section>
-          ))}
+          ); })}
         </div>}
 
         {(tab === "All Plans" || tab === "Plan Comparison") && <section className={box}>
