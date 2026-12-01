@@ -84,9 +84,13 @@ function Index() {
 
         <nav className="grid grid-cols-4 gap-2">
           {TABS.map(({ k, Icon }) => (
+            k === "Accounts" ? (
+              <Link key={k} to="/accounts" className="glass flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-medium"><Icon className="size-4" />{k}</Link>
+            ) : (
             <button key={k} onClick={() => setTab(k)} className={`flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-medium ${tab === k ? "btn-glow" : "glass"}`}>
               <Icon className="size-4" />{k}
             </button>
+            )
           ))}
         </nav>
 

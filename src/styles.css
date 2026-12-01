@@ -168,3 +168,4 @@
 .stat-blue { background: linear-gradient(135deg, oklch(0.4 0.15 255 / 60%), oklch(0.25 0.1 265 / 60%)); border-color: oklch(0.6 0.17 250); }
 .stat-green { background: linear-gradient(135deg, oklch(0.42 0.15 150 / 60%), oklch(0.25 0.08 170 / 60%)); border-color: oklch(0.65 0.18 145); }
 .stat-gold { background: linear-gradient(135deg, oklch(0.42 0.1 80 / 60%), oklch(0.25 0.05 70 / 60%)); border-color: var(--gold); color: var(--gold); }
+.stat-red { background: linear-gradient(135deg, oklch(0.4 0.17 25 / 60%), oklch(0.25 0.08 20 / 60%)); border-color: oklch(0.62 0.22 25); }
