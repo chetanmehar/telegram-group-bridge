@@ -102,7 +102,8 @@ function Index() {
             className="w-full resize-none rounded-xl border border-border bg-input/40 p-3 text-sm outline-hidden focus:border-primary" />
           <div className="flex items-center gap-3">
             {[Bold, Italic, Underline, Link2, Unlink, Smile].map((I, i) => <button key={i} aria-label="format" className="text-muted-foreground hover:text-foreground"><I className="size-5" /></button>)}
-            <button className="btn-glow ml-auto rounded-xl px-3 py-1.5 text-sm font-medium">Template</button>
+            <Link to="/settings" className="glass ml-auto rounded-xl px-3 py-1.5 text-sm">Settings</Link>
+            <button className="btn-glow rounded-xl px-3 py-1.5 text-sm font-medium">Template</button>
           </div>
         </section>
 
