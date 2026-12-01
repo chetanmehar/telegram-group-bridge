@@ -16,7 +16,7 @@ const punycodePath = require.resolve("punycode/punycode.js");
 // Keep Nitro's extended options separate: the shared wrapper exposes only
 // its common options in TypeScript but forwards the entire object to Nitro.
 const nitroOptions = {
-  preset: "cloudflare-module",
+  preset: process.env["NITRO_PRESET"] ?? "cloudflare-module",
   // tr46's trailing slash must not resolve as a subdirectory of a shim file.
   alias: {
     "punycode/": punycodePath,

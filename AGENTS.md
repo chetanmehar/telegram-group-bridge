@@ -51,7 +51,7 @@ use the editor.
 - Logs & Reports (/admin/logs) uses sample logs-demo data; withdrawal logs to be added with the withdrawal workflow, and exports cover the filtered rows.
 - Database & Backup (/admin/database) uses db-demo sample collections; restore is blocked until a backup newer than the last data change exists, and MongoDB stays labelled not connected.
 - API & Integrations (/admin/integrations) edits only non-secret config (HTTPS URLs, toggles, limits, webhooks) via integrations-demo; API keys are never entered or shown in the browser and must live in server-side secrets once the backend exists.
-- Backend lives in TanStack server routes under src/routes/api (Express can't run on the Workers runtime); shared logic in src/lib/backend. Errors go through `api()` in http.server.ts for consistent JSON.
+- Backend lives in TanStack server routes under src/routes/api (Koyeb wraps them in Express); shared logic in src/lib/backend. Errors go through `api()` in http.server.ts for consistent JSON.
 - MongoDB uses the official driver with one client per request (Workers can't reuse sockets across requests); never cache data in server memory.
 - Owner status is recomputed from OWNER_TELEGRAM_ID on every request; sessions are HMAC-signed from verified Telegram initData only. Never store or trust an owner role.
 - Money collections (wallets, transactions, payments, withdrawals) are written only via atomic endpoints with idempotency keys and status-guarded updates, never generic CRUD.
@@ -59,3 +59,5 @@ use the editor.
 - User writes call requireActiveUser so bans apply instantly; wallets is the balance source, users.wallet_balance a mirror.
 - Browser /api calls go through src/lib/api-client.ts (Telegram initData sign-in; useMe polls 15s for sync).
 - Billing: pure rules in src/lib/backend/billing.ts (tested), DB ops in billing.server.ts; pages use /api routes only. Wallet receives only verified money (Stars webhook, HMAC webhook, Owner manual check). Expiry runs lazily via processExpiries (no timers on Workers). Withdrawals pending→processing→completed/rejected, status-guarded. Gateway secrets referenced by env name only.
+
+- Koyeb: build:koyeb → node-middleware output served by server/express.mjs; preview stays cloudflare. Telegram sending only in worker/worker.mjs (Koyeb Worker). Why: Koyeb hosting + always-on FloodWait backoff.
