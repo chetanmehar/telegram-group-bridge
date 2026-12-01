@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Headphones, Crown, Bell, User, Plus, List, HelpCircle, BookOpen, Send, Users, Mail, MessageCircle, Ticket, Paperclip, Rocket, Settings, ArrowLeftRight, Layers, CreditCard, PlayCircle, ChevronDown, Activity, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { AppMenu } from "@/components/AppMenu";
+import { useSupport, createTicket, visibleFaqs, fmt, MINI_APP_USER } from "@/lib/support-store";
 
 export const Route = createFileRoute("/support")({
   head: () => ({
@@ -17,25 +18,17 @@ export const Route = createFileRoute("/support")({
   component: SupportPage,
 });
 
-type T = { id: number; s: string; st: "Open" | "In Progress" | "Resolved"; d: string };
-const ST = { Open: "border-sky-400 text-sky-300", "In Progress": "border-gold text-gold", Resolved: "border-success text-success" };
-const FAQ = [
-  ["How to add Telegram accounts?", "Open Multi Accounts from the menu and tap Add Account or QR Login."],
-  ["Why is my forwarding slow?", "Check Forward Settings — speed, delay and thread settings affect forwarding speed."],
-  ["How to add groups in bulk?", "Open Groups Manager and use Import to upload a CSV file of groups."],
-  ["Which payment methods are supported?", "Telegram Stars, TON, USDT (TRC20/BEP20) and UPI / Bank Transfer."],
-  ["How to upgrade my plan?", "Open Plans & Subscription from the menu and choose a plan."],
-];
+const ST = { Open: "border-sky-400 text-sky-300", "In Progress": "border-gold text-gold", Resolved: "border-success text-success", Closed: "border-destructive text-destructive" };
 const GUIDES: [string, typeof Rocket][] = [["Getting Started", Rocket], ["Setup Accounts", Settings], ["How to Forward", ArrowLeftRight], ["Speed & Limits", Layers], ["Payment & Plans", CreditCard], ["Video Tutorials", PlayCircle]];
 const SYS = ["Forwarding System", "Payment & Wallet", "Account Login", "API & Services", "Website / Mini App"];
 
 function SupportPage() {
   const [tab, setTab] = useState("Support");
-  const [tickets, setTickets] = useState<T[]>([
-    { id: 1045, s: "Forward not working", st: "Open", d: "08 Nov, 02:40 PM" },
-    { id: 1044, s: "Payment not credited", st: "In Progress", d: "07 Nov, 11:20 AM" },
-    { id: 1042, s: "Need plan upgrade", st: "Resolved", d: "06 Nov, 05:18 PM" },
-  ]);
+  const sup = useSupport();
+  const cfg = sup.settings;
+  const tickets = sup.tickets.filter((t) => t.user === MINI_APP_USER.user);
+  const faqs = visibleFaqs(sup);
+  const tgLink = `https://t.me/${cfg.supportUsername.slice(1)}`;
   const [subject, setSubject] = useState("");
   const [msg, setMsg] = useState("");
   const [file, setFile] = useState("");
@@ -45,12 +38,11 @@ function SupportPage() {
 
   const submit = () => {
     if (!subject) return setNotice("Select an issue type");
-    if (msg.trim().length < 5) return setNotice("Describe your issue in detail");
-    const id = Math.max(...tickets.map((t) => t.id)) + 1;
-    const d = new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-    setTickets([{ id, s: subject, st: "Open", d }, ...tickets]);
-    setSubject(""); setMsg(""); setFile("");
-    setNotice(`Ticket #${id} created`);
+    try {
+      const id = createTicket({ ...MINI_APP_USER, subject, message: msg, priority: "Medium" }, Date.now());
+      setSubject(""); setMsg(""); setFile("");
+      setNotice(`Ticket #${id} created`);
+    } catch (e) { setNotice(e instanceof Error && !e.message.startsWith("[") ? e.message : "Describe your issue in detail"); }
   };
 
   return (
@@ -71,15 +63,16 @@ function SupportPage() {
         </nav>
 
         <section className="glass relative overflow-hidden rounded-2xl p-4">
-          <h2 className="text-2xl font-black italic">We're Here to <span className="text-gold">Help You!</span></h2>
-          <p className="mt-1 max-w-[75%] text-xs text-muted-foreground">Facing any issue? Our support team is ready to assist you with setup, payments, forwarding, or any other query.</p>
+          <h2 className="text-2xl font-black italic">{cfg.helpTitle}</h2>
+          <p className="mt-1 max-w-[75%] whitespace-pre-wrap text-xs text-muted-foreground">{cfg.supportMessage}</p>
+          <p className="mt-1 max-w-[75%] whitespace-pre-wrap text-[11px]">{cfg.helpBody}</p>
           <MessageCircle className="absolute -right-2 bottom-1 size-20 text-primary/40" />
         </section>
 
         <div className="grid grid-cols-2 gap-2">
-          {[{ t: "Telegram Support", s: "@YonicSupport", b: "● Online", I: Send, c: "bg-sky-500" }, { t: "Support Group", s: "@YonicHelpGroup", b: "● Join Now", I: Users, c: "bg-primary" },
+          {[{ t: "Telegram Support", s: cfg.supportUsername, b: "● Online", I: Send, c: "bg-sky-500" }, { t: "Support Group", s: "@YonicHelpGroup", b: "● Join Now", I: Users, c: "bg-primary" },
             { t: "Email Support", s: "support@yonic.app", b: "24–48 Hours", I: Mail, c: "bg-fuchsia-500" }, { t: "Live Chat", s: "Chat with our team", b: "● Online", I: MessageCircle, c: "bg-violet-500" }].map(({ t, s, b, I, c }) => (
-            <button key={t} onClick={() => setNotice(`${t}: contact link is not set up yet`)} className="glass flex items-center gap-2 rounded-2xl p-2.5 text-left">
+            <button key={t} onClick={() => t === "Telegram Support" ? window.open(tgLink, "_blank", "noopener,noreferrer") : setNotice(`${t}: contact link is not set up yet`)} className="glass flex items-center gap-2 rounded-2xl p-2.5 text-left">
               <span className={`grid size-10 shrink-0 place-items-center rounded-full ${c}`}><I className="size-5 text-white" /></span>
               <span className="min-w-0"><span className="block text-xs font-bold">{t}</span><span className="block truncate text-[10px] text-muted-foreground">{s}</span><span className={`mt-0.5 inline-block rounded-full border px-1.5 text-[9px] ${b.startsWith("●") ? "border-success text-success" : "border-border"}`}>{b}</span></span>
             </button>
@@ -88,7 +81,7 @@ function SupportPage() {
 
         {notice && <p role="status" className="glass rounded-xl p-2 text-center text-xs text-gold">{notice}</p>}
 
-        <section className={box}>
+        {!cfg.enabled || !cfg.allowTickets ? <p className="glass rounded-2xl p-3 text-center text-xs">{!cfg.enabled ? "Support is currently turned off by the Owner." : "Ticket creation is currently turned off."}</p> : <section className={box}>
           <p className="mb-2 flex items-center gap-1.5 font-semibold"><Ticket className="size-4" /> Create Support Ticket</p>
           <label className="mb-1 block text-xs">Subject</label>
           <select aria-label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} className="w-full rounded-xl border border-border bg-input px-2 py-2 text-xs">
@@ -104,14 +97,14 @@ function SupportPage() {
             <input type="file" className="hidden" onChange={(e) => setFile(e.target.files?.[0]?.name ?? "")} />
           </label>
           <button onClick={submit} className="btn-glow mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold"><Send className="size-4" />Submit Ticket</button>
-        </section>
+        </section>}
 
         <section className={box}>
           <p className="mb-2 flex items-center gap-1.5 font-semibold"><List className="size-4" /> My Tickets</p>
           <table className="w-full text-[11px]">
             <thead><tr className="border-b border-border text-left"><th className="py-1">#</th><th>Subject</th><th>Status</th><th>Last Update</th></tr></thead>
             <tbody>{tickets.map((t) => (
-              <tr key={t.id} className="border-b border-border/50"><td className="py-1.5">#{t.id}</td><td>{t.s}</td><td><span className={`rounded-full border px-1.5 text-[10px] ${ST[t.st]}`}>{t.st}</span></td><td className="text-[10px]">{t.d}</td></tr>
+              <tr key={t.id} className="border-b border-border/50 align-top"><td className="py-1.5">#{t.id}</td><td>{t.subject}{t.messages.filter((m) => m.from !== "user").slice(-1).map((m, i) => <span key={i} className="mt-0.5 block whitespace-pre-wrap text-[10px] text-muted-foreground">↳ {m.text}</span>)}</td><td><span className={`rounded-full border px-1.5 text-[10px] ${ST[t.status]}`}>{t.status}</span></td><td className="text-[10px]">{fmt(t.messages[t.messages.length - 1]?.at ?? t.createdAt)}</td></tr>
             ))}</tbody>
           </table>
         </section>
@@ -123,15 +116,15 @@ function SupportPage() {
           ))}</div>
         </section>
 
-        <section className={box}>
+        {faqs.length > 0 && <section className={box}>
           <p className="mb-2 flex items-center gap-1.5 font-semibold"><HelpCircle className="size-4" /> Frequently Asked Questions (FAQ)</p>
-          <div className="space-y-1.5">{FAQ.map(([q, a], i) => (
+          <div className="space-y-1.5">{faqs.map(({ q, a }, i) => (
             <div key={q} className="rounded-xl border border-border">
               <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} className="flex w-full items-center justify-between px-3 py-2 text-left text-xs">{q}<ChevronDown className={`size-4 transition-transform ${open === i ? "rotate-180" : ""}`} /></button>
               {open === i && <p className="px-3 pb-2 text-[11px] text-muted-foreground">{a}</p>}
             </div>
           ))}</div>
-        </section>
+        </section>}
 
         <section className={box}>
           <div className="mb-2 flex items-center justify-between"><p className="flex items-center gap-1.5 font-semibold"><Activity className="size-4" /> System Status</p><span className="rounded-full border border-success px-2 text-[10px] text-success">● All Systems Operational</span></div>
@@ -147,7 +140,7 @@ function SupportPage() {
           <Headphones className="mx-auto size-10 text-primary" />
           <p className="text-2xl font-black italic text-gold">24×7 Support</p>
           <div className="my-2 grid grid-cols-2 gap-1 text-left text-xs">{["Quick Response", "Issue Resolution", "Technical Help", "Account & Billing"].map((t) => <p key={t} className="flex items-center gap-1"><CheckCircle2 className="size-4 text-success" />{t}</p>)}</div>
-          <button onClick={() => setNotice("Telegram Support: contact link is not set up yet")} className="w-full rounded-xl bg-gold py-2.5 text-sm font-bold text-black">Contact Now →</button>
+          <button onClick={() => window.open(tgLink, "_blank", "noopener,noreferrer")} className="w-full rounded-xl bg-gold py-2.5 text-sm font-bold text-black">Contact Now →</button>
         </section>
       </div>
     </main>

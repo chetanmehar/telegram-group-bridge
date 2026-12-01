@@ -23,4 +23,5 @@
 - [x] Verify theme application, draft isolation, presets, reset, uploads and desktop/mobile layouts (52 tests and browser workflows passed).
 - [x] Notifications Center Manager: templates shared with Mini App, audience/media previews, schedules, alerts and reports.
 - [x] Verify notification targeting, template synchronization, pin/read state and desktop/mobile flows.
+- [x] Support & Help Desk Manager with tickets, replies, FAQ, settings, auto/canned replies shared with Mini App.
 - [ ] Remaining admin pages one by one — awaiting their feature lists / references.

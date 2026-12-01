@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
-import { Home, Users, Crown, Wallet, Megaphone, Send, Database, Gift, Radio, Image, Settings, Palette, ShieldCheck, BarChart3, Link2, Menu, Bell } from "lucide-react";
+import { Home, Users, Crown, Wallet, Megaphone, Send, Database, Gift, Radio, Image, Settings, Palette, ShieldCheck, BarChart3, Link2, Menu, Bell, Headphones } from "lucide-react";
 
 const sections = [
   { l: "Dashboard", I: Home, to: "/admin" }, { l: "Users Management", I: Users, to: "/users" }, { l: "Plans & Subscription", I: Crown, to: "/admin/plans" },
   { l: "Wallet & Payments", I: Wallet, to: "/admin/wallet" }, { l: "Groups & Channels", I: Megaphone, to: "/admin/groups" }, { l: "Forwarding Control", I: Send, to: "/admin/forwarding" }, { l: "Accounts Management", I: Database, to: "/admin/accounts" },
   { l: "Referral & Rewards", I: Gift, to: "/admin/referrals" }, { l: "Broadcast & Messages", I: Radio, to: "/admin/broadcasts" }, { l: "Content & Templates", I: Image, to: "/admin/content" }, { l: "App Settings", I: Settings, to: "/admin/app-settings" },
-  { l: "Appearance & Theme", I: Palette, to: "/admin/appearance" }, { l: "Notifications Center", I: Bell, to: "/admin/notifications" }, { l: "Admin & Permissions", I: ShieldCheck }, { l: "Logs & Reports", I: BarChart3 }, { l: "Database & Backup", I: Database }, { l: "API & Integrations", I: Link2 },
+  { l: "Appearance & Theme", I: Palette, to: "/admin/appearance" }, { l: "Notifications Center", I: Bell, to: "/admin/notifications" }, { l: "Support / Help Desk", I: Headphones, to: "/admin/support" }, { l: "Admin & Permissions", I: ShieldCheck }, { l: "Logs & Reports", I: BarChart3 }, { l: "Database & Backup", I: Database }, { l: "API & Integrations", I: Link2 },
 ] as const;
 
 export function AdminShell({ children }: { children: ReactNode }) {
