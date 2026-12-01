@@ -1,23 +1,151 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import {
+  Menu, Crown, Users, User, Send, Zap, ShieldCheck, Server, Mail, Clock, Timer,
+  UsersRound, Bold, Italic, Underline, Link2, Unlink, Smile, FileText, Image,
+  Video, File, BarChart3, Pencil, ChevronRight, Check, Rocket,
+} from "lucide-react";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Yonic Forward Pro — Telegram Mass Forward" },
+      { name: "description", content: "Telegram mini app to forward one message to all your groups." },
+      { property: "og:title", content: "Yonic Forward Pro" },
+      { property: "og:description", content: "Telegram mini app to forward one message to all your groups." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const STATS = [
+  { label: "Total Groups", value: "12,840", Icon: Users, tone: "stat-purple" },
+  { label: "Total Accounts", value: "50", Icon: User, tone: "stat-blue" },
+  { label: "Messages Sent", value: "9,87,430", Icon: Send, tone: "stat-green" },
+  { label: "Speed", value: "1,000 Msg/Sec", Icon: Zap, tone: "stat-gold" },
+  { label: "Success Rate", value: "99.98%", Icon: ShieldCheck, tone: "stat-green" },
+  { label: "Server", value: "Ultra Fast", Icon: Server, tone: "stat-blue" },
+];
+const TABS = [
+  { k: "Forward", Icon: Mail }, { k: "Schedule", Icon: Clock },
+  { k: "Auto", Icon: Timer }, { k: "Accounts", Icon: UsersRound },
+];
+const TYPES = [
+  { k: "Text", Icon: FileText }, { k: "Photo", Icon: Image }, { k: "Video", Icon: Video },
+  { k: "File", Icon: File }, { k: "Poll", Icon: BarChart3 },
+];
+const INITIAL_GROUPS = [
+  { id: 1, name: "Deals & Offers 🔥", members: "256,840", on: true },
+  { id: 2, name: "Crypto Trading 💰", members: "185,320", on: true },
+  { id: 3, name: "Movies Hub 🎬", members: "92,540", on: true },
+];
+
 function Index() {
+  const [tab, setTab] = useState("Forward");
+  const [type, setType] = useState("Text");
+  const [msg, setMsg] = useState("");
+  const [activeOnly, setActiveOnly] = useState(true);
+  const [groups, setGroups] = useState(INITIAL_GROUPS);
+  const allOn = groups.every((g) => g.on);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="min-h-screen bg-app px-3 py-4 text-foreground">
+      <div className="mx-auto max-w-md space-y-4">
+        <header className="flex items-center gap-3">
+          <button aria-label="Menu" className="glass grid size-11 place-items-center rounded-full"><Menu className="size-5" /></button>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold">Yonic Forward Pro</p>
+            <p className="text-xs text-muted-foreground">Mini App</p>
+          </div>
+          <span className="flex items-center gap-1 rounded-full border border-gold px-3 py-1 text-sm font-bold"><Crown className="size-4 text-gold" /> PRO</span>
+        </header>
+
+        <div className="flex items-center justify-center gap-3 py-2">
+          <Crown className="size-12 shrink-0 text-gold drop-shadow-lg" fill="currentColor" />
+          <div>
+            <h1 className="text-2xl font-black italic tracking-tight">YONIC FORWARD <span className="text-primary">PRO</span></h1>
+            <p className="text-sm text-muted-foreground">Telegram Mass Forward System</p>
+          </div>
+        </div>
+
+        <section className="grid grid-cols-3 gap-2">
+          {STATS.map(({ label, value, Icon, tone }) => (
+            <div key={label} className={`${tone} flex items-center gap-2 rounded-xl border p-2`}>
+              <Icon className="size-6 shrink-0" />
+              <div className="min-w-0">
+                <p className="truncate text-[10px] text-muted-foreground">{label}</p>
+                <p className="truncate text-sm font-bold">{value}</p>
+              </div>
+            </div>
+          ))}
+        </section>
+
+        <nav className="grid grid-cols-4 gap-2">
+          {TABS.map(({ k, Icon }) => (
+            <button key={k} onClick={() => setTab(k)} className={`flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-medium ${tab === k ? "btn-glow" : "glass"}`}>
+              <Icon className="size-4" />{k}
+            </button>
+          ))}
+        </nav>
+
+        <section className="glass space-y-3 rounded-2xl p-3">
+          <p className="flex items-center gap-2 font-semibold"><Pencil className="size-4" /> Compose Message</p>
+          <textarea value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="Write your message..." rows={2}
+            className="w-full resize-none rounded-xl border border-border bg-input/40 p-3 text-sm outline-hidden focus:border-primary" />
+          <div className="flex items-center gap-3">
+            {[Bold, Italic, Underline, Link2, Unlink, Smile].map((I, i) => <button key={i} aria-label="format" className="text-muted-foreground hover:text-foreground"><I className="size-5" /></button>)}
+            <button className="btn-glow ml-auto rounded-xl px-3 py-1.5 text-sm font-medium">Template</button>
+          </div>
+        </section>
+
+        <div className="grid grid-cols-5 gap-1.5">
+          {TYPES.map(({ k, Icon }) => (
+            <button key={k} onClick={() => setType(k)} className={`flex items-center justify-center gap-1 rounded-xl py-2 text-xs ${type === k ? "btn-glow" : "glass"}`}>
+              <Icon className="size-4" />{k}
+            </button>
+          ))}
+        </div>
+
+        <section className="glass overflow-hidden rounded-2xl">
+          <p className="border-b border-border p-3 font-semibold">Select Groups (12,840)</p>
+          <div className="flex items-center gap-3 border-b border-border p-3 text-sm">
+            <Box on={allOn} onClick={() => setGroups(groups.map((g) => ({ ...g, on: !allOn })))} />
+            <span className="flex-1">Select All Groups (12,840)</span>
+            <Check className="size-4 text-success" /> Active Only
+            <button aria-label="Active only" onClick={() => setActiveOnly(!activeOnly)} className={`relative h-6 w-11 rounded-full transition ${activeOnly ? "bg-success" : "bg-muted"}`}>
+              <span className={`absolute top-0.5 size-5 rounded-full bg-white transition ${activeOnly ? "left-5" : "left-0.5"}`} />
+            </button>
+          </div>
+          {groups.map((g) => (
+            <div key={g.id} className="flex items-center gap-3 border-b border-border p-3 last:border-0">
+              <Box on={g.on} onClick={() => setGroups(groups.map((x) => x.id === g.id ? { ...x, on: !x.on } : x))} />
+              <div className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/30 font-bold">{g.name[0]}</div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">{g.name}</p>
+                <p className="text-xs text-accent-foreground">{g.members} members</p>
+              </div>
+              <span className="rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-success-foreground">Active</span>
+              <Pencil className="size-4 text-muted-foreground" />
+              <ChevronRight className="size-4 text-muted-foreground" />
+            </div>
+          ))}
+        </section>
+
+        <button className="btn-glow flex w-full items-center justify-center gap-3 rounded-full py-4">
+          <Rocket className="size-8" />
+          <span className="text-left"><span className="block text-xl font-bold">Start Mass Forward</span><span className="text-sm opacity-80">(High Speed Mode)</span></span>
+        </button>
+      </div>
+    </main>
+  );
+}
+
+function Box({ on, onClick }: { on: boolean; onClick: () => void }) {
+  return (
+    <button aria-label="select" onClick={onClick} className={`grid size-6 shrink-0 place-items-center rounded-md border-2 ${on ? "border-primary bg-primary" : "border-muted-foreground"}`}>
+      {on && <Check className="size-4 text-primary-foreground" />}
+    </button>
   );
 }
