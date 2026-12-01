@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Headphones, Wallet, Menu, X, Crown, Send, Home, Users, CalendarDays, Rocket, BarChart3, Settings, Layers, User, Infinity as Inf, CheckCircle2 } from "lucide-react";
 
 const ITEMS = [
+  { to: "/users", l: "User Management (Admin)", I: Users },
   { to: "/", l: "Dashboard", I: Home }, { to: "/groups", l: "Groups Manager", I: Users }, { to: "/accounts", l: "Multi Accounts", I: Send },
   { to: "/schedule", l: "Scheduler", I: CalendarDays }, { to: "/settings", l: "Forward Settings", I: Rocket },
   { to: "/analytics", l: "Analytics & Reports", I: BarChart3 }, { to: "/tools", l: "Settings & Tools", I: Settings }, { to: "/plans", l: "Plans & Subscription", I: Crown }, { to: "/wallet", l: "Wallet & Payments", I: Wallet }, { to: "/support", l: "Support / Help", I: Headphones },

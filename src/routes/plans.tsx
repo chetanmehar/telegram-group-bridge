@@ -11,6 +11,8 @@ export const Route = createFileRoute("/plans")({
       { name: "description", content: "Free, Basic, Pro and Ultra plans with payment options." },
       { property: "og:title", content: "Plans & Subscription — Yonic Forward Pro" },
       { property: "og:description", content: "Free, Basic, Pro and Ultra plans with payment options." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: PlansPage,

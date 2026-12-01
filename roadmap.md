@@ -1,0 +1,3 @@
+- [x] Add reference-matched User Management screen and menu link.
+- [x] Add sample-user actions, role drafts, activity and CSV/Excel import/export.
+- [x] Check user actions, downloads and mobile layout; save changes.

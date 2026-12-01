@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Admin UI at `/users` uses labeled, in-memory demo records; presentation role drafts never authorize real operations because authenticated server-side roles are not connected.
+- Validate admin demo edits and imported records with `src/lib/admin-demo.ts`; prepare Excel blobs before showing the download action to preserve browser user activation.

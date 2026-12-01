@@ -10,6 +10,8 @@ export const Route = createFileRoute("/support")({
       { name: "description", content: "Get help, create tickets, read FAQs and contact the support team." },
       { property: "og:title", content: "Support Center — Yonic Forward Pro" },
       { property: "og:description", content: "Get help, create tickets, read FAQs and contact the support team." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SupportPage,

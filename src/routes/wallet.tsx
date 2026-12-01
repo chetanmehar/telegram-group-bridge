@@ -11,6 +11,8 @@ export const Route = createFileRoute("/wallet")({
       { name: "description", content: "Add balance and view transaction history." },
       { property: "og:title", content: "Wallet & Payments — Yonic Forward Pro" },
       { property: "og:description", content: "Add balance and view transaction history." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: WalletPage,
