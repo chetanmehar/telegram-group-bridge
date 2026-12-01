@@ -34,6 +34,7 @@ import { Route as AdminGroupsRouteImport } from './routes/admin_.groups'
 import { Route as AdminNotificationsRouteImport } from './routes/admin_.notifications'
 import { Route as AdminPlansRouteImport } from './routes/admin_.plans'
 import { Route as AdminReferralsRouteImport } from './routes/admin_.referrals'
+import { Route as AdminSchedulerRouteImport } from './routes/admin_.scheduler'
 import { Route as AdminSupportRouteImport } from './routes/admin_.support'
 import { Route as AdminWalletRouteImport } from './routes/admin_.wallet'
 
@@ -162,6 +163,11 @@ const AdminReferralsRoute = AdminReferralsRouteImport.update({
   path: '/admin/referrals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminSchedulerRoute = AdminSchedulerRouteImport.update({
+  id: '/admin_/scheduler',
+  path: '/admin/scheduler',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminSupportRoute = AdminSupportRouteImport.update({
   id: '/admin_/support',
   path: '/admin/support',
@@ -199,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/referrals': typeof AdminReferralsRoute
+  '/admin/scheduler': typeof AdminSchedulerRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/wallet': typeof AdminWalletRoute
 }
@@ -228,6 +235,7 @@ export interface FileRoutesByTo {
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/referrals': typeof AdminReferralsRoute
+  '/admin/scheduler': typeof AdminSchedulerRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/wallet': typeof AdminWalletRoute
 }
@@ -258,6 +266,7 @@ export interface FileRoutesById {
   '/admin_/notifications': typeof AdminNotificationsRoute
   '/admin_/plans': typeof AdminPlansRoute
   '/admin_/referrals': typeof AdminReferralsRoute
+  '/admin_/scheduler': typeof AdminSchedulerRoute
   '/admin_/support': typeof AdminSupportRoute
   '/admin_/wallet': typeof AdminWalletRoute
 }
@@ -289,6 +298,7 @@ export interface FileRouteTypes {
     | '/admin/notifications'
     | '/admin/plans'
     | '/admin/referrals'
+    | '/admin/scheduler'
     | '/admin/support'
     | '/admin/wallet'
   fileRoutesByTo: FileRoutesByTo
@@ -318,6 +328,7 @@ export interface FileRouteTypes {
     | '/admin/notifications'
     | '/admin/plans'
     | '/admin/referrals'
+    | '/admin/scheduler'
     | '/admin/support'
     | '/admin/wallet'
   id:
@@ -347,6 +358,7 @@ export interface FileRouteTypes {
     | '/admin_/notifications'
     | '/admin_/plans'
     | '/admin_/referrals'
+    | '/admin_/scheduler'
     | '/admin_/support'
     | '/admin_/wallet'
   fileRoutesById: FileRoutesById
@@ -377,6 +389,7 @@ export interface RootRouteChildren {
   AdminNotificationsRoute: typeof AdminNotificationsRoute
   AdminPlansRoute: typeof AdminPlansRoute
   AdminReferralsRoute: typeof AdminReferralsRoute
+  AdminSchedulerRoute: typeof AdminSchedulerRoute
   AdminSupportRoute: typeof AdminSupportRoute
   AdminWalletRoute: typeof AdminWalletRoute
 }
@@ -558,6 +571,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminReferralsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/scheduler': {
+      id: '/admin_/scheduler'
+      path: '/admin/scheduler'
+      fullPath: '/admin/scheduler'
+      preLoaderRoute: typeof AdminSchedulerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/support': {
       id: '/admin_/support'
       path: '/admin/support'
@@ -601,6 +621,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminNotificationsRoute: AdminNotificationsRoute,
   AdminPlansRoute: AdminPlansRoute,
   AdminReferralsRoute: AdminReferralsRoute,
+  AdminSchedulerRoute: AdminSchedulerRoute,
   AdminSupportRoute: AdminSupportRoute,
   AdminWalletRoute: AdminWalletRoute,
 }

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useScheduler, tasksFor, createTask, setTaskStatus, deleteTasks, MINI_APP_OWNER, REPEATS } from "@/lib/scheduler-store";
 import { Menu, Crown, CalendarClock, Clock, Send, RefreshCw, CheckCircle2, CalendarDays, Megaphone, Layers, CalendarPlus, Type, Image, PlayCircle, File, Bold, Italic, Underline, Link2, Code, Smile, Repeat, Hourglass, Plus, Users, Search, Check, ChevronRight, ChevronLeft, Zap, Timer, ShieldCheck, Pencil, Pause, Play, Trash2, ArrowRight } from "lucide-react";
 
 import { useAppSettings, effectiveLimits } from "@/lib/app-settings-store";
@@ -46,17 +47,17 @@ function SchedulePage() {
   const [activeOnly, setActiveOnly] = useState(true);
   const [q, setQ] = useState("");
   const [tools, setTools] = useState<Record<string, boolean>>(Object.fromEntries(TOOLS.map((t) => [t.k, true])));
-  const [items, setItems] = useState<Item[]>([
-    { id: 1, text: "📢 New Update Available...", groups: 12840, time: "02:30 PM", repeat: "Daily", running: true },
-    { id: 2, text: "🔥 Special Offer Today Only...", groups: 8540, time: "08:00 PM", repeat: "Once", running: false },
-    { id: 3, text: "🎁 Airdrop Live Now...", groups: 12840, time: "10:00 AM", repeat: "Daily", running: false },
-  ]);
+  const sched = useScheduler();
+  const items: Item[] = tasksFor(sched.tasks, MINI_APP_OWNER).map((t) => ({ id: t.id, text: (t.message || t.name).slice(0, 28), groups: t.groups, time: fmt(t.time), repeat: t.repeat, running: t.status === "Active" }));
+  const [schedNote, setSchedNote] = useState("");
   const selectedCount = GROUPS.filter(g => sel.has(g.id)).length;
   const allSel = GROUPS.length > 0 && selectedCount === GROUPS.length;
   const add = () => {
     if (!settings.features.forwarding || limits.daily === 0 || !msg.trim() || selectedCount === 0) return;
-    setItems([{ id: Date.now(), text: msg.trim().slice(0, 28) + (msg.length > 28 ? "..." : ""), groups: selectedCount, time: fmt(time), repeat, running: false }, ...items]);
-    setMsg("");
+    try {
+      createTask({ name: msg.trim().slice(0, 40), type: "Forward", owner: MINI_APP_OWNER, accounts: 1, groups: selectedCount, message: msg.trim(), date, time, repeat: (REPEATS as readonly string[]).includes(repeat) ? (repeat as (typeof REPEATS)[number]) : "Once" });
+      setMsg(""); setSchedNote("Added to schedule");
+    } catch (e) { setSchedNote(e instanceof Error && !e.message.startsWith("[") ? e.message : "Check the schedule details"); }
   };
   const STATS = [
     { v: String(items.length), l: "Scheduled", I: Clock, t: "stat-purple" }, { v: "18", l: "Auto Forward", I: Send, t: "stat-blue" },
@@ -113,12 +114,14 @@ function SchedulePage() {
               <input type="date" aria-label="Date" value={date} onChange={(e) => setDate(e.target.value)} className={sel2} />
               <input type="time" aria-label="Time" value={time} onChange={(e) => setTime(e.target.value)} className={sel2} />
               <label className="flex items-center gap-1 text-xs"><Repeat className="size-4 shrink-0" />
-                <select aria-label="Repeat" value={repeat} onChange={(e) => setRepeat(e.target.value)} className={sel2}>{["Once", "Hourly", "Daily", "Weekly"].map((o) => <option key={o}>{o}</option>)}</select></label>
+                <select aria-label="Repeat" value={repeat} onChange={(e) => setRepeat(e.target.value)} className={sel2}>{["Once", "Daily", "Weekly", "Monthly"].map((o) => <option key={o}>{o}</option>)}</select></label>
               <label className="flex items-center gap-1 text-xs"><Hourglass className="size-4 shrink-0" />
                 <select aria-label="Duration" value={duration} onChange={(e) => setDuration(e.target.value)} className={sel2}>{["No Limit", "1 Day", "7 Days", "30 Days"].map((o) => <option key={o}>{o}</option>)}</select></label>
             </div>
           </div>
-          <button onClick={add} disabled={!settings.features.forwarding || limits.daily === 0 || !msg.trim() || !selectedCount} className="btn-glow flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50"><Plus className="size-4" /> Add to Schedule</button>
+          <button onClick={add} disabled={!sched.settings.schedulerOn || !settings.features.forwarding || limits.daily === 0 || !msg.trim() || !selectedCount} className="btn-glow flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50"><Plus className="size-4" /> Add to Schedule</button>
+          {!sched.settings.schedulerOn && <p className="text-center text-xs text-destructive">Scheduler is turned off by the Owner.</p>}
+          {schedNote && <p role="status" className="text-center text-xs text-gold">{schedNote}</p>}
         </section>
 
         <div className="grid grid-cols-2 gap-2">
@@ -164,8 +167,8 @@ function SchedulePage() {
                   <td className={`text-center ${it.running ? "text-success" : "text-accent-foreground"}`}>● {it.running ? "Running" : "Scheduled"}</td>
                   <td><div className="flex justify-center gap-1">
                     <Pencil className="size-3.5" />
-                    <button aria-label={`${it.running ? "Pause" : "Start"} ${i + 1}`} onClick={() => setItems(items.map((x) => x.id === it.id ? { ...x, running: !x.running } : x))}>{it.running ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}</button>
-                    <button aria-label={`Delete ${i + 1}`} onClick={() => setItems(items.filter((x) => x.id !== it.id))}><Trash2 className="size-3.5 text-destructive" /></button>
+                    <button aria-label={`${it.running ? "Pause" : "Start"} ${i + 1}`} onClick={() => { try { setTaskStatus([it.id], it.running ? "Paused" : "Active"); } catch (e) { setSchedNote(e instanceof Error ? e.message : "Not allowed"); } }}>{it.running ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}</button>
+                    <button aria-label={`Delete ${i + 1}`} onClick={() => deleteTasks([it.id])}><Trash2 className="size-3.5 text-destructive" /></button>
                   </div></td>
                 </tr>
               ))}

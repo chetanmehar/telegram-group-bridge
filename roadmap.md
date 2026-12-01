@@ -24,4 +24,5 @@
 - [x] Notifications Center Manager: templates shared with Mini App, audience/media previews, schedules, alerts and reports.
 - [x] Verify notification targeting, template synchronization, pin/read state and desktop/mobile flows.
 - [x] Support & Help Desk Manager with tickets, replies, FAQ, settings, auto/canned replies shared with Mini App.
+- [x] Scheduler & Automation Manager shared with Mini App scheduler.
 - [ ] Remaining admin pages one by one — awaiting their feature lists / references.
