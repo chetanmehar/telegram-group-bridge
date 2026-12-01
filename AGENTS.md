@@ -33,3 +33,4 @@ use the editor.
 - Validate admin demo edits and imported records with `src/lib/admin-demo.ts`; prepare Excel blobs before showing the download action to preserve browser user activation.
 - User profile previews use in-memory edits and scoped theme tokens; security and login actions remain explicitly unavailable until authenticated services exist, so presentation controls never imply real account protection.
 - Notification previews use browser-safe sample data and pure filtering/read-state helpers; updates never claim installation because no release service is connected.
+- Referral previews keep commission calculations in a tested browser-safe module; sample rewards never credit wallets, redeem bonuses or fund subscriptions without connected services.

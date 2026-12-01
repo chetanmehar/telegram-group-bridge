@@ -16,6 +16,7 @@ import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PlansRouteImport } from './routes/plans'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ReferralsRouteImport } from './routes/referrals'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SupportRouteImport } from './routes/support'
@@ -58,6 +59,11 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReferralsRoute = ReferralsRouteImport.update({
+  id: '/referrals',
+  path: '/referrals',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ScheduleRoute = ScheduleRouteImport.update({
   id: '/schedule',
   path: '/schedule',
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof NotificationsRoute
   '/plans': typeof PlansRoute
   '/profile': typeof ProfileRoute
+  '/referrals': typeof ReferralsRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
   '/support': typeof SupportRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsRoute
   '/plans': typeof PlansRoute
   '/profile': typeof ProfileRoute
+  '/referrals': typeof ReferralsRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
   '/support': typeof SupportRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   '/notifications': typeof NotificationsRoute
   '/plans': typeof PlansRoute
   '/profile': typeof ProfileRoute
+  '/referrals': typeof ReferralsRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
   '/support': typeof SupportRoute
@@ -145,6 +154,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/plans'
     | '/profile'
+    | '/referrals'
     | '/schedule'
     | '/settings'
     | '/support'
@@ -160,6 +170,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/plans'
     | '/profile'
+    | '/referrals'
     | '/schedule'
     | '/settings'
     | '/support'
@@ -175,6 +186,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/plans'
     | '/profile'
+    | '/referrals'
     | '/schedule'
     | '/settings'
     | '/support'
@@ -191,6 +203,7 @@ export interface RootRouteChildren {
   NotificationsRoute: typeof NotificationsRoute
   PlansRoute: typeof PlansRoute
   ProfileRoute: typeof ProfileRoute
+  ReferralsRoute: typeof ReferralsRoute
   ScheduleRoute: typeof ScheduleRoute
   SettingsRoute: typeof SettingsRoute
   SupportRoute: typeof SupportRoute
@@ -250,6 +263,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/referrals': {
+      id: '/referrals'
+      path: '/referrals'
+      fullPath: '/referrals'
+      preLoaderRoute: typeof ReferralsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/schedule': {
       id: '/schedule'
       path: '/schedule'
@@ -303,6 +323,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsRoute: NotificationsRoute,
   PlansRoute: PlansRoute,
   ProfileRoute: ProfileRoute,
+  ReferralsRoute: ReferralsRoute,
   ScheduleRoute: ScheduleRoute,
   SettingsRoute: SettingsRoute,
   SupportRoute: SupportRoute,

@@ -1,3 +1,5 @@
-- [x] Add Notifications Center with categories, detail view, unread counter and notification history.
-- [x] Connect menu/dashboard access and preview-only update/share actions.
-- [x] Verify notification behavior and mobile/desktop layouts; save changes.
+- [x] Add sample Referral & Rewards page with commission levels, referral history and milestone bonuses.
+- [x] Place Referral and Notifications immediately below Wallet in the menu.
+- [x] Verify sharing, filters, navigation and responsive layouts.
+- [ ] Connect real referral link — waiting for Telegram bot username.
+- [x] Keep referral withdrawals absent, as confirmed by the user.
