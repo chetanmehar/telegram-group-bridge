@@ -19,4 +19,6 @@
 - [x] Verify published Welcome Message / Button Link synchronization, template chooser, images, static pages and desktop/mobile controls (19 tests and browser flows passed).
 - [x] App Settings Manager with shared Mini App configuration, feature gates, limits and maintenance.
 - [x] Verify saved settings, disabled pages, limits, reset and mobile layout (59 tests and desktop/mobile browser flow passed).
+- [x] Appearance & Theme Manager with shared draft/apply styling, identity, local image previews and mobile/desktop full-app preview.
+- [x] Verify theme application, draft isolation, presets, reset, uploads and desktop/mobile layouts (52 tests and browser workflows passed).
 - [ ] Remaining admin pages one by one — awaiting their feature lists / references.

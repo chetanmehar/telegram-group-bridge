@@ -1,0 +1,16 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { applyAppearance, appearanceSchema, choosePreset, defaultAppearance, getAppearance, presetNames, previewUrl, readPreview, resetAppearanceStore, setDarkMode, themeVariables, validateImage } from "./appearance-store";
+describe("Appearance preview settings", () => {
+  beforeEach(resetAppearanceStore);
+  it("keeps color drafts separate until Save & Apply", () => { const draft = { ...defaultAppearance, primary: "#123456" }; expect(getAppearance().primary).toBe("#a73be4"); applyAppearance(draft); expect(getAppearance().primary).toBe("#123456"); });
+  for (const preset of presetNames) it(`offers ${preset} preset`, () => { const selected = choosePreset(defaultAppearance, preset); expect(appearanceSchema.safeParse(selected).success).toBe(true); expect(selected.primary).not.toBe(selected.secondary); });
+  it("applies primary, secondary, background and card separately", () => { const a = { ...defaultAppearance, primary: "#123456", secondary: "#654321", background: "#112233", card: "#334455" }; const v = themeVariables(a) as Record<string, string>; expect(v['--primary']).toBe("oklch(from #123456 l c h)"); expect(v['--secondary']).toBe("oklch(from #654321 l c h)"); expect(v['--background']).toBe("oklch(from #112233 l c h)"); expect(v['--card']).toBe("oklch(from #334455 l c h)"); });
+  it("transports full app preview without applying it", () => { const draft = { ...defaultAppearance, name: "Preview App", radius: 8, animated: false }; expect(readPreview(previewUrl(draft).slice(1))).toEqual(draft); expect(getAppearance().name).toBe("Yonic Forward Pro"); });
+  it("rejects invalid preview payloads", () => { expect(readPreview("?appearancePreview=%7Bbroken")).toBeNull(); });
+  it("switches dark mode without altering primary", () => { const light = setDarkMode(defaultAppearance, false); expect(light.dark).toBe(false); expect(light.background).toBe("#f4f6fa"); expect(light.primary).toBe(defaultAppearance.primary); });
+  it("applies component visibility", () => { applyAppearance({ ...defaultAppearance, components: { stats: false, tabs: false, links: false }, showBadge: false }); expect(getAppearance().components).toEqual({ stats: false, tabs: false, links: false }); expect(getAppearance().showBadge).toBe(false); });
+  it("resets saved theme to defaults", () => { applyAppearance({ ...defaultAppearance, fontSize: 20, radius: 0 }); resetAppearanceStore(); expect(getAppearance().fontSize).toBe(14); expect(getAppearance().radius).toBe(12); });
+  it("rejects external/script logo URLs", () => { expect(appearanceSchema.safeParse({ ...defaultAppearance, logo: "javascript:alert(1)" }).success).toBe(false); expect(appearanceSchema.safeParse({ ...defaultAppearance, favicon: "https://example.com/x.png" }).success).toBe(false); });
+  it("validates image sizes and types", () => { expect(() => validateImage({ type: "image/png", size: 2000 })).not.toThrow(); expect(() => validateImage({ type: "image/svg+xml", size: 2000 })).toThrow(); expect(() => validateImage({ type: "image/jpeg", size: 2097153 })).toThrow(); });
+  it("rejects colors with injected CSS", () => { expect(appearanceSchema.safeParse({ ...defaultAppearance, primary: "red;display:none" }).success).toBe(false); });
+});

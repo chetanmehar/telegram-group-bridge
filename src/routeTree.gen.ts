@@ -26,6 +26,7 @@ import { Route as UsersRouteImport } from './routes/users'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as AdminAccountsRouteImport } from './routes/admin_.accounts'
 import { Route as AdminAppSettingsRouteImport } from './routes/admin_.app-settings'
+import { Route as AdminAppearanceRouteImport } from './routes/admin_.appearance'
 import { Route as AdminBroadcastsRouteImport } from './routes/admin_.broadcasts'
 import { Route as AdminContentRouteImport } from './routes/admin_.content'
 import { Route as AdminForwardingRouteImport } from './routes/admin_.forwarding'
@@ -119,6 +120,11 @@ const AdminAppSettingsRoute = AdminAppSettingsRouteImport.update({
   path: '/admin/app-settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminAppearanceRoute = AdminAppearanceRouteImport.update({
+  id: '/admin_/appearance',
+  path: '/admin/appearance',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminBroadcastsRoute = AdminBroadcastsRouteImport.update({
   id: '/admin_/broadcasts',
   path: '/admin/broadcasts',
@@ -173,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof WalletRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/app-settings': typeof AdminAppSettingsRoute
+  '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/broadcasts': typeof AdminBroadcastsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/forwarding': typeof AdminForwardingRoute
@@ -199,6 +206,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof WalletRoute
   '/admin/accounts': typeof AdminAccountsRoute
   '/admin/app-settings': typeof AdminAppSettingsRoute
+  '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/broadcasts': typeof AdminBroadcastsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/forwarding': typeof AdminForwardingRoute
@@ -226,6 +234,7 @@ export interface FileRoutesById {
   '/wallet': typeof WalletRoute
   '/admin_/accounts': typeof AdminAccountsRoute
   '/admin_/app-settings': typeof AdminAppSettingsRoute
+  '/admin_/appearance': typeof AdminAppearanceRoute
   '/admin_/broadcasts': typeof AdminBroadcastsRoute
   '/admin_/content': typeof AdminContentRoute
   '/admin_/forwarding': typeof AdminForwardingRoute
@@ -254,6 +263,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/admin/accounts'
     | '/admin/app-settings'
+    | '/admin/appearance'
     | '/admin/broadcasts'
     | '/admin/content'
     | '/admin/forwarding'
@@ -280,6 +290,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/admin/accounts'
     | '/admin/app-settings'
+    | '/admin/appearance'
     | '/admin/broadcasts'
     | '/admin/content'
     | '/admin/forwarding'
@@ -306,6 +317,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/admin_/accounts'
     | '/admin_/app-settings'
+    | '/admin_/appearance'
     | '/admin_/broadcasts'
     | '/admin_/content'
     | '/admin_/forwarding'
@@ -333,6 +345,7 @@ export interface RootRouteChildren {
   WalletRoute: typeof WalletRoute
   AdminAccountsRoute: typeof AdminAccountsRoute
   AdminAppSettingsRoute: typeof AdminAppSettingsRoute
+  AdminAppearanceRoute: typeof AdminAppearanceRoute
   AdminBroadcastsRoute: typeof AdminBroadcastsRoute
   AdminContentRoute: typeof AdminContentRoute
   AdminForwardingRoute: typeof AdminForwardingRoute
@@ -463,6 +476,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/appearance': {
+      id: '/admin_/appearance'
+      path: '/admin/appearance'
+      fullPath: '/admin/appearance'
+      preLoaderRoute: typeof AdminAppearanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/broadcasts': {
       id: '/admin_/broadcasts'
       path: '/admin/broadcasts'
@@ -533,6 +553,7 @@ const rootRouteChildren: RootRouteChildren = {
   WalletRoute: WalletRoute,
   AdminAccountsRoute: AdminAccountsRoute,
   AdminAppSettingsRoute: AdminAppSettingsRoute,
+  AdminAppearanceRoute: AdminAppearanceRoute,
   AdminBroadcastsRoute: AdminBroadcastsRoute,
   AdminContentRoute: AdminContentRoute,
   AdminForwardingRoute: AdminForwardingRoute,

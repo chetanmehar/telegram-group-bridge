@@ -179,3 +179,32 @@
 .profile-theme-neon { background: var(--primary); }
 .profile-theme-cyan { background: var(--accent-foreground); }
 .profile-theme-midnight { background: var(--background); }
+
+/* Owner-managed themes stay scoped to the Mini App, including its portaled menu. */
+.mini-theme { background: var(--background); color: var(--foreground); font-family: var(--theme-font); font-size: var(--theme-font-size); color-scheme: dark; }
+.mini-theme[data-dark="false"] { color-scheme: light; }
+.mini-theme .bg-app { background: var(--background); }
+.mini-theme .glass { background: color-mix(in oklab, var(--card) 85%, transparent); border-color: var(--border); }
+.mini-theme[data-glass="false"] .glass { backdrop-filter: none; background: var(--card); }
+.mini-theme[data-card="Outline"] .glass { background: transparent; }
+.mini-theme :is(.rounded-md,.rounded-lg,.rounded-xl,.rounded-2xl,.rounded-3xl) { border-radius: var(--radius); }
+.mini-theme .btn-glow { background: linear-gradient(100deg,var(--primary),color-mix(in oklab,var(--primary) 75%,var(--secondary))); border-color: var(--primary); color: var(--primary-foreground); box-shadow: 0 0 12px color-mix(in oklab,var(--primary) 30%,transparent); }
+.mini-theme[data-button="Solid"] .btn-glow { background: var(--primary); box-shadow: none; }
+.mini-theme[data-button="Outline"] .btn-glow { background: transparent; color: var(--foreground); box-shadow: none; }
+.mini-theme :is(button,a) { transition: filter .2s, box-shadow .2s; }
+.mini-theme[data-animated="true"] :is(button,a):hover { filter: brightness(1.12); }
+.mini-theme[data-animated="false"] :is(button,a) { transition: none; animation: none; }
+.mini-theme :is(.text-xs,.text-sm,.text-base,.text-lg,.text-xl,.text-2xl) { font-size: calc(var(--theme-font-size) * var(--text-scale,1)); }
+.mini-theme .text-xs { --text-scale: .857; }.mini-theme .text-sm { --text-scale: 1; }.mini-theme .text-base { --text-scale: 1.143; }.mini-theme .text-lg { --text-scale: 1.286; }.mini-theme .text-xl { --text-scale: 1.429; }.mini-theme .text-2xl { --text-scale: 1.714; }
+.mini-theme .max-w-md { max-width: var(--theme-width); }
+.mini-theme[data-sidebar="Compact"] aside nav a { padding-block: .5rem; }
+.mini-theme[data-sidebar="Minimal"] aside nav a { border: none; background: transparent; border-radius: 0; }
+.mini-theme[data-avatar="false"] :is(.profile-avatar) { display: none; }
+.mini-theme :is(.stat-purple,.stat-blue,.stat-green,.stat-gold,.stat-pink,.stat-red) { background: color-mix(in oklab,var(--card) 90%,var(--secondary)); }
+.appearance-preview { width: 100%; height: 580px; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: var(--background); }
+.appearance-mobile .appearance-frame { width: 100%; height: 580px; border: 0; }
+.appearance-desktop { container-type: inline-size; }
+.appearance-desktop .appearance-frame { width: 1100px; height: 1750px; border: 0; transform-origin: top left; transform: scale(calc(100cqw / 1100px)); }
+.theme-swatch { display: block; height: 30px; width: 100%; border-radius: 4px; }
+.theme-swatch-purple { background: oklch(.6 .23 300); }.theme-swatch-blue { background: oklch(.6 .19 250); }.theme-swatch-green { background: oklch(.65 .17 155); }.theme-swatch-gold { background: var(--gold); }.theme-swatch-pink { background: oklch(.65 .22 350); }
+@media (prefers-reduced-motion: reduce) { .mini-theme :is(button,a) { animation: none; transition: none; } }

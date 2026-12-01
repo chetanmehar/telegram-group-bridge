@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 import { AppMenu } from "@/components/AppMenu";
+import { useAppearance } from "@/lib/appearance-store";
 import { Button } from "@/components/ui/button";
 import { useManagedGroups, forwardingGroups } from "@/lib/group-store";
 import { useContent, contentAt, renderVariables } from "@/lib/content-store";
@@ -47,6 +48,9 @@ const TYPES = [
 
 function Index() {
   const settings = useAppSettings();
+  const { theme, preview } = useAppearance();
+  const appName = preview ? theme.name : settings.name;
+  const tagline = preview ? theme.tagline : settings.description;
   const plans = usePlans();
   const plan = plans.find(p => p.id === "pro");
   const limits = effectiveLimits(settings, plan ?? { accounts: settings.maxAccounts, groups: settings.maxGroups, daily: settings.dailyForwards });
@@ -67,29 +71,29 @@ function Index() {
         <header className="flex items-center gap-3">
           <AppMenu />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-semibold">{settings.name}</p>
+            {theme.showName && <p className="break-words font-semibold">{appName}</p>}
             <p className="text-xs text-muted-foreground">Mini App</p>
           </div>
-          <span className="flex items-center gap-1 rounded-full border border-gold px-3 py-1 text-sm font-bold"><Crown className="size-4 text-gold" /> PRO</span>
+          {theme.showBadge && <span className="flex items-center gap-1 rounded-full border border-gold px-3 py-1 text-sm font-bold"><Crown className="size-4 text-gold" /> PRO</span>}
           <Button asChild variant="outline" size="icon"><Link to="/notifications" aria-label="Notifications"><Bell /></Link></Button>
         </header>
 
         <div className="flex items-center justify-center gap-3 py-2">
-          <Crown className="size-12 shrink-0 text-gold drop-shadow-lg" fill="currentColor" />
+          {theme.showLogo && (theme.logo ? <img src={theme.logo} alt="App logo" className="size-12 shrink-0 object-contain" /> : <Crown className="size-12 shrink-0 text-gold drop-shadow-lg" fill="currentColor" />)}
           <div>
-            <h1 className="break-words text-2xl font-black italic">{settings.name}</h1>
-            <p className="break-words text-sm text-muted-foreground">{settings.description}</p>
+            {theme.showName && <h1 className="break-words text-2xl font-black italic">{appName}</h1>}
+            <p className="break-words text-sm text-muted-foreground">{tagline}</p>
           </div>
         </div>
 
         <MiniAppContent />
         <p className="text-xs text-muted-foreground">{limits.accounts} accounts · {limits.groups} groups · {limits.daily} forwards/day · delay ≥ {settings.delaySeconds}s</p>
         <p className="text-xs text-muted-foreground">Default: {settings.language === "hi" ? "Hindi" : "English"} · {settings.timezone} · New users: {plans.find(p => p.id === settings.defaultPlan)?.name}</p>
-        <div className="flex flex-wrap gap-2">{[["Bot", `https://t.me/${settings.botUsername.slice(1)}`], ["Support", settings.supportLink], ["Channel", settings.channelLink], ["Group", settings.groupLink]].map(([label, url]) => url && <Button key={label} asChild size="sm" variant="outline"><a href={url} target="_blank" rel="noopener noreferrer"><Link2 />{label}</a></Button>)}</div>
+        {theme.components.links && <div className="flex flex-wrap gap-2">{[["Bot", `https://t.me/${settings.botUsername.slice(1)}`], ["Support", settings.supportLink], ["Channel", settings.channelLink], ["Group", settings.groupLink]].map(([label, url]) => url && <Button key={label} asChild size="sm" variant="outline"><a href={url} target="_blank" rel="noopener noreferrer"><Link2 />{label}</a></Button>)}</div>}
         {!settings.registration && <p className="text-xs text-gold">New user registration disabled by Owner.</p>}
         {notice && settings.systemNotifications && <p role="status" className="text-sm text-gold">{notice}</p>}
 
-        <section className="grid grid-cols-3 gap-2">
+        {theme.components.stats && <section className="grid grid-cols-3 gap-2">
           {STATS.map(({ label, value, Icon, tone }) => (
             <div key={label} className={`${tone} flex items-center gap-2 rounded-xl border p-2`}>
               <Icon className="size-6 shrink-0" />
@@ -99,9 +103,9 @@ function Index() {
               </div>
             </div>
           ))}
-        </section>
+        </section>}
 
-        <nav className="grid grid-cols-4 gap-2">
+        {theme.components.tabs && <nav className="grid grid-cols-4 gap-2">
           {TABS.filter(t => t.k === "Accounts" ? settings.features.accounts : t.k === "Schedule" || t.k === "Auto" ? settings.features.scheduler : settings.features.forwarding).map(({ k, Icon }) => (
             k === "Schedule" || k === "Auto" ? (
               <Link key={k} to="/schedule" className="glass flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-medium"><Icon className="size-4" />{k}</Link>
@@ -113,7 +117,7 @@ function Index() {
             </button>
             )
           ))}
-        </nav>
+        </nav>}
 
         <section className="glass space-y-3 rounded-2xl p-3">
           <p className="flex items-center gap-2 break-words font-semibold"><Pencil className="size-4 shrink-0" />{contentAt(content, "Compose Label")?.text ?? "Compose Message"}</p>
