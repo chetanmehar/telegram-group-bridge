@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export const STATUSES = ["Open", "In Progress", "Resolved", "Closed"] as const;
 export const PRIORITIES = ["High", "Medium", "Low"] as const;
-export const ADMINS = ["Unassigned", "Owner", "Support Admin 1", "Support Admin 2"] as const;
+export const ADMINS = ["Unassigned", "Owner"] as const;
 export type Status = (typeof STATUSES)[number];
 export type Priority = (typeof PRIORITIES)[number];
 export type Msg = { from: "user" | "admin" | "auto"; text: string; at: number };
@@ -29,11 +29,11 @@ const m = (n: number) => BASE + n * 60000;
 const seed = (): Ticket[] => [
   { id: 24860, user: "@user_1245", userId: "761245890", plan: "Pro", subject: "Payment not added", priority: "High", status: "Open", assignee: "Unassigned", createdAt: m(0), firstResponseAt: m(4), messages: [{ from: "user", text: "Sir, maine payment kar diya hai lekin plan abhi tak activate nahi hua hai. Kripya check karein.", at: m(0) }, { from: "admin", text: "Hi! Aapka payment verify kar liya gaya hai. Ab aapka Pro Plan activate kar diya gaya hai. ✅", at: m(4) }, { from: "user", text: "Thank you! Ab kaam kar raha hai. 🙏", at: m(6) }] },
   { id: 24859, user: "@rahul_tech", userId: "761245102", plan: "Basic", subject: "Plan not activated", priority: "High", status: "Open", assignee: "Unassigned", createdAt: m(-3), messages: [{ from: "user", text: "Basic plan liya tha, activate nahi hua.", at: m(-3) }] },
-  { id: 24858, user: "@game_king", userId: "761245310", plan: "Free", subject: "Forward not working", priority: "Medium", status: "Open", assignee: "Support Admin 1", createdAt: m(-6), firstResponseAt: m(-3), messages: [{ from: "user", text: "Forward start nahi ho raha.", at: m(-6) }, { from: "admin", text: "Kripya Forward Settings mein delay check karein.", at: m(-3) }] },
+  { id: 24858, user: "@game_king", userId: "761245310", plan: "Free", subject: "Forward not working", priority: "Medium", status: "Open", assignee: "Owner", createdAt: m(-6), firstResponseAt: m(-3), messages: [{ from: "user", text: "Forward start nahi ho raha.", at: m(-6) }, { from: "admin", text: "Kripya Forward Settings mein delay check karein.", at: m(-3) }] },
   { id: 24857, user: "@prince_007", userId: "761245411", plan: "Ultra", subject: "Add more accounts", priority: "Medium", status: "In Progress", assignee: "Owner", createdAt: m(-10), firstResponseAt: m(-8), messages: [{ from: "user", text: "Mujhe aur accounts add karne hain.", at: m(-10) }, { from: "admin", text: "Hum check kar rahe hain.", at: m(-8) }] },
   { id: 24856, user: "@user_9981", userId: "761245512", plan: "Pro", subject: "Refund request", priority: "High", status: "Open", assignee: "Unassigned", createdAt: m(-13), messages: [{ from: "user", text: "Refund chahiye.", at: m(-13) }] },
-  { id: 24855, user: "@amit_verma", userId: "761245613", plan: "Basic", subject: "Plan expiry issue", priority: "Low", status: "Resolved", assignee: "Support Admin 2", createdAt: m(-16), firstResponseAt: m(-14), messages: [{ from: "user", text: "Plan jaldi expire ho gaya.", at: m(-16) }, { from: "admin", text: "Expiry date theek kar di gayi hai.", at: m(-14) }] },
-  { id: 24854, user: "@vip_user01", userId: "761245714", plan: "Pro", subject: "Group not adding", priority: "Medium", status: "In Progress", assignee: "Support Admin 1", createdAt: m(-20), firstResponseAt: m(-17), messages: [{ from: "user", text: "Group add nahi ho raha.", at: m(-20) }, { from: "admin", text: "Group link bhejiye.", at: m(-17) }] },
+  { id: 24855, user: "@amit_verma", userId: "761245613", plan: "Basic", subject: "Plan expiry issue", priority: "Low", status: "Resolved", assignee: "Owner", createdAt: m(-16), firstResponseAt: m(-14), messages: [{ from: "user", text: "Plan jaldi expire ho gaya.", at: m(-16) }, { from: "admin", text: "Expiry date theek kar di gayi hai.", at: m(-14) }] },
+  { id: 24854, user: "@vip_user01", userId: "761245714", plan: "Pro", subject: "Group not adding", priority: "Medium", status: "In Progress", assignee: "Owner", createdAt: m(-20), firstResponseAt: m(-17), messages: [{ from: "user", text: "Group add nahi ho raha.", at: m(-20) }, { from: "admin", text: "Group link bhejiye.", at: m(-17) }] },
   { id: 24853, user: "@sk_official", userId: "761245815", plan: "Free", subject: "Need help (How to use)", priority: "Low", status: "Closed", assignee: "Owner", createdAt: m(-23), firstResponseAt: m(-21), messages: [{ from: "user", text: "App kaise use karein?", at: m(-23) }, { from: "admin", text: "Help Center ki guide dekhiye.", at: m(-21) }] },
 ];
 const seedFaqs = (): Faq[] => [

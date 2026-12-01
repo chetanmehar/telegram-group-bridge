@@ -25,4 +25,5 @@
 - [x] Verify notification targeting, template synchronization, pin/read state and desktop/mobile flows.
 - [x] Support & Help Desk Manager with tickets, replies, FAQ, settings, auto/canned replies shared with Mini App.
 - [x] Scheduler & Automation Manager shared with Mini App scheduler.
+- [x] System Security & Owner Control page (single Owner).
 - [ ] Remaining admin pages one by one — awaiting their feature lists / references.
