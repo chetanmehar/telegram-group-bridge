@@ -12,7 +12,7 @@ async function planLimitsMap(db: Db) {
 }
 function planLimits(p: Document | undefined): ForwardingLimits | null {
   const l = p?.["limits"]; if (!l) return null;
-  return { daily: Number(l.dailyForwards ?? l.daily ?? 0), groups: Number(l.groups ?? 0), speed: Number(l.speed ?? 1) || 1 };
+  return { daily: Number(l.dailyMessages ?? l.dailyForwards ?? l.daily ?? 0), groups: Number(l.groups ?? 0), speed: Number(l.speed ?? 1) || 1 };
 }
 
 export function toRow(u: Document, plans: Map<string, Document>, now = new Date()) {

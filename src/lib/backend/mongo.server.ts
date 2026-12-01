@@ -24,12 +24,13 @@ export async function withDb<T>(fn: (db: Db) => Promise<T>): Promise<T> {
 
 export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; unique?: boolean; sparse?: boolean }[]> = {
   users: [{ key: { telegram_id: 1 }, unique: true }, { key: { username: 1 } }, { key: { account_status: 1, last_active: -1 } }, { key: { registration_date: -1 } }, { key: { subscription_id: 1 } }, { key: { referral_code: 1 }, unique: true, sparse: true }],
-  plans: [{ key: { code: 1 }, unique: true }],
-  subscriptions: [{ key: { telegramId: 1, status: 1 } }, { key: { endsAt: 1 } }],
+  plans: [{ key: { code: 1 }, unique: true }, { key: { active: 1, sortOrder: 1 } }],
+  subscriptions: [{ key: { telegramId: 1, status: 1 } }, { key: { status: 1, endsAt: 1 } }, { key: { idempotencyKey: 1 }, unique: true, sparse: true }],
+  payment_gateways: [{ key: { key: 1 }, unique: true }, { key: { sortOrder: 1 } }],
   wallets: [{ key: { telegramId: 1 }, unique: true }],
   transactions: [{ key: { idempotencyKey: 1 }, unique: true }, { key: { telegramId: 1, createdAt: -1 } }],
-  payments: [{ key: { idempotencyKey: 1 }, unique: true }, { key: { providerRef: 1 }, unique: true, sparse: true }, { key: { status: 1, createdAt: -1 } }],
-  withdrawals: [{ key: { idempotencyKey: 1 }, unique: true }, { key: { status: 1, createdAt: -1 } }],
+  payments: [{ key: { idempotencyKey: 1 }, unique: true }, { key: { providerRef: 1 }, unique: true, sparse: true }, { key: { status: 1, createdAt: -1 } }, { key: { telegramId: 1, createdAt: -1 } }],
+  withdrawals: [{ key: { idempotencyKey: 1 }, unique: true }, { key: { status: 1, createdAt: -1 } }, { key: { telegramId: 1, createdAt: -1 } }],
   groups: [{ key: { chatId: 1 }, unique: true }, { key: { status: 1, forwardingAllowed: 1 } }],
   telegram_accounts: [{ key: { assignedTelegramId: 1 } }, { key: { status: 1 } }],
   forwarding_tasks: [{ key: { ownerTelegramId: 1, status: 1 } }],

@@ -70,8 +70,8 @@ export const schemas = {
 export type CollectionName = keyof typeof schemas;
 
 /** Collections the Owner may edit through generic CRUD. Money collections are written only through atomic endpoints. */
-export const crudCollections = (Object.keys(schemas) as CollectionName[]).filter((c) => c !== "users");
-export const readOnlyCollections = ["users", "wallets", "transactions", "payments", "withdrawals", "activity_logs", "system_logs", "backups"] as const;
+export const crudCollections = (Object.keys(schemas) as CollectionName[]).filter((c) => c !== "users" && c !== "plans" && c !== "subscriptions");
+export const readOnlyCollections = ["users", "plans", "subscriptions", "payment_gateways", "wallets", "transactions", "payments", "withdrawals", "activity_logs", "system_logs", "backups"] as const;
 export const allCollections = [...crudCollections, ...readOnlyCollections] as const;
 
 export const searchFields: Partial<Record<string, string[]>> = {
