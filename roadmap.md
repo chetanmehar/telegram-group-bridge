@@ -3,3 +3,5 @@
 - [x] Verify sharing, filters, navigation and responsive layouts.
 - [x] Add supplied Telegram bot link to referral preview and copy/share actions; referral tracking remains unconnected.
 - [x] Keep referral withdrawals absent, as confirmed by the user.
+- [x] Owner Admin Panel dashboard at /admin
+- [ ] Next admin pages one by one (Plans, Wallet, Groups, Forwarding…)

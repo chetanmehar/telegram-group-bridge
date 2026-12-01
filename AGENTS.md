@@ -34,3 +34,4 @@ use the editor.
 - User profile previews use in-memory edits and scoped theme tokens; security and login actions remain explicitly unavailable until authenticated services exist, so presentation controls never imply real account protection.
 - Notification previews use browser-safe sample data and pure filtering/read-state helpers; updates never claim installation because no release service is connected.
 - Referral previews keep commission calculations in a tested browser-safe module; sample rewards never credit wallets, redeem bonuses or fund subscriptions without connected services.
+- Owner Admin Panel lives at /admin with its own sidebar; sections without a page yet show a 'coming next' notice instead of fake controls.
