@@ -16,6 +16,7 @@ import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as PlansRouteImport } from './routes/plans'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as WalletRouteImport } from './routes/wallet'
 
@@ -54,6 +55,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ToolsRoute = ToolsRouteImport.update({
   id: '/tools',
   path: '/tools',
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/plans': typeof PlansRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
+  '/support': typeof SupportRoute
   '/tools': typeof ToolsRoute
   '/wallet': typeof WalletRoute
 }
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/plans': typeof PlansRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
+  '/support': typeof SupportRoute
   '/tools': typeof ToolsRoute
   '/wallet': typeof WalletRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/plans': typeof PlansRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
+  '/support': typeof SupportRoute
   '/tools': typeof ToolsRoute
   '/wallet': typeof WalletRoute
 }
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/plans'
     | '/schedule'
     | '/settings'
+    | '/support'
     | '/tools'
     | '/wallet'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/plans'
     | '/schedule'
     | '/settings'
+    | '/support'
     | '/tools'
     | '/wallet'
   id:
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/plans'
     | '/schedule'
     | '/settings'
+    | '/support'
     | '/tools'
     | '/wallet'
   fileRoutesById: FileRoutesById
@@ -143,6 +155,7 @@ export interface RootRouteChildren {
   PlansRoute: typeof PlansRoute
   ScheduleRoute: typeof ScheduleRoute
   SettingsRoute: typeof SettingsRoute
+  SupportRoute: typeof SupportRoute
   ToolsRoute: typeof ToolsRoute
   WalletRoute: typeof WalletRoute
 }
@@ -198,6 +211,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tools': {
       id: '/tools'
       path: '/tools'
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlansRoute: PlansRoute,
   ScheduleRoute: ScheduleRoute,
   SettingsRoute: SettingsRoute,
+  SupportRoute: SupportRoute,
   ToolsRoute: ToolsRoute,
   WalletRoute: WalletRoute,
 }
