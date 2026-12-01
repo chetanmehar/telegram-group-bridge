@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   Menu, Crown, Users, User, Send, Zap, ShieldCheck, Server, Mail, Clock, Timer,
@@ -54,7 +54,7 @@ function Index() {
     <main className="min-h-screen bg-app px-3 py-4 text-foreground">
       <div className="mx-auto max-w-md space-y-4">
         <header className="flex items-center gap-3">
-          <button aria-label="Menu" className="glass grid size-11 place-items-center rounded-full"><Menu className="size-5" /></button>
+          <Link to="/groups" aria-label="Menu" className="glass grid size-11 place-items-center rounded-full"><Menu className="size-5" /></Link>
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">Yonic Forward Pro</p>
             <p className="text-xs text-muted-foreground">Mini App</p>
@@ -109,7 +109,7 @@ function Index() {
         </div>
 
         <section className="glass overflow-hidden rounded-2xl">
-          <p className="border-b border-border p-3 font-semibold">Select Groups (12,840)</p>
+          <Link to="/groups" className="flex items-center justify-between border-b border-border p-3 font-semibold">Select Groups (12,840) <span className="text-xs text-primary">Manage →</span></Link>
           <div className="flex items-center gap-3 border-b border-border p-3 text-sm">
             <Box on={allOn} onClick={() => setGroups(groups.map((g) => ({ ...g, on: !allOn })))} />
             <span className="flex-1">Select All Groups (12,840)</span>
