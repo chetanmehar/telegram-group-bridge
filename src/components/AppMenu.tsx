@@ -5,7 +5,7 @@ import { Menu, X, Crown, Send, Home, Users, CalendarDays, Rocket, BarChart3, Set
 const ITEMS = [
   { to: "/", l: "Dashboard", I: Home }, { to: "/groups", l: "Groups Manager", I: Users }, { to: "/accounts", l: "Multi Accounts", I: Send },
   { to: "/schedule", l: "Scheduler", I: CalendarDays }, { to: "/settings", l: "Forward Settings", I: Rocket },
-  { to: "/analytics", l: "Analytics & Reports", I: BarChart3 }, { to: "/tools", l: "Settings & Tools", I: Settings },
+  { to: "/analytics", l: "Analytics & Reports", I: BarChart3 }, { to: "/tools", l: "Settings & Tools", I: Settings }, { to: "/plans", l: "Plans & Subscription", I: Crown },
 ] as const;
 
 export function AppMenu() {

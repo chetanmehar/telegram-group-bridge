@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountsRouteImport } from './routes/accounts'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as GroupsRouteImport } from './routes/groups'
+import { Route as PlansRouteImport } from './routes/plans'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ToolsRouteImport } from './routes/tools'
@@ -37,6 +38,11 @@ const GroupsRoute = GroupsRouteImport.update({
   path: '/groups',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlansRoute = PlansRouteImport.update({
+  id: '/plans',
+  path: '/plans',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ScheduleRoute = ScheduleRouteImport.update({
   id: '/schedule',
   path: '/schedule',
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/accounts': typeof AccountsRoute
   '/analytics': typeof AnalyticsRoute
   '/groups': typeof GroupsRoute
+  '/plans': typeof PlansRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
   '/tools': typeof ToolsRoute
@@ -67,6 +74,7 @@ export interface FileRoutesByTo {
   '/accounts': typeof AccountsRoute
   '/analytics': typeof AnalyticsRoute
   '/groups': typeof GroupsRoute
+  '/plans': typeof PlansRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
   '/tools': typeof ToolsRoute
@@ -77,6 +85,7 @@ export interface FileRoutesById {
   '/accounts': typeof AccountsRoute
   '/analytics': typeof AnalyticsRoute
   '/groups': typeof GroupsRoute
+  '/plans': typeof PlansRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
   '/tools': typeof ToolsRoute
@@ -88,6 +97,7 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/analytics'
     | '/groups'
+    | '/plans'
     | '/schedule'
     | '/settings'
     | '/tools'
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/analytics'
     | '/groups'
+    | '/plans'
     | '/schedule'
     | '/settings'
     | '/tools'
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/analytics'
     | '/groups'
+    | '/plans'
     | '/schedule'
     | '/settings'
     | '/tools'
@@ -116,6 +128,7 @@ export interface RootRouteChildren {
   AccountsRoute: typeof AccountsRoute
   AnalyticsRoute: typeof AnalyticsRoute
   GroupsRoute: typeof GroupsRoute
+  PlansRoute: typeof PlansRoute
   ScheduleRoute: typeof ScheduleRoute
   SettingsRoute: typeof SettingsRoute
   ToolsRoute: typeof ToolsRoute
@@ -151,6 +164,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GroupsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/plans': {
+      id: '/plans'
+      path: '/plans'
+      fullPath: '/plans'
+      preLoaderRoute: typeof PlansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/schedule': {
       id: '/schedule'
       path: '/schedule'
@@ -180,6 +200,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountsRoute: AccountsRoute,
   AnalyticsRoute: AnalyticsRoute,
   GroupsRoute: GroupsRoute,
+  PlansRoute: PlansRoute,
   ScheduleRoute: ScheduleRoute,
   SettingsRoute: SettingsRoute,
   ToolsRoute: ToolsRoute,
