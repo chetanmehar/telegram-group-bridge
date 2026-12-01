@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Crown, Bell, User, Send, Zap, Gem, Check, X, Star, RefreshCw, Repeat, Ticket, CreditCard, History, FileText } from "lucide-react";
+import { Crown, Bell, User, Send, Zap, Gem, Check, X, RefreshCw, Repeat, Ticket, CreditCard, History, FileText } from "lucide-react";
 import { AppMenu } from "@/components/AppMenu";
+import { PayLogo } from "@/components/PayLogo";
 
 export const Route = createFileRoute("/plans")({
   head: () => ({
@@ -81,7 +82,7 @@ function PlansPage() {
           <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold"><CreditCard className="size-4" /> Choose Payment Method</p>
           <div className="grid grid-cols-2 gap-1.5">{PAY.map((m) => (
             <button key={m} onClick={() => setPay(m)} className={`flex items-center justify-between gap-1 rounded-xl px-2 py-2 text-[11px] ${pay === m ? "btn-glow" : "border border-border"}`}>
-              <span className="flex items-center gap-1">{m === "Telegram Stars" && <Star className="size-3.5 text-gold" fill="currentColor" />}{m}</span>{pay === m && <Check className="size-3.5" />}
+              <span className="flex items-center gap-1.5"><PayLogo name={m} size={22} />{m}</span>{pay === m && <Check className="size-3.5" />}
             </button>
           ))}</div>
         </section>

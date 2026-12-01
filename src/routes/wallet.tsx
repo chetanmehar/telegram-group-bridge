@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Wallet, Crown, Bell, User, Plus, Upload, Clock, CreditCard, ArrowDown, ArrowUp, Landmark, Check, Star, Send, Info, ShieldCheck, Headphones, IndianRupee, ArrowRight } from "lucide-react";
+import { Wallet, Crown, Bell, User, Plus, Upload, Clock, CreditCard, ArrowDown, ArrowUp, Landmark, Check, Send, Info, ShieldCheck, Headphones, IndianRupee, ArrowRight } from "lucide-react";
 import { AppMenu } from "@/components/AppMenu";
+import { PayLogo } from "@/components/PayLogo";
 
 export const Route = createFileRoute("/wallet")({
   head: () => ({
@@ -88,7 +89,7 @@ function WalletPage() {
           <p className="mb-2 flex items-center gap-1.5 font-semibold"><CreditCard className="size-4" /> Choose Payment Method</p>
           <div className="space-y-1.5">{METHODS.map(({ n, d }) => (
             <button key={n} onClick={() => setMethod(n)} className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left ${method === n ? "btn-glow" : "border border-border"}`}>
-              {n === "Telegram Stars" ? <Star className="size-5 text-gold" fill="currentColor" /> : <CreditCard className="size-5" />}
+              <PayLogo name={n} />
               <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">{n}</span><span className="block text-[10px] text-muted-foreground">{d}</span></span>
               <span className={`grid size-5 place-items-center rounded-full border ${method === n ? "bg-white text-primary" : ""}`}>{method === n && <Check className="size-3.5" />}</span>
             </button>
@@ -100,7 +101,7 @@ function WalletPage() {
           <p className="mb-1 text-xs">Withdraw Amount (₹)</p>
           <label className="flex items-center gap-1 rounded-xl border border-border bg-input px-2"><IndianRupee className="size-4" /><input aria-label="Withdraw Amount" inputMode="numeric" value={wAmt} onChange={(e) => setWAmt(e.target.value.replace(/\D/g, ""))} placeholder="Enter amount (Min ₹200)" className="w-full bg-transparent py-2 text-xs outline-hidden" /><button onClick={() => setWAmt(String(balance))} className="btn-glow rounded-md px-2 text-[10px]">Max</button></label>
           <p className="mb-1 mt-2 text-xs">Withdraw Method</p>
-          <select aria-label="Withdraw Method" value={wMethod} onChange={(e) => setWMethod(e.target.value)} className="w-full rounded-xl border border-border bg-input px-2 py-2 text-xs">{["USDT (TRC20)", "USDT (BEP20)"].map((m) => <option key={m}>{m}</option>)}</select>
+          <div className="flex items-center gap-2"><PayLogo name={wMethod} size={30} /><select aria-label="Withdraw Method" value={wMethod} onChange={(e) => setWMethod(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-border bg-input px-2 py-2 text-xs">{["USDT (TRC20)", "USDT (BEP20)"].map((m) => <option key={m}>{m}</option>)}</select></div>
           <button onClick={withdraw} className="btn-glow mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold"><Send className="size-4" />Request Withdraw</button>
         </section>
 
