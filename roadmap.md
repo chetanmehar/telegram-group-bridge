@@ -15,4 +15,6 @@
 - [x] Verify settings synchronization, request decisions and mobile layouts (22 tests and browser workflows passed).
 - [x] Broadcast Manager: eligible audiences, composer/media/buttons, templates, drafts, schedule/repeat and sample reports.
 - [x] Verify bot-contact eligibility and broadcast workflows on desktop/mobile (22 tests and browser workflows passed).
+- [x] Content & Templates Manager: messages, buttons, labels, local media, static pages, variables and preview/publish.
+- [x] Verify published Welcome Message / Button Link synchronization, template chooser, images, static pages and desktop/mobile controls (19 tests and browser flows passed).
 - [ ] Remaining admin pages one by one — awaiting their feature lists / references.

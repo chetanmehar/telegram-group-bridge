@@ -9,6 +9,8 @@ import {
 import { AppMenu } from "@/components/AppMenu";
 import { Button } from "@/components/ui/button";
 import { useManagedGroups, forwardingGroups } from "@/lib/group-store";
+import { useContent, contentAt, renderVariables } from "@/lib/content-store";
+import { MiniAppContent, MiniTemplatePicker } from "@/components/MiniAppContent";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -42,6 +44,7 @@ const TYPES = [
 ];
 
 function Index() {
+  const content = useContent();
   const [tab, setTab] = useState("Forward");
   const [type, setType] = useState("Text");
   const [msg, setMsg] = useState("");
@@ -68,9 +71,11 @@ function Index() {
           <Crown className="size-12 shrink-0 text-gold drop-shadow-lg" fill="currentColor" />
           <div>
             <h1 className="text-2xl font-black italic tracking-tight">YONIC FORWARD <span className="text-primary">PRO</span></h1>
-            <p className="text-sm text-muted-foreground">Telegram Mass Forward System</p>
+            <p className="break-words text-sm text-muted-foreground">{contentAt(content, "App Subtitle")?.text ?? "Telegram Mass Forward System"}</p>
           </div>
         </div>
+
+        <MiniAppContent />
 
         <section className="grid grid-cols-3 gap-2">
           {STATS.map(({ label, value, Icon, tone }) => (
@@ -99,13 +104,13 @@ function Index() {
         </nav>
 
         <section className="glass space-y-3 rounded-2xl p-3">
-          <p className="flex items-center gap-2 font-semibold"><Pencil className="size-4" /> Compose Message</p>
+          <p className="flex items-center gap-2 break-words font-semibold"><Pencil className="size-4 shrink-0" />{contentAt(content, "Compose Label")?.text ?? "Compose Message"}</p>
           <textarea value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="Write your message..." rows={2}
             className="w-full resize-none rounded-xl border border-border bg-input/40 p-3 text-sm outline-hidden focus:border-primary" />
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {[Bold, Italic, Underline, Link2, Unlink, Smile].map((I, i) => <button key={i} aria-label="format" className="text-muted-foreground hover:text-foreground"><I className="size-5" /></button>)}
             <Link to="/settings" className="glass ml-auto rounded-xl px-3 py-1.5 text-sm">Settings</Link>
-            <button className="btn-glow rounded-xl px-3 py-1.5 text-sm font-medium">Template</button>
+            <MiniTemplatePicker onChoose={text => setMsg(renderVariables(text))} />
           </div>
         </section>
 
@@ -145,7 +150,7 @@ function Index() {
 
         <button className="btn-glow flex w-full items-center justify-center gap-3 rounded-full py-4">
           <Rocket className="size-8" />
-          <span className="text-left"><span className="block text-xl font-bold">Start Mass Forward</span><span className="text-sm opacity-80">(High Speed Mode)</span></span>
+          <span className="min-w-0 break-words text-left"><span className="block text-xl font-bold">{contentAt(content, "Forward Button")?.text ?? "Start Mass Forward"}</span><span className="text-sm opacity-80">(High Speed Mode)</span></span>
         </button>
       </div>
     </main>

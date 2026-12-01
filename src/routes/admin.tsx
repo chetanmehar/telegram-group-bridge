@@ -17,7 +17,7 @@ const sections = [
   { l: "Dashboard", I: Home, to: "/admin" }, { l: "Users Management", I: Users, to: "/users" },
   { l: "Plans & Subscription", I: Crown, to: "/admin/plans" }, { l: "Wallet & Payments", I: Wallet, to: "/admin/wallet" }, { l: "Groups & Channels", I: Megaphone, to: "/admin/groups" },
   { l: "Forwarding Control", I: Send, to: "/admin/forwarding" }, { l: "Accounts Management", I: Database, to: "/admin/accounts" }, { l: "Referral & Rewards", I: Gift, to: "/admin/referrals" },
-  { l: "Broadcast & Messages", I: Radio, to: "/admin/broadcasts" }, { l: "Content & Templates", I: Image }, { l: "App Settings", I: Settings },
+  { l: "Broadcast & Messages", I: Radio, to: "/admin/broadcasts" }, { l: "Content & Templates", I: Image, to: "/admin/content" }, { l: "App Settings", I: Settings },
   { l: "Appearance & Theme", I: Palette }, { l: "Admin & Permissions", I: ShieldCheck }, { l: "Logs & Reports", I: BarChart3 },
   { l: "Database & Backup", I: Database }, { l: "API & Integrations", I: Link2 },
 ] as const;
