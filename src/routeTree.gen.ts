@@ -24,6 +24,7 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as AdminForwardingRouteImport } from './routes/admin_.forwarding'
 import { Route as AdminGroupsRouteImport } from './routes/admin_.groups'
 import { Route as AdminPlansRouteImport } from './routes/admin_.plans'
 import { Route as AdminWalletRouteImport } from './routes/admin_.wallet'
@@ -103,6 +104,11 @@ const WalletRoute = WalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminForwardingRoute = AdminForwardingRouteImport.update({
+  id: '/admin_/forwarding',
+  path: '/admin/forwarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminGroupsRoute = AdminGroupsRouteImport.update({
   id: '/admin_/groups',
   path: '/admin/groups',
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/tools': typeof ToolsRoute
   '/users': typeof UsersRoute
   '/wallet': typeof WalletRoute
+  '/admin/forwarding': typeof AdminForwardingRoute
   '/admin/groups': typeof AdminGroupsRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/wallet': typeof AdminWalletRoute
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/tools': typeof ToolsRoute
   '/users': typeof UsersRoute
   '/wallet': typeof WalletRoute
+  '/admin/forwarding': typeof AdminForwardingRoute
   '/admin/groups': typeof AdminGroupsRoute
   '/admin/plans': typeof AdminPlansRoute
   '/admin/wallet': typeof AdminWalletRoute
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/tools': typeof ToolsRoute
   '/users': typeof UsersRoute
   '/wallet': typeof WalletRoute
+  '/admin_/forwarding': typeof AdminForwardingRoute
   '/admin_/groups': typeof AdminGroupsRoute
   '/admin_/plans': typeof AdminPlansRoute
   '/admin_/wallet': typeof AdminWalletRoute
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/users'
     | '/wallet'
+    | '/admin/forwarding'
     | '/admin/groups'
     | '/admin/plans'
     | '/admin/wallet'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/users'
     | '/wallet'
+    | '/admin/forwarding'
     | '/admin/groups'
     | '/admin/plans'
     | '/admin/wallet'
@@ -238,6 +249,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/users'
     | '/wallet'
+    | '/admin_/forwarding'
     | '/admin_/groups'
     | '/admin_/plans'
     | '/admin_/wallet'
@@ -259,6 +271,7 @@ export interface RootRouteChildren {
   ToolsRoute: typeof ToolsRoute
   UsersRoute: typeof UsersRoute
   WalletRoute: typeof WalletRoute
+  AdminForwardingRoute: typeof AdminForwardingRoute
   AdminGroupsRoute: typeof AdminGroupsRoute
   AdminPlansRoute: typeof AdminPlansRoute
   AdminWalletRoute: typeof AdminWalletRoute
@@ -371,6 +384,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/forwarding': {
+      id: '/admin_/forwarding'
+      path: '/admin/forwarding'
+      fullPath: '/admin/forwarding'
+      preLoaderRoute: typeof AdminForwardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/groups': {
       id: '/admin_/groups'
       path: '/admin/groups'
@@ -411,6 +431,7 @@ const rootRouteChildren: RootRouteChildren = {
   ToolsRoute: ToolsRoute,
   UsersRoute: UsersRoute,
   WalletRoute: WalletRoute,
+  AdminForwardingRoute: AdminForwardingRoute,
   AdminGroupsRoute: AdminGroupsRoute,
   AdminPlansRoute: AdminPlansRoute,
   AdminWalletRoute: AdminWalletRoute,
