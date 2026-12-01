@@ -8,8 +8,25 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const punycodePath = require.resolve("punycode/punycode.js");
+
+// Keep Nitro's extended options separate: the shared wrapper exposes only
+// its common options in TypeScript but forwards the entire object to Nitro.
+const nitroOptions = {
+  preset: "cloudflare-module",
+  // tr46's trailing slash must not resolve as a subdirectory of a shim file.
+  alias: {
+    "punycode/": punycodePath,
+    punycode: punycodePath,
+    "node:punycode": punycodePath,
+  },
+};
 
 export default defineConfig({
+  nitro: nitroOptions,
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
