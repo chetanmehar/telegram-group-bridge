@@ -41,6 +41,22 @@ import { Route as AdminSchedulerRouteImport } from './routes/admin_.scheduler'
 import { Route as AdminSecurityRouteImport } from './routes/admin_.security'
 import { Route as AdminSupportRouteImport } from './routes/admin_.support'
 import { Route as AdminWalletRouteImport } from './routes/admin_.wallet'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiAdminCollectionRouteImport } from './routes/api/admin/$collection'
+import { Route as ApiAdminDbInitRouteImport } from './routes/api/admin/db-init'
+import { Route as ApiAdminSelftestRouteImport } from './routes/api/admin/selftest'
+import { Route as ApiAdminStatsRouteImport } from './routes/api/admin/stats'
+import { Route as ApiAppConfigRouteImport } from './routes/api/app/config'
+import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
+import { Route as ApiAuthMeRouteImport } from './routes/api/auth/me'
+import { Route as ApiAuthTelegramRouteImport } from './routes/api/auth/telegram'
+import { Route as ApiMeIndexRouteImport } from './routes/api/me/index'
+import { Route as ApiMeDepositsRouteImport } from './routes/api/me/deposits'
+import { Route as ApiMeWithdrawalsRouteImport } from './routes/api/me/withdrawals'
+import { Route as ApiAdminCollectionIdRouteImport } from './routes/api/admin/$collection.$id'
+import { Route as ApiAdminPaymentsIdRouteImport } from './routes/api/admin/payments/$id'
+import { Route as ApiAdminWalletAdjustRouteImport } from './routes/api/admin/wallet/adjust'
+import { Route as ApiAdminWithdrawalsIdRouteImport } from './routes/api/admin/withdrawals/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -202,6 +218,86 @@ const AdminWalletRoute = AdminWalletRouteImport.update({
   path: '/admin/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminCollectionRoute = ApiAdminCollectionRouteImport.update({
+  id: '/api/admin/$collection',
+  path: '/api/admin/$collection',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminDbInitRoute = ApiAdminDbInitRouteImport.update({
+  id: '/api/admin/db-init',
+  path: '/api/admin/db-init',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminSelftestRoute = ApiAdminSelftestRouteImport.update({
+  id: '/api/admin/selftest',
+  path: '/api/admin/selftest',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminStatsRoute = ApiAdminStatsRouteImport.update({
+  id: '/api/admin/stats',
+  path: '/api/admin/stats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAppConfigRoute = ApiAppConfigRouteImport.update({
+  id: '/api/app/config',
+  path: '/api/app/config',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthLogoutRoute = ApiAuthLogoutRouteImport.update({
+  id: '/api/auth/logout',
+  path: '/api/auth/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthMeRoute = ApiAuthMeRouteImport.update({
+  id: '/api/auth/me',
+  path: '/api/auth/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthTelegramRoute = ApiAuthTelegramRouteImport.update({
+  id: '/api/auth/telegram',
+  path: '/api/auth/telegram',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMeIndexRoute = ApiMeIndexRouteImport.update({
+  id: '/api/me/',
+  path: '/api/me/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMeDepositsRoute = ApiMeDepositsRouteImport.update({
+  id: '/api/me/deposits',
+  path: '/api/me/deposits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMeWithdrawalsRoute = ApiMeWithdrawalsRouteImport.update({
+  id: '/api/me/withdrawals',
+  path: '/api/me/withdrawals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminCollectionIdRoute = ApiAdminCollectionIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiAdminCollectionRoute,
+} as any)
+const ApiAdminPaymentsIdRoute = ApiAdminPaymentsIdRouteImport.update({
+  id: '/api/admin/payments/$id',
+  path: '/api/admin/payments/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminWalletAdjustRoute = ApiAdminWalletAdjustRouteImport.update({
+  id: '/api/admin/wallet/adjust',
+  path: '/api/admin/wallet/adjust',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminWithdrawalsIdRoute = ApiAdminWithdrawalsIdRouteImport.update({
+  id: '/api/admin/withdrawals/$id',
+  path: '/api/admin/withdrawals/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -236,6 +332,22 @@ export interface FileRoutesByFullPath {
   '/admin/security': typeof AdminSecurityRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/wallet': typeof AdminWalletRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/admin/$collection': typeof ApiAdminCollectionRouteWithChildren
+  '/api/admin/db-init': typeof ApiAdminDbInitRoute
+  '/api/admin/selftest': typeof ApiAdminSelftestRoute
+  '/api/admin/stats': typeof ApiAdminStatsRoute
+  '/api/app/config': typeof ApiAppConfigRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/me': typeof ApiAuthMeRoute
+  '/api/auth/telegram': typeof ApiAuthTelegramRoute
+  '/api/me/deposits': typeof ApiMeDepositsRoute
+  '/api/me/withdrawals': typeof ApiMeWithdrawalsRoute
+  '/api/me/': typeof ApiMeIndexRoute
+  '/api/admin/$collection/$id': typeof ApiAdminCollectionIdRoute
+  '/api/admin/payments/$id': typeof ApiAdminPaymentsIdRoute
+  '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
+  '/api/admin/withdrawals/$id': typeof ApiAdminWithdrawalsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -270,6 +382,22 @@ export interface FileRoutesByTo {
   '/admin/security': typeof AdminSecurityRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/wallet': typeof AdminWalletRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/admin/$collection': typeof ApiAdminCollectionRouteWithChildren
+  '/api/admin/db-init': typeof ApiAdminDbInitRoute
+  '/api/admin/selftest': typeof ApiAdminSelftestRoute
+  '/api/admin/stats': typeof ApiAdminStatsRoute
+  '/api/app/config': typeof ApiAppConfigRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/me': typeof ApiAuthMeRoute
+  '/api/auth/telegram': typeof ApiAuthTelegramRoute
+  '/api/me/deposits': typeof ApiMeDepositsRoute
+  '/api/me/withdrawals': typeof ApiMeWithdrawalsRoute
+  '/api/me': typeof ApiMeIndexRoute
+  '/api/admin/$collection/$id': typeof ApiAdminCollectionIdRoute
+  '/api/admin/payments/$id': typeof ApiAdminPaymentsIdRoute
+  '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
+  '/api/admin/withdrawals/$id': typeof ApiAdminWithdrawalsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -305,6 +433,22 @@ export interface FileRoutesById {
   '/admin_/security': typeof AdminSecurityRoute
   '/admin_/support': typeof AdminSupportRoute
   '/admin_/wallet': typeof AdminWalletRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/admin/$collection': typeof ApiAdminCollectionRouteWithChildren
+  '/api/admin/db-init': typeof ApiAdminDbInitRoute
+  '/api/admin/selftest': typeof ApiAdminSelftestRoute
+  '/api/admin/stats': typeof ApiAdminStatsRoute
+  '/api/app/config': typeof ApiAppConfigRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/me': typeof ApiAuthMeRoute
+  '/api/auth/telegram': typeof ApiAuthTelegramRoute
+  '/api/me/deposits': typeof ApiMeDepositsRoute
+  '/api/me/withdrawals': typeof ApiMeWithdrawalsRoute
+  '/api/me/': typeof ApiMeIndexRoute
+  '/api/admin/$collection/$id': typeof ApiAdminCollectionIdRoute
+  '/api/admin/payments/$id': typeof ApiAdminPaymentsIdRoute
+  '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
+  '/api/admin/withdrawals/$id': typeof ApiAdminWithdrawalsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -341,6 +485,22 @@ export interface FileRouteTypes {
     | '/admin/security'
     | '/admin/support'
     | '/admin/wallet'
+    | '/api/health'
+    | '/api/admin/$collection'
+    | '/api/admin/db-init'
+    | '/api/admin/selftest'
+    | '/api/admin/stats'
+    | '/api/app/config'
+    | '/api/auth/logout'
+    | '/api/auth/me'
+    | '/api/auth/telegram'
+    | '/api/me/deposits'
+    | '/api/me/withdrawals'
+    | '/api/me/'
+    | '/api/admin/$collection/$id'
+    | '/api/admin/payments/$id'
+    | '/api/admin/wallet/adjust'
+    | '/api/admin/withdrawals/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -375,6 +535,22 @@ export interface FileRouteTypes {
     | '/admin/security'
     | '/admin/support'
     | '/admin/wallet'
+    | '/api/health'
+    | '/api/admin/$collection'
+    | '/api/admin/db-init'
+    | '/api/admin/selftest'
+    | '/api/admin/stats'
+    | '/api/app/config'
+    | '/api/auth/logout'
+    | '/api/auth/me'
+    | '/api/auth/telegram'
+    | '/api/me/deposits'
+    | '/api/me/withdrawals'
+    | '/api/me'
+    | '/api/admin/$collection/$id'
+    | '/api/admin/payments/$id'
+    | '/api/admin/wallet/adjust'
+    | '/api/admin/withdrawals/$id'
   id:
     | '__root__'
     | '/'
@@ -409,6 +585,22 @@ export interface FileRouteTypes {
     | '/admin_/security'
     | '/admin_/support'
     | '/admin_/wallet'
+    | '/api/health'
+    | '/api/admin/$collection'
+    | '/api/admin/db-init'
+    | '/api/admin/selftest'
+    | '/api/admin/stats'
+    | '/api/app/config'
+    | '/api/auth/logout'
+    | '/api/auth/me'
+    | '/api/auth/telegram'
+    | '/api/me/deposits'
+    | '/api/me/withdrawals'
+    | '/api/me/'
+    | '/api/admin/$collection/$id'
+    | '/api/admin/payments/$id'
+    | '/api/admin/wallet/adjust'
+    | '/api/admin/withdrawals/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -444,6 +636,21 @@ export interface RootRouteChildren {
   AdminSecurityRoute: typeof AdminSecurityRoute
   AdminSupportRoute: typeof AdminSupportRoute
   AdminWalletRoute: typeof AdminWalletRoute
+  ApiHealthRoute: typeof ApiHealthRoute
+  ApiAdminCollectionRoute: typeof ApiAdminCollectionRouteWithChildren
+  ApiAdminDbInitRoute: typeof ApiAdminDbInitRoute
+  ApiAdminSelftestRoute: typeof ApiAdminSelftestRoute
+  ApiAdminStatsRoute: typeof ApiAdminStatsRoute
+  ApiAppConfigRoute: typeof ApiAppConfigRoute
+  ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
+  ApiAuthMeRoute: typeof ApiAuthMeRoute
+  ApiAuthTelegramRoute: typeof ApiAuthTelegramRoute
+  ApiMeDepositsRoute: typeof ApiMeDepositsRoute
+  ApiMeWithdrawalsRoute: typeof ApiMeWithdrawalsRoute
+  ApiMeIndexRoute: typeof ApiMeIndexRoute
+  ApiAdminPaymentsIdRoute: typeof ApiAdminPaymentsIdRoute
+  ApiAdminWalletAdjustRoute: typeof ApiAdminWalletAdjustRoute
+  ApiAdminWithdrawalsIdRoute: typeof ApiAdminWithdrawalsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -672,8 +879,131 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminWalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/$collection': {
+      id: '/api/admin/$collection'
+      path: '/api/admin/$collection'
+      fullPath: '/api/admin/$collection'
+      preLoaderRoute: typeof ApiAdminCollectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/db-init': {
+      id: '/api/admin/db-init'
+      path: '/api/admin/db-init'
+      fullPath: '/api/admin/db-init'
+      preLoaderRoute: typeof ApiAdminDbInitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/selftest': {
+      id: '/api/admin/selftest'
+      path: '/api/admin/selftest'
+      fullPath: '/api/admin/selftest'
+      preLoaderRoute: typeof ApiAdminSelftestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/stats': {
+      id: '/api/admin/stats'
+      path: '/api/admin/stats'
+      fullPath: '/api/admin/stats'
+      preLoaderRoute: typeof ApiAdminStatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/app/config': {
+      id: '/api/app/config'
+      path: '/api/app/config'
+      fullPath: '/api/app/config'
+      preLoaderRoute: typeof ApiAppConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/logout': {
+      id: '/api/auth/logout'
+      path: '/api/auth/logout'
+      fullPath: '/api/auth/logout'
+      preLoaderRoute: typeof ApiAuthLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/me': {
+      id: '/api/auth/me'
+      path: '/api/auth/me'
+      fullPath: '/api/auth/me'
+      preLoaderRoute: typeof ApiAuthMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/telegram': {
+      id: '/api/auth/telegram'
+      path: '/api/auth/telegram'
+      fullPath: '/api/auth/telegram'
+      preLoaderRoute: typeof ApiAuthTelegramRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/me/': {
+      id: '/api/me/'
+      path: '/api/me'
+      fullPath: '/api/me/'
+      preLoaderRoute: typeof ApiMeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/me/deposits': {
+      id: '/api/me/deposits'
+      path: '/api/me/deposits'
+      fullPath: '/api/me/deposits'
+      preLoaderRoute: typeof ApiMeDepositsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/me/withdrawals': {
+      id: '/api/me/withdrawals'
+      path: '/api/me/withdrawals'
+      fullPath: '/api/me/withdrawals'
+      preLoaderRoute: typeof ApiMeWithdrawalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/$collection/$id': {
+      id: '/api/admin/$collection/$id'
+      path: '/$id'
+      fullPath: '/api/admin/$collection/$id'
+      preLoaderRoute: typeof ApiAdminCollectionIdRouteImport
+      parentRoute: typeof ApiAdminCollectionRoute
+    }
+    '/api/admin/payments/$id': {
+      id: '/api/admin/payments/$id'
+      path: '/api/admin/payments/$id'
+      fullPath: '/api/admin/payments/$id'
+      preLoaderRoute: typeof ApiAdminPaymentsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/wallet/adjust': {
+      id: '/api/admin/wallet/adjust'
+      path: '/api/admin/wallet/adjust'
+      fullPath: '/api/admin/wallet/adjust'
+      preLoaderRoute: typeof ApiAdminWalletAdjustRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/withdrawals/$id': {
+      id: '/api/admin/withdrawals/$id'
+      path: '/api/admin/withdrawals/$id'
+      fullPath: '/api/admin/withdrawals/$id'
+      preLoaderRoute: typeof ApiAdminWithdrawalsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
+
+interface ApiAdminCollectionRouteChildren {
+  ApiAdminCollectionIdRoute: typeof ApiAdminCollectionIdRoute
+}
+
+const ApiAdminCollectionRouteChildren: ApiAdminCollectionRouteChildren = {
+  ApiAdminCollectionIdRoute: ApiAdminCollectionIdRoute,
+}
+
+const ApiAdminCollectionRouteWithChildren =
+  ApiAdminCollectionRoute._addFileChildren(ApiAdminCollectionRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -708,6 +1038,21 @@ const rootRouteChildren: RootRouteChildren = {
   AdminSecurityRoute: AdminSecurityRoute,
   AdminSupportRoute: AdminSupportRoute,
   AdminWalletRoute: AdminWalletRoute,
+  ApiHealthRoute: ApiHealthRoute,
+  ApiAdminCollectionRoute: ApiAdminCollectionRouteWithChildren,
+  ApiAdminDbInitRoute: ApiAdminDbInitRoute,
+  ApiAdminSelftestRoute: ApiAdminSelftestRoute,
+  ApiAdminStatsRoute: ApiAdminStatsRoute,
+  ApiAppConfigRoute: ApiAppConfigRoute,
+  ApiAuthLogoutRoute: ApiAuthLogoutRoute,
+  ApiAuthMeRoute: ApiAuthMeRoute,
+  ApiAuthTelegramRoute: ApiAuthTelegramRoute,
+  ApiMeDepositsRoute: ApiMeDepositsRoute,
+  ApiMeWithdrawalsRoute: ApiMeWithdrawalsRoute,
+  ApiMeIndexRoute: ApiMeIndexRoute,
+  ApiAdminPaymentsIdRoute: ApiAdminPaymentsIdRoute,
+  ApiAdminWalletAdjustRoute: ApiAdminWalletAdjustRoute,
+  ApiAdminWithdrawalsIdRoute: ApiAdminWithdrawalsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

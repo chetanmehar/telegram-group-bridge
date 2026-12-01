@@ -51,3 +51,7 @@ use the editor.
 - Logs & Reports (/admin/logs) uses sample logs-demo data; withdrawal logs to be added with the withdrawal workflow, and exports cover the filtered rows.
 - Database & Backup (/admin/database) uses db-demo sample collections; restore is blocked until a backup newer than the last data change exists, and MongoDB stays labelled not connected.
 - API & Integrations (/admin/integrations) edits only non-secret config (HTTPS URLs, toggles, limits, webhooks) via integrations-demo; API keys are never entered or shown in the browser and must live in server-side secrets once the backend exists.
+- Backend lives in TanStack server routes under src/routes/api (Express can't run on the Workers runtime); shared logic in src/lib/backend. Errors go through `api()` in http.server.ts for consistent JSON.
+- MongoDB uses the official driver with one client per request (Workers can't reuse sockets across requests); never cache data in server memory.
+- Owner status is recomputed from OWNER_TELEGRAM_ID on every request; sessions are HMAC-signed from verified Telegram initData only. Never store or trust an owner role.
+- Money collections (wallets, transactions, payments, withdrawals) are written only via atomic endpoints with idempotency keys and status-guarded updates, never generic CRUD.
