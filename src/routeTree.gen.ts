@@ -25,6 +25,7 @@ import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as AdminAccountsRouteImport } from './routes/admin_.accounts'
+import { Route as AdminAppSettingsRouteImport } from './routes/admin_.app-settings'
 import { Route as AdminBroadcastsRouteImport } from './routes/admin_.broadcasts'
 import { Route as AdminContentRouteImport } from './routes/admin_.content'
 import { Route as AdminForwardingRouteImport } from './routes/admin_.forwarding'
@@ -113,6 +114,11 @@ const AdminAccountsRoute = AdminAccountsRouteImport.update({
   path: '/admin/accounts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminAppSettingsRoute = AdminAppSettingsRouteImport.update({
+  id: '/admin_/app-settings',
+  path: '/admin/app-settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminBroadcastsRoute = AdminBroadcastsRouteImport.update({
   id: '/admin_/broadcasts',
   path: '/admin/broadcasts',
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/users': typeof UsersRoute
   '/wallet': typeof WalletRoute
   '/admin/accounts': typeof AdminAccountsRoute
+  '/admin/app-settings': typeof AdminAppSettingsRoute
   '/admin/broadcasts': typeof AdminBroadcastsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/forwarding': typeof AdminForwardingRoute
@@ -191,6 +198,7 @@ export interface FileRoutesByTo {
   '/users': typeof UsersRoute
   '/wallet': typeof WalletRoute
   '/admin/accounts': typeof AdminAccountsRoute
+  '/admin/app-settings': typeof AdminAppSettingsRoute
   '/admin/broadcasts': typeof AdminBroadcastsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/forwarding': typeof AdminForwardingRoute
@@ -217,6 +225,7 @@ export interface FileRoutesById {
   '/users': typeof UsersRoute
   '/wallet': typeof WalletRoute
   '/admin_/accounts': typeof AdminAccountsRoute
+  '/admin_/app-settings': typeof AdminAppSettingsRoute
   '/admin_/broadcasts': typeof AdminBroadcastsRoute
   '/admin_/content': typeof AdminContentRoute
   '/admin_/forwarding': typeof AdminForwardingRoute
@@ -244,6 +253,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/wallet'
     | '/admin/accounts'
+    | '/admin/app-settings'
     | '/admin/broadcasts'
     | '/admin/content'
     | '/admin/forwarding'
@@ -269,6 +279,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/wallet'
     | '/admin/accounts'
+    | '/admin/app-settings'
     | '/admin/broadcasts'
     | '/admin/content'
     | '/admin/forwarding'
@@ -294,6 +305,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/wallet'
     | '/admin_/accounts'
+    | '/admin_/app-settings'
     | '/admin_/broadcasts'
     | '/admin_/content'
     | '/admin_/forwarding'
@@ -320,6 +332,7 @@ export interface RootRouteChildren {
   UsersRoute: typeof UsersRoute
   WalletRoute: typeof WalletRoute
   AdminAccountsRoute: typeof AdminAccountsRoute
+  AdminAppSettingsRoute: typeof AdminAppSettingsRoute
   AdminBroadcastsRoute: typeof AdminBroadcastsRoute
   AdminContentRoute: typeof AdminContentRoute
   AdminForwardingRoute: typeof AdminForwardingRoute
@@ -443,6 +456,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAccountsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/app-settings': {
+      id: '/admin_/app-settings'
+      path: '/admin/app-settings'
+      fullPath: '/admin/app-settings'
+      preLoaderRoute: typeof AdminAppSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/broadcasts': {
       id: '/admin_/broadcasts'
       path: '/admin/broadcasts'
@@ -512,6 +532,7 @@ const rootRouteChildren: RootRouteChildren = {
   UsersRoute: UsersRoute,
   WalletRoute: WalletRoute,
   AdminAccountsRoute: AdminAccountsRoute,
+  AdminAppSettingsRoute: AdminAppSettingsRoute,
   AdminBroadcastsRoute: AdminBroadcastsRoute,
   AdminContentRoute: AdminContentRoute,
   AdminForwardingRoute: AdminForwardingRoute,

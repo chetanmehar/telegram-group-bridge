@@ -17,4 +17,6 @@
 - [x] Verify bot-contact eligibility and broadcast workflows on desktop/mobile (22 tests and browser workflows passed).
 - [x] Content & Templates Manager: messages, buttons, labels, local media, static pages, variables and preview/publish.
 - [x] Verify published Welcome Message / Button Link synchronization, template chooser, images, static pages and desktop/mobile controls (19 tests and browser flows passed).
+- [x] App Settings Manager with shared Mini App configuration, feature gates, limits and maintenance.
+- [x] Verify saved settings, disabled pages, limits, reset and mobile layout (59 tests and desktop/mobile browser flow passed).
 - [ ] Remaining admin pages one by one — awaiting their feature lists / references.

@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Menu, Crown, CalendarClock, Clock, Send, RefreshCw, CheckCircle2, CalendarDays, Megaphone, Layers, CalendarPlus, Type, Image, PlayCircle, File, Bold, Italic, Underline, Link2, Code, Smile, Repeat, Hourglass, Plus, Users, Search, Check, ChevronRight, ChevronLeft, Zap, Timer, ShieldCheck, Pencil, Pause, Play, Trash2, ArrowRight } from "lucide-react";
 
+import { useAppSettings, effectiveLimits } from "@/lib/app-settings-store";
+import { usePlans } from "@/lib/plan-store";
 import { AppMenu } from "@/components/AppMenu";
 import { useManagedGroups, forwardingGroups } from "@/lib/group-store";
 
@@ -28,6 +30,9 @@ const TOOLS = [
 const fmt = (t: string) => { const [h = 0, m = 0] = t.split(":").map(Number); return `${String(h % 12 || 12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
 
 function SchedulePage() {
+  const settings = useAppSettings();
+  const plans = usePlans();
+  const limits = effectiveLimits(settings, plans.find(p => p.id === "pro") ?? { accounts: settings.maxAccounts, groups: settings.maxGroups, daily: settings.dailyForwards });
   const [tab, setTab] = useState("Schedule");
   const [type, setType] = useState("Text");
   const [msg, setMsg] = useState("");
@@ -36,7 +41,7 @@ function SchedulePage() {
   const [repeat, setRepeat] = useState("Daily");
   const [duration, setDuration] = useState("No Limit");
   const catalogue = useManagedGroups();
-  const GROUPS = forwardingGroups(catalogue);
+  const GROUPS = forwardingGroups(catalogue).slice(0, limits.groups);
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [activeOnly, setActiveOnly] = useState(true);
   const [q, setQ] = useState("");
@@ -49,7 +54,7 @@ function SchedulePage() {
   const selectedCount = GROUPS.filter(g => sel.has(g.id)).length;
   const allSel = GROUPS.length > 0 && selectedCount === GROUPS.length;
   const add = () => {
-    if (!msg.trim() || selectedCount === 0) return;
+    if (!settings.features.forwarding || limits.daily === 0 || !msg.trim() || selectedCount === 0) return;
     setItems([{ id: Date.now(), text: msg.trim().slice(0, 28) + (msg.length > 28 ? "..." : ""), groups: selectedCount, time: fmt(time), repeat, running: false }, ...items]);
     setMsg("");
   };
@@ -64,7 +69,7 @@ function SchedulePage() {
       <div className="mx-auto max-w-md space-y-4">
         <header className="flex items-center gap-3">
           <AppMenu />
-          <div className="min-w-0 flex-1"><p className="truncate font-semibold">Yonic Forward Pro</p><p className="text-xs text-muted-foreground">Mini App</p></div>
+          <div className="min-w-0 flex-1"><p className="truncate font-semibold">{settings.name}</p><p className="text-xs text-muted-foreground">Mini App</p></div>
           <span className="flex items-center gap-1 rounded-full border border-gold px-3 py-1 text-sm font-bold"><Crown className="size-4 text-gold" /> PRO</span>
         </header>
 
@@ -73,6 +78,7 @@ function SchedulePage() {
           <div><h1 className="text-lg font-bold">Message Scheduler & Automation</h1><p className="text-xs text-muted-foreground">Schedule, Auto Forward, Repeat & Smart Campaigns</p></div>
         </div>
 
+        <p className="text-xs text-muted-foreground">{limits.daily} forwards/day · minimum delay {settings.delaySeconds}s · {settings.timezone} · Sample only</p>
         <section className="grid grid-cols-4 gap-2">
           {STATS.map(({ v, l, I, t }) => (
             <div key={l} className={`${t} flex items-center gap-1.5 rounded-xl border p-2`}>
@@ -112,7 +118,7 @@ function SchedulePage() {
                 <select aria-label="Duration" value={duration} onChange={(e) => setDuration(e.target.value)} className={sel2}>{["No Limit", "1 Day", "7 Days", "30 Days"].map((o) => <option key={o}>{o}</option>)}</select></label>
             </div>
           </div>
-          <button onClick={add} disabled={!msg.trim() || !selectedCount} className="btn-glow flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50"><Plus className="size-4" /> Add to Schedule</button>
+          <button onClick={add} disabled={!settings.features.forwarding || limits.daily === 0 || !msg.trim() || !selectedCount} className="btn-glow flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50"><Plus className="size-4" /> Add to Schedule</button>
         </section>
 
         <div className="grid grid-cols-2 gap-2">

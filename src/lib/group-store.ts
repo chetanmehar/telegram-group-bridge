@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import Papa from "papaparse";
+import { getAppSettings, canCreateGroup } from "./app-settings-store";
+import { getPlans } from "./plan-store";
 import { SAMPLE_GROUPS, type Group } from "./groups";
 
 export const managedGroupSchema = z.object({
@@ -38,6 +40,10 @@ export function deleteManagedGroups(ids: string[]) { groups = groups.filter(g =>
 export function resetGroupStore() { groups = initial; emit(); }
 export function updateMiniGroups(next: Group[]) {
   const visible = forwardingGroups(groups); const visibleIds = new Set(visible.map(g => g.id));
+  const settings = getAppSettings();
+  const added = next.filter(g => !groups.some(old => old.id === g.id));
+  const planCap = getPlans().find(p => p.id === "pro")?.groups ?? settings.maxGroups;
+  if (added.length && (!canCreateGroup(settings, groups.length) || groups.length + added.length > Math.min(settings.maxGroups, planCap))) throw new Error("Owner settings block new groups or the group limit is reached");
   const parsed = next.map(g => {
     const old = groups.find(x => x.id === g.id);
     if (old && !visibleIds.has(g.id)) throw new Error("Owner disabled this group");

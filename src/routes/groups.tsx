@@ -4,6 +4,7 @@ import { ArrowLeft, Crown, UsersRound, Search, Filter, Plus, Download, Upload, P
 import { toCsv, fromCsv, type Group } from "@/lib/groups";
 import { useManagedGroups, forwardingGroups, updateMiniGroups } from "@/lib/group-store";
 
+import { useAppSettings, canCreateGroup } from "@/lib/app-settings-store";
 import { AppMenu } from "@/components/AppMenu";
 
 export const Route = createFileRoute("/groups")({
@@ -24,6 +25,7 @@ const PER_PAGE = 6;
 type Tab = "all" | "active" | "inactive";
 
 function GroupsPage() {
+  const settings = useAppSettings();
   const catalogue = useManagedGroups();
   const groups = forwardingGroups(catalogue);
   const [error, setError] = useState("");
@@ -57,7 +59,8 @@ function GroupsPage() {
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   };
   const importCsv = async (f: File) => {
-    const items = fromCsv(await f.text());
+    let items: Group[];
+    try { items = fromCsv(await f.text()); } catch { setError("Invalid CSV file"); return; }
     const ids = new Set(groups.map((g) => g.id));
     setGroups([...items.filter((g) => !ids.has(g.id)), ...groups]);
   };
@@ -67,7 +70,7 @@ function GroupsPage() {
       <div className="mx-auto max-w-md space-y-4">
         <header className="flex items-center gap-3">
           <AppMenu />
-          <div className="min-w-0 flex-1"><p className="truncate font-semibold">Yonic Forward Pro</p><p className="text-xs text-muted-foreground">Mini App</p></div>
+          <div className="min-w-0 flex-1"><p className="truncate font-semibold">{settings.name}</p><p className="text-xs text-muted-foreground">Mini App</p></div>
           <span className="flex items-center gap-1 rounded-full border border-gold px-3 py-1 text-sm font-bold"><Crown className="size-4 text-gold" /> PRO</span>
         </header>
 
@@ -96,8 +99,8 @@ function GroupsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={toggleAll} className="mr-auto flex items-center gap-2 text-sm"><Box on={allSel} /> Select All</button>
           {selected.size > 0 && <button onClick={() => remove([...selected])} className="glass flex items-center gap-1 rounded-xl px-3 py-2 text-xs text-destructive"><Trash2 className="size-4" />{selected.size}</button>}
-          <button onClick={() => { setIsNew(true); setEditing({ id: "", name: "", members: 0, active: true }); }} className="btn-glow flex items-center gap-1 rounded-xl px-3 py-2 text-xs"><Plus className="size-4" /> Add Group</button>
-          <button onClick={() => fileRef.current?.click()} className="glass flex items-center gap-1 rounded-xl px-3 py-2 text-xs"><Download className="size-4" /> Import</button>
+          <button disabled={!canCreateGroup(settings, catalogue.length)} onClick={() => { setIsNew(true); setEditing({ id: "", name: "", members: 0, active: true }); }} className="btn-glow flex items-center gap-1 rounded-xl px-3 py-2 text-xs"><Plus className="size-4" /> Add Group</button>
+          <button disabled={!canCreateGroup(settings, catalogue.length)} onClick={() => fileRef.current?.click()} className="glass flex items-center gap-1 rounded-xl px-3 py-2 text-xs"><Download className="size-4" /> Import</button>
           <button onClick={exportCsv} className="glass flex items-center gap-1 rounded-xl px-3 py-2 text-xs"><Upload className="size-4" /> Export</button>
           <input ref={fileRef} type="file" accept=".csv" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importCsv(f); e.target.value = ""; }} />
         </div>

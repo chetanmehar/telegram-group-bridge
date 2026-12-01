@@ -10,6 +10,8 @@ import { AppMenu } from "@/components/AppMenu";
 import { Button } from "@/components/ui/button";
 import { useManagedGroups, forwardingGroups } from "@/lib/group-store";
 import { useContent, contentAt, renderVariables } from "@/lib/content-store";
+import { useAppSettings, effectiveLimits } from "@/lib/app-settings-store";
+import { usePlans } from "@/lib/plan-store";
 import { MiniAppContent, MiniTemplatePicker } from "@/components/MiniAppContent";
 
 export const Route = createFileRoute("/")({
@@ -44,13 +46,18 @@ const TYPES = [
 ];
 
 function Index() {
+  const settings = useAppSettings();
+  const plans = usePlans();
+  const plan = plans.find(p => p.id === "pro");
+  const limits = effectiveLimits(settings, plan ?? { accounts: settings.maxAccounts, groups: settings.maxGroups, daily: settings.dailyForwards });
+  const [notice, setNotice] = useState("");
   const content = useContent();
   const [tab, setTab] = useState("Forward");
   const [type, setType] = useState("Text");
   const [msg, setMsg] = useState("");
   const [activeOnly, setActiveOnly] = useState(true);
   const catalogue = useManagedGroups();
-  const groups = forwardingGroups(catalogue);
+  const groups = forwardingGroups(catalogue).slice(0, limits.groups);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const allOn = groups.length > 0 && groups.every(g => selected.has(g.id));
 
@@ -60,7 +67,7 @@ function Index() {
         <header className="flex items-center gap-3">
           <AppMenu />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-semibold">Yonic Forward Pro</p>
+            <p className="truncate font-semibold">{settings.name}</p>
             <p className="text-xs text-muted-foreground">Mini App</p>
           </div>
           <span className="flex items-center gap-1 rounded-full border border-gold px-3 py-1 text-sm font-bold"><Crown className="size-4 text-gold" /> PRO</span>
@@ -70,12 +77,17 @@ function Index() {
         <div className="flex items-center justify-center gap-3 py-2">
           <Crown className="size-12 shrink-0 text-gold drop-shadow-lg" fill="currentColor" />
           <div>
-            <h1 className="text-2xl font-black italic tracking-tight">YONIC FORWARD <span className="text-primary">PRO</span></h1>
-            <p className="break-words text-sm text-muted-foreground">{contentAt(content, "App Subtitle")?.text ?? "Telegram Mass Forward System"}</p>
+            <h1 className="break-words text-2xl font-black italic">{settings.name}</h1>
+            <p className="break-words text-sm text-muted-foreground">{settings.description}</p>
           </div>
         </div>
 
         <MiniAppContent />
+        <p className="text-xs text-muted-foreground">{limits.accounts} accounts · {limits.groups} groups · {limits.daily} forwards/day · delay ≥ {settings.delaySeconds}s</p>
+        <p className="text-xs text-muted-foreground">Default: {settings.language === "hi" ? "Hindi" : "English"} · {settings.timezone} · New users: {plans.find(p => p.id === settings.defaultPlan)?.name}</p>
+        <div className="flex flex-wrap gap-2">{[["Bot", `https://t.me/${settings.botUsername.slice(1)}`], ["Support", settings.supportLink], ["Channel", settings.channelLink], ["Group", settings.groupLink]].map(([label, url]) => url && <Button key={label} asChild size="sm" variant="outline"><a href={url} target="_blank" rel="noopener noreferrer"><Link2 />{label}</a></Button>)}</div>
+        {!settings.registration && <p className="text-xs text-gold">New user registration disabled by Owner.</p>}
+        {notice && settings.systemNotifications && <p role="status" className="text-sm text-gold">{notice}</p>}
 
         <section className="grid grid-cols-3 gap-2">
           {STATS.map(({ label, value, Icon, tone }) => (
@@ -90,7 +102,7 @@ function Index() {
         </section>
 
         <nav className="grid grid-cols-4 gap-2">
-          {TABS.map(({ k, Icon }) => (
+          {TABS.filter(t => t.k === "Accounts" ? settings.features.accounts : t.k === "Schedule" || t.k === "Auto" ? settings.features.scheduler : settings.features.forwarding).map(({ k, Icon }) => (
             k === "Schedule" || k === "Auto" ? (
               <Link key={k} to="/schedule" className="glass flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-medium"><Icon className="size-4" />{k}</Link>
             ) : k === "Accounts" ? (
@@ -110,12 +122,12 @@ function Index() {
           <div className="flex flex-wrap items-center gap-3">
             {[Bold, Italic, Underline, Link2, Unlink, Smile].map((I, i) => <button key={i} aria-label="format" className="text-muted-foreground hover:text-foreground"><I className="size-5" /></button>)}
             <Link to="/settings" className="glass ml-auto rounded-xl px-3 py-1.5 text-sm">Settings</Link>
-            <MiniTemplatePicker onChoose={text => setMsg(renderVariables(text))} />
+            {settings.features.templates && <MiniTemplatePicker onChoose={text => setMsg(renderVariables(text))} />}
           </div>
         </section>
 
         <div className="grid grid-cols-5 gap-1.5">
-          {TYPES.map(({ k, Icon }) => (
+          {TYPES.filter(t => t.k === "Text" || settings.features.media).map(({ k, Icon }) => (
             <button key={k} onClick={() => setType(k)} className={`flex items-center justify-center gap-1 rounded-xl py-2 text-xs ${type === k ? "btn-glow" : "glass"}`}>
               <Icon className="size-4" />{k}
             </button>
@@ -148,7 +160,7 @@ function Index() {
           {!groups.length && <p className="p-3 text-sm text-muted-foreground">No groups available for forwarding</p>}
         </section>
 
-        <button className="btn-glow flex w-full items-center justify-center gap-3 rounded-full py-4">
+        <button disabled={!settings.features.forwarding || limits.daily === 0 || groups.length === 0} onClick={() => setNotice("Sample only: Telegram sending is not connected. API limits and FloodWait must be respected.")} className="btn-glow flex w-full items-center justify-center gap-3 rounded-full py-4">
           <Rocket className="size-8" />
           <span className="min-w-0 break-words text-left"><span className="block text-xl font-bold">{contentAt(content, "Forward Button")?.text ?? "Start Mass Forward"}</span><span className="text-sm opacity-80">(High Speed Mode)</span></span>
         </button>

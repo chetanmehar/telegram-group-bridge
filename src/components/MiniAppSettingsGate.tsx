@@ -1,0 +1,13 @@
+import { type ReactNode, useEffect } from "react";
+import { Link, useLocation } from "@tanstack/react-router";
+import { Settings, Wrench, ExternalLink, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useAppSettings, blockedReason, isAdminPath } from "@/lib/app-settings-store";
+
+export function MiniAppSettingsGate({ children }: { children: ReactNode }) {
+  const settings = useAppSettings(); const path = useLocation({ select: l => l.pathname });
+  const reason = blockedReason(path, settings); const admin = isAdminPath(path);
+  useEffect(() => { if (!admin) { document.documentElement.lang = settings.language; document.title = `${settings.name} · Mini App`; } }, [settings.name, settings.language, admin, path]);
+  if (reason) return <main className="grid min-h-screen place-items-center bg-app p-4"><section className="w-full max-w-md space-y-4 text-center"><Wrench className="mx-auto size-14 text-gold" /><h1 className="break-words text-2xl font-bold">{settings.name}</h1><h2 className="text-lg font-semibold">{reason === "maintenance" ? "App Under Maintenance" : "Feature Disabled"}</h2><p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{reason === "maintenance" ? settings.maintenanceMessage : "This feature has been disabled by the Owner."}</p>{settings.supportLink && <Button asChild variant="outline"><a href={settings.supportLink} target="_blank" rel="noopener noreferrer"><ExternalLink />Support</a></Button>}<div className="flex flex-wrap justify-center gap-2"><Button asChild variant="outline"><Link to="/"><Settings />Mini App Home</Link></Button><Button asChild variant="ghost"><Link to="/admin/app-settings">Owner Settings · Preview</Link></Button></div><p className="text-xs text-muted-foreground">Preview only · Owner login not connected</p></section></main>;
+  return <>{!admin && settings.forceJoin && <section className="mx-auto max-w-md space-y-2 border-b border-gold p-3"><p className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck className="size-4 text-gold" />Required Channels / Groups</p><div className="flex flex-wrap gap-2">{[["Join Channel", settings.forceChannel], ["Join Group", settings.forceGroup]].map(([label, url]) => url && <Button key={label} asChild size="sm" variant="outline"><a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink />{label}</a></Button>)}</div><p className="text-xs text-muted-foreground">Membership verification not connected; this preview cannot enforce joining.</p></section>}{children}</>;
+}

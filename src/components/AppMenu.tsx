@@ -1,3 +1,6 @@
+import { useAppSettings, routeFeatures, effectiveLimits } from "@/lib/app-settings-store";
+import { usePlans } from "@/lib/plan-store";
+import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Gift, Bell, Headphones, Wallet, Menu, X, Crown, Send, Home, Users, CalendarDays, Rocket, BarChart3, Settings, Layers, User, Infinity as Inf, CheckCircle2 } from "lucide-react";
@@ -14,38 +17,42 @@ const ITEMS = [
 ] as const;
 
 export function AppMenu() {
+  const settings = useAppSettings();
+  const plans = usePlans();
+  const limits = effectiveLimits(settings, plans.find(p => p.id === "pro") ?? { accounts: settings.maxAccounts, groups: settings.maxGroups, daily: settings.dailyForwards });
   const [open, setOpen] = useState(false);
   return (
     <>
       <button aria-label="Menu" onClick={() => setOpen(true)} className="glass grid size-11 shrink-0 place-items-center rounded-full"><Menu className="size-5" /></button>
-      {open && (
+      {open && createPortal(
         <div className="fixed inset-0 z-50 flex" role="dialog" aria-label="Main menu">
           <aside className="h-full w-72 space-y-3 overflow-y-auto border-r border-border bg-background p-3">
             <div className="flex items-center gap-2">
               <div className="grid size-11 place-items-center rounded-full bg-accent-foreground"><Send className="size-5 text-white" /></div>
-              <div className="flex-1"><p className="flex items-center gap-1 font-bold">Yonic Forward Pro <Crown className="size-4 text-gold" /></p><p className="text-xs text-muted-foreground">Mini App</p></div>
+              <div className="min-w-0 flex-1"><p className="break-words font-bold">{settings.name}</p><p className="text-xs text-muted-foreground">Mini App</p></div>
               <button aria-label="Close menu" onClick={() => setOpen(false)}><X className="size-5" /></button>
             </div>
             <nav className="space-y-2">
-              {ITEMS.map(({ to, l, I }) => (
+              {ITEMS.filter(item => { const feature = routeFeatures[item.to]; return (!feature || settings.features[feature]) && (item.to !== "/notifications" || settings.systemNotifications); }).map(({ to, l, I }) => (
                 <Link key={to} to={to} onClick={() => setOpen(false)} activeOptions={{ exact: true }}
                   className="glass flex items-center gap-3 rounded-xl px-3 py-3 text-sm" activeProps={{ className: "btn-glow" }}>
                   <I className="size-5" />{l}
                 </Link>
               ))}
             </nav>
-            <div className="glass flex items-center gap-2 rounded-xl border-gold p-3"><Crown className="size-7 text-gold" fill="currentColor" /><div><p className="font-bold">PRO</p><p className="text-xs text-muted-foreground">Unlimited Plan</p></div></div>
+            <div className="glass flex items-center gap-2 rounded-xl border-gold p-3"><Crown className="size-7 text-gold" fill="currentColor" /><div><p className="font-bold">PRO</p><p className="text-xs text-muted-foreground">Sample subscription</p></div></div>
             <div className="glass space-y-2 rounded-xl p-3 text-sm">
               <p className="flex justify-between font-semibold">Usage This Month <Inf className="size-5 text-success" /></p>
               <p className="flex justify-between"><span className="flex items-center gap-2"><Layers className="size-4" />Messages</span>9,87,430</p>
-              <p className="flex justify-between"><span className="flex items-center gap-2"><User className="size-4" />Accounts</span>50 / ∞</p>
-              <p className="flex justify-between"><span className="flex items-center gap-2"><Users className="size-4" />Groups</span>12,840</p>
-              <p className="flex items-center gap-2 rounded-lg border border-success p-2 text-xs"><CheckCircle2 className="size-4 text-success" />All Limits Unlimited</p>
+              <p className="flex justify-between"><span className="flex items-center gap-2"><User className="size-4" />Account Limit</span>{limits.accounts}</p>
+              <p className="flex justify-between"><span className="flex items-center gap-2"><Users className="size-4" />Group Limit</span>{limits.groups}</p>
+              <p className="flex justify-between"><span>Daily Forward Limit</span>{limits.daily}</p>
+              <p className="flex items-center gap-2 rounded-lg border border-success p-2 text-xs"><CheckCircle2 className="size-4 text-success" />Limits managed by Owner</p>
             </div>
           </aside>
           <button aria-label="Close" className="flex-1 bg-black/60" onClick={() => setOpen(false)} />
         </div>
-      )}
+      , document.body)}
     </>
   );
 }

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Menu, Crown, Send, Users, CheckCircle2, PauseCircle, XCircle, Plus, QrCode, FileText, Settings, ChevronDown, ChevronLeft, ChevronRight, Zap, Signal, MoreVertical, Layers, RefreshCw, ShieldCheck, Gauge } from "lucide-react";
 
+import { useAppSettings, canCreateAccount } from "@/lib/app-settings-store";
 import { AppMenu } from "@/components/AppMenu";
 
 export const Route = createFileRoute("/accounts")({
@@ -25,12 +26,13 @@ const SAMPLE: Acc[] = Array.from({ length: 36 }, (_, i) => ({
   name: `Account ${String(i + 1).padStart(2, "0")}${i === 0 ? " (Main)" : ""}`,
   phone: `+91 ${98 - (i % 9)}******${String(21 + i * 7).slice(-2)}`,
   status: i % 7 === 4 || i % 7 === 5 ? "Paused" : "Active",
-  speed: i % 7 === 4 || i % 7 === 5 ? 0 : [1000, 980, 995, 1000][i % 4]!,
+  speed: i % 7 === 4 || i % 7 === 5 ? 0 : [1000, 980, 995, 1000][i % 4] ?? 1000,
 }));
 const PER_PAGE = 6;
 type Tab = "All" | Status;
 
 function AccountsPage() {
+  const appSettings = useAppSettings();
   const [accs, setAccs] = useState(SAMPLE);
   const [tab, setTab] = useState<Tab>("All");
   const [page, setPage] = useState(1);
@@ -58,7 +60,7 @@ function AccountsPage() {
       <div className="mx-auto max-w-md space-y-4">
         <header className="flex items-center gap-3">
           <AppMenu />
-          <div className="min-w-0 flex-1"><p className="truncate font-semibold">Yonic Forward Pro</p><p className="text-xs text-muted-foreground">Mini App</p></div>
+          <div className="min-w-0 flex-1"><p className="truncate font-semibold">{appSettings.name}</p><p className="text-xs text-muted-foreground">Mini App</p></div>
           <span className="flex items-center gap-1 rounded-full border border-gold px-3 py-1 text-sm font-bold"><Crown className="size-4 text-gold" /> PRO</span>
         </header>
 
@@ -85,10 +87,10 @@ function AccountsPage() {
         </div>
 
         <div className="grid grid-cols-4 gap-1.5 text-[11px]">
-          <button onClick={soon} className="btn-glow flex items-center justify-center gap-1 rounded-xl py-2"><Plus className="size-4" />Add Account</button>
-          <button onClick={soon} className="glass flex items-center justify-center gap-1 rounded-xl py-2"><QrCode className="size-4" />Add via QR</button>
-          <button onClick={soon} className="glass flex items-center justify-center gap-1 rounded-xl py-2"><FileText className="size-4" />Import Session</button>
-          <button onClick={soon} className="glass flex items-center justify-center gap-1 rounded-xl py-2"><Settings className="size-4" />Bulk<ChevronDown className="size-3" /></button>
+          <button disabled={!canCreateAccount(appSettings, accs.length)} onClick={soon} className="btn-glow flex items-center justify-center gap-1 rounded-xl py-2"><Plus className="size-4" />Add Account</button>
+          <button disabled={!canCreateAccount(appSettings, accs.length)} onClick={soon} className="glass flex items-center justify-center gap-1 rounded-xl py-2"><QrCode className="size-4" />Add via QR</button>
+          <button disabled={!canCreateAccount(appSettings, accs.length)} onClick={soon} className="glass flex items-center justify-center gap-1 rounded-xl py-2"><FileText className="size-4" />Import Session</button>
+          <button disabled={!canCreateAccount(appSettings, accs.length)} onClick={soon} className="glass flex items-center justify-center gap-1 rounded-xl py-2"><Settings className="size-4" />Bulk<ChevronDown className="size-3" /></button>
         </div>
         {notice && <p role="status" className="glass rounded-xl p-2 text-center text-xs text-gold">{notice}</p>}
 

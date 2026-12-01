@@ -4,14 +4,16 @@ import { FileText, X, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ContentPreview } from "@/components/ContentPreview";
 import { useContent, contentAt, publishedContent, type ContentItem } from "@/lib/content-store";
+import { useAppSettings } from "@/lib/app-settings-store";
 
 export function MiniAppContent() {
+  const settings = useAppSettings();
   const records = useContent(); const welcome = contentAt(records, "Welcome");
   const items = publishedContent(records).filter(item => ["Banners & Media", "Button Templates", "Static Pages"].includes(item.kind));
   const [page, setPage] = useState<ContentItem>();
   return <>
     {welcome && <ContentPreview item={welcome} links />}
-    {items.filter(item => item.kind !== "Static Pages").map(item => <ContentPreview key={item.id} item={item} links />)}
+    {items.filter(item => item.kind !== "Static Pages" && (settings.features.media || item.kind !== "Banners & Media")).map(item => <ContentPreview key={item.id} item={item} links />)}
     {items.some(item => item.kind === "Static Pages") && <nav className="flex flex-wrap gap-2" aria-label="App information">{items.filter(item => item.kind === "Static Pages").map(item => <Button key={item.id} size="sm" variant="ghost" onClick={() => setPage(item)}><FileText />{item.name}</Button>)}</nav>}
     {page && createPortal(<div role="dialog" aria-modal="true" aria-label={page.name} className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-background/95 p-3"><section className="w-full max-w-md space-y-3 rounded-lg border border-border bg-card p-4"><header className="flex items-center justify-between gap-2"><h2 className="font-bold">{page.name}</h2><Button variant="ghost" size="icon" aria-label="Close information" onClick={() => setPage(undefined)}><X /></Button></header><ContentPreview item={page} links /></section></div>, document.body)}
   </>;
