@@ -1,5 +1,5 @@
 - [x] Add sample Referral & Rewards page with commission levels, referral history and milestone bonuses.
 - [x] Place Referral and Notifications immediately below Wallet in the menu.
 - [x] Verify sharing, filters, navigation and responsive layouts.
-- [ ] Connect real referral link — waiting for Telegram bot username.
+- [x] Add supplied Telegram bot link to referral preview and copy/share actions; referral tracking remains unconnected.
 - [x] Keep referral withdrawals absent, as confirmed by the user.

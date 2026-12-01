@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { referralCommission, referralMilestones } from "./referrals-demo";
+import { referralCommission, referralMilestones, referralLink } from "./referrals-demo";
 describe("Referral reference rules", () => {
+  it("uses the supplied @AdsFarming_bot for referral links", () => {
+    expect(referralLink("CHETAN123")).toBe("https://t.me/AdsFarming_bot?start=CHETAN123");
+  });
   it("gives Level 1 a 12% commission", () => { expect(referralCommission(499, 1)).toBe(59.88); });
   it("gives Level 2 a 6% commission", () => { expect(referralCommission(499, 2)).toBe(29.94); });
   it("gives Level 3 a 2% commission", () => { expect(referralCommission(499, 3)).toBe(9.98); });

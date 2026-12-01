@@ -1,4 +1,7 @@
 export const commissionLevels = [{ level: 1, rate: 12 }, { level: 2, rate: 6 }, { level: 3, rate: 2 }] as const;
+export function referralLink(code: string) {
+  return `https://t.me/AdsFarming_bot?start=${encodeURIComponent(code)}`;
+}
 export const referralMilestones = [{ invites: 10, bonus: 100 }, { invites: 50, bonus: 600 }, { invites: 100, bonus: 1500 }, { invites: 500, bonus: 10000 }] as const;
 export function referralCommission(price: number, level: 1 | 2 | 3) {
   const rate = commissionLevels.find((item) => item.level === level)?.rate ?? 0;
