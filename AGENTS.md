@@ -38,7 +38,7 @@ use the editor.
 - Owner Admin Panel lives at /admin with its own sidebar; sections without a page yet show a 'coming next' notice instead of fake controls.
 - Plans and wallets use MongoDB billing APIs, not presentation stores; verified deposits and held withdrawals use atomic operations. Why: never treat previews as money.
 - Groups use session-scoped MongoDB APIs and Telegram-verified identity/access; selectors and worker messages require Owner permissions. Why: prevent cross-user access and unverified forwarding.
-- Forwarding Control uses browser-safe forwarding-demo helpers for validated sample tasks, transitions and draft settings; provider timing helpers take actual API intervals and FloodWait timestamps, and no presentation action sends messages.
+- Forwarding uses scoped MongoDB APIs and a per-message worker queue; only Telegram acknowledgements count as sent, and interrupted submissions remain uncertain. Why: prevent duplicates and fake delivery.
 - Accounts use scoped MongoDB APIs, worker QR auth, AES-GCM sessions and exclusive task leases; imports accept labels only and assignments require verified-owner consent. Why: prevent credential leaks, sharing and conflicting sends.
 - Broadcast Manager uses broadcast-demo schemas and explicit sample bot-contact records; every audience intersects eligible recipients, media stays in browser memory, and queued/scheduled previews never send or simulate new deliveries.
 - Content Manager and Mini App share validated in-memory content-store records with separate drafts and confirmed published snapshots; use safe text/HTTPS links, fixed dynamic variables and local image previews, never live bot notifications or persistent publishing.

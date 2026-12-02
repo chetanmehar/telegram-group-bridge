@@ -136,6 +136,7 @@ export async function assignTaskAccount(db: Db, actor: Actor, taskId: string, in
   const { account_id } = z.object({ account_id: z.string().regex(/^[a-f\d]{24}$/i) }).strict().parse(input);
   const task = await db.collection('forwarding_tasks').findOne({ _id: oid(taskId), ownerTelegramId: actor.tgId, status: { $in: ['draft', 'paused', 'queued'] } });
   if (!task) throw new HttpError(404, 'An editable task owned by you was not found');
+  if (task['schemaVersion'] === 2 && (task['prepared'] === true || await db.collection('forwarding_queue').countDocuments({ taskId: String(task._id) }))) throw new HttpError(409, 'Account identity is fixed once a task is prepared; create a new task to change sender');
   const account = await owned(db, actor, account_id);
   if (!canUseAccount(account, actor.tgId)) throw new HttpError(409, 'Account is not available for forwarding; refresh its session and permissions');
   if (account['lease_until'] && new Date(account['lease_until']).getTime() > Date.now()) throw new HttpError(409, 'Account is in use by another task');

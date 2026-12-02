@@ -22,7 +22,7 @@ export async function withDb<T>(fn: (db: Db) => Promise<T>): Promise<T> {
   }
 }
 
-export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; unique?: boolean; sparse?: boolean }[]> = {
+export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; unique?: boolean; sparse?: boolean; partialFilterExpression?: Record<string, unknown> }[]> = {
   users: [{ key: { telegram_id: 1 }, unique: true }, { key: { username: 1 } }, { key: { account_status: 1, last_active: -1 } }, { key: { registration_date: -1 } }, { key: { subscription_id: 1 } }, { key: { referral_code: 1 }, unique: true, sparse: true }],
   plans: [{ key: { code: 1 }, unique: true }, { key: { active: 1, sortOrder: 1 } }],
   subscriptions: [{ key: { telegramId: 1, status: 1 } }, { key: { status: 1, endsAt: 1 } }, { key: { idempotencyKey: 1 }, unique: true, sparse: true }],
@@ -34,7 +34,11 @@ export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; 
   groups: [{ key: { user_id: 1, telegram_chat_id: 1 }, unique: true, sparse: true }, { key: { user_id: 1, created_at: -1 } }, { key: { is_active: 1, access_enabled: 1, connection_status: 1 } }, { key: { username: 1 } }, { key: { telegram_chat_id: 1 } }],
   telegram_accounts: [{ key: { user_id: 1, created_at: -1 } }, { key: { telegram_user_id: 1 }, unique: true, sparse: true }, { key: { telegram_username: 1 } }, { key: { assigned_user_id: 1 } }, { key: { connection_status: 1, last_checked_at: 1 } }],
   telegram_account_jobs: [{ key: { account_id: 1, status: 1 } }, { key: { actor_id: 1, created_at: -1 } }],
-  forwarding_tasks: [{ key: { ownerTelegramId: 1, status: 1 } }],
+  forwarding_tasks: [{ key: { ownerTelegramId: 1, status: 1 } }, { key: { schemaVersion: 1, status: 1, nextAttemptAt: 1, lockedUntil: 1 } }, { key: { ownerTelegramId: 1, idempotencyKey: 1 }, unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } } }],
+  forwarding_queue: [{ key: { taskId: 1, targetChatId: 1, sourceMessageKey: 1 }, unique: true }, { key: { taskId: 1, status: 1, sequence: 1 } }, { key: { status: 1, leaseUntil: 1, nextAttemptAt: 1 } }, { key: { ownerTelegramId: 1, sentAt: -1 } }],
+  forwarding_logs: [{ key: { taskId: 1, createdAt: -1 } }, { key: { ownerTelegramId: 1, createdAt: -1 } }],
+  forwarding_settings: [{ key: { key: 1 }, unique: true }],
+  worker_health: [{ key: { kind: 1, lastSeenAt: -1 } }],
   scheduled_tasks: [{ key: { status: 1, runAt: 1 } }, { key: { ownerTelegramId: 1 } }],
   referrals: [{ key: { referredTelegramId: 1, level: 1 }, unique: true }, { key: { referrerTelegramId: 1 } }],
   rewards: [{ key: { telegramId: 1, status: 1 } }],
@@ -76,7 +80,9 @@ export async function ensureCollections(db: Db) {
         encrypted_session_reference: { bsonType: 'string', pattern: '^v1\\.' }, enabled: { bsonType: 'bool' }, forwarding_enabled: { bsonType: 'bool' }, created_at: { bsonType: 'date' }, updated_at: { bsonType: 'date' } }
     } } });
     if (name === 'telegram_account_jobs') await db.collection(name).createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 });
-    if (specs.length) await db.collection(name).createIndexes(specs.map((s) => ({ key: s.key, ...(s.unique ? { unique: true } : {}), ...(s.sparse ? { sparse: true } : {}) })));
+    if (name === 'forwarding_tasks') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['ownerTelegramId', 'status'], properties: { ownerTelegramId: { bsonType: ['int','long','double'], minimum: 1 }, status: { enum: ['draft','scheduled','queued','running','paused','stopped','cancelled','completed','failed'] }, schemaVersion: { bsonType: ['int','long','double'] } } } } });
+    if (name === 'forwarding_queue') await db.command({ collMod: name, validator: { $jsonSchema: { bsonType: 'object', required: ['taskId','ownerTelegramId','targetChatId','sourceMessageKey','status'], properties: { taskId: { bsonType: 'string' }, targetChatId: { bsonType: 'string', pattern: '^-' }, status: { enum: ['queued','retry','claimed','sending','sent','failed','skipped','unknown','cancelled'] } } } } });
+    if (specs.length) await db.collection(name).createIndexes(specs.map((s) => ({ key: s.key, ...(s.unique ? { unique: true } : {}), ...(s.sparse ? { sparse: true } : {}), ...(s.partialFilterExpression ? { partialFilterExpression: s.partialFilterExpression } : {}) })));
   }
   return { created, total: Object.keys(indexSpecs).length };
 }

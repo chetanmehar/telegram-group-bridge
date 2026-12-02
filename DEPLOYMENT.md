@@ -7,6 +7,8 @@ server/express.mjs   Express web server that hosts the production build
 worker/worker.mjs    Always-on worker: forwarding queue, scheduled tasks and Telegram account authorization
 worker/account-runtime.mjs    Node-only MTProto QR authorization, profile verification and session revocation
 worker/account-forwarding.mjs Authorized-account sending, exclusive leases and provider waits
+worker/forwarding-engine.mjs  Durable task preparation, per-message queue, recovery and acknowledgements
+worker/forwarding-core.mjs    Queue transition, retry, timing and acknowledgement rules
 worker/session-crypto.mjs     Shared AES-256-GCM session/challenge envelopes
 Dockerfile           Web service image
 Dockerfile.worker    Worker service image
@@ -22,7 +24,7 @@ Dockerfile.worker    Worker service image
 1. Create Service → GitHub → this repository, branch `main`.
 2. Builder: **Dockerfile** (`Dockerfile`). Port **8000**, protocol HTTP, health check path `/api/health`.
 3. Environment variables (as Secrets): `MONGO_URI`, `MONGO_DB_NAME`, `TELEGRAM_BOT_TOKEN`, `OWNER_TELEGRAM_ID`, `SESSION_SECRET`, plus gateway secrets you use.
-4. Deploy, open `https://<app>.koyeb.app/api/health` → `database` must read `ok`.
+4. Deploy, open `https://<app>.koyeb.app/api/health` → `database` must read `connected`.
 5. Call `POST /api/admin/db-init` once as Owner (from the Admin Panel) to create collections and indexes.
 
 ## 3. Koyeb worker service
@@ -44,9 +46,23 @@ npm run worker              # worker (needs MONGO_URI + TELEGRAM_BOT_TOKEN)
 ```
 
 ## What the worker does today
-- Moves due `scheduled_tasks` of kind `forward` into `forwarding_tasks` and advances repeats.
-- Sends queued `forwarding_tasks` with copyMessage/forwardMessage only to groups that are active and forwarding-allowed, waits `delaySec` between groups and a minimum interval between messages, honours Telegram 429 `retry_after`, and stops between messages when the Owner pauses/stops a task.
-- Broadcast and reminder schedule kinds are logged but not yet executed.
+- Processes validated `forwarding_tasks` with `schemaVersion: 2` only. Legacy unvalidated tasks and generic `scheduled_tasks` are not silently executed. Other scheduler kinds belong to Step 14.
+- Uses authorized MTProto accounts (not a silent Bot API fallback) to send custom text or forward existing source text/photo/video/document/media messages to permitted groups/channels.
+- Persists source snapshots and unique per-target/message jobs in `forwarding_queue`, plus audit history in `forwarding_logs`; successful counts require Telegram message IDs.
+- Starts one-off tasks at their stored `runAt`/`nextAttemptAt` time. Authorized automatic tasks poll for new source messages with a persisted source cursor and never resend the same task/target/source-message pair.
+- Enforces user daily/monthly plan caps, Owner/account/group delays and FloodWait, and checks pause/stop/cancel signals before submitting each message. An already submitted Telegram request cannot be unsent.
+- Recovers expired pre-submit claims. Interrupted submissions become `unknown` and pause instead of pretending to have succeeded or blindly resending. After manual Telegram inspection, cancel/recreate uncertain work only when safe; no exactly-once network-delivery guarantee is claimed.
+- Uses task/account/job leases, renewable while a provider request is outstanding, with bounded Telegram request deadlines. SIGTERM/SIGINT stop new claims, preserve unsent jobs and abort waiting QR flows.
+- Publishes `worker_health` heartbeats; the authenticated forwarding screen/API reports active versus stale/offline heartbeats. A heartbeat proves worker liveness, not message delivery.
+
+## Forwarding rollout (Step 6)
+1. Supply the MongoDB, bot and account environment variables described below; run the existing Owner database initialization to create Step 6 indexes/validators.
+2. Verify the source and target groups and authorize the sending account. Account forwarding and a positive account daily limit are required.
+3. Owner → Forwarding Control → enable forwarding and save safe limits. Defaults are disabled, one account per task, a five-second requested delay and duplicate protection enabled.
+4. Create a draft with a source, targets, account and either text or source message IDs/recent-message count. Start it, optionally at a future schedule time.
+5. For the first real test, use one controlled group and one message. Read its returned Telegram message ID and confirm it in that group before testing media, recovery and provider waits.
+6. Only run one worker initially. The queue has conditional leases, but multi-instance real-network recovery is not certified here.
+7. Review `STEP6-FORWARDING-REPORT.md`. Missing credentials mean no live forwarding or new Koyeb deployment acceptance has been claimed.
 
 ## Telegram user accounts (Step 5)
 - Obtain an application API ID and API hash from **my.telegram.org → API development tools**. These are different from the BotFather bot token.

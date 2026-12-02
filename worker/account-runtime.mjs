@@ -23,6 +23,8 @@ async function open(session = '') {
   const client = new TelegramClient(new StringSession(session), apiId, apiHash, mtprotoOptions);
   client.setLogLevel('none');
   await client.connect();
+  const invoke = client.invoke.bind(client);
+  client.invoke = (request, dcId, options = {}) => invoke(request, dcId, { timeout: 30000, maxRetryCount: 0, ...options });
   return client;
 }
 export async function openAccount(account) {
@@ -52,11 +54,10 @@ export async function leaseAccount(db, id, owner, ms = 60000) {
 export async function releaseAccount(db, id, owner) {
   await db.collection('telegram_accounts').updateOne({ _id: new ObjectId(id), lease_owner: owner }, { $unset: { lease_owner: '', lease_until: '' } });
 }
-async function runJob(db, job, workerId) {
+async function runJob(db, job, workerId, controller = new AbortController()) {
   const accounts = db.collection('telegram_accounts'), jobs = db.collection('telegram_account_jobs');
   let client, newlyAuthorized = false, saved = false;
   const lease = `${workerId}:job:${job._id}`;
-  const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), Math.max(1, new Date(job.expires_at).getTime() - Date.now()));
   const account = await leaseAccount(db, job.account_id, lease, 5 * 60000);
   if (!account) { clearTimeout(timeout); await jobs.updateOne({ _id: job._id }, { $set: { status: 'queued' }, $unset: { claimed_by: '' } }); return; }
@@ -137,6 +138,7 @@ async function runJob(db, job, workerId) {
 }
 export function accountJobRunner(db, workerId) {
   const active = new Set();
+  const controllers = new Set();
   return { async tick() {
     if (!process.env.TELEGRAM_API_ID || !process.env.TELEGRAM_API_HASH || !process.env.ACCOUNT_SESSION_KEY) return;
     // A crashed QR flow is not resumed using a guessed status. It must be explicitly restarted.
@@ -144,7 +146,8 @@ export function accountJobRunner(db, workerId) {
     if (active.size >= 4) return;
     const job = await db.collection('telegram_account_jobs').findOneAndUpdate({ status: 'queued', expires_at: { $gt: new Date() } }, { $set: { status: 'running', claimed_by: workerId } }, { returnDocument: 'after' });
     if (!job) return;
-    const promise = runJob(db, job, workerId).catch(() => {});
-    active.add(promise); promise.finally(() => active.delete(promise));
-  }, async close() { await Promise.allSettled(active); } };
+    const controller = new AbortController(); controllers.add(controller);
+    const promise = runJob(db, job, workerId, controller).catch(() => {});
+    active.add(promise); promise.finally(() => { active.delete(promise); controllers.delete(controller); });
+  }, async close() { for (const controller of controllers) controller.abort(); await Promise.allSettled(active); } };
 }
