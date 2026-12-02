@@ -32,7 +32,8 @@ export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; 
   payments: [{ key: { idempotencyKey: 1 }, unique: true }, { key: { providerRef: 1 }, unique: true, sparse: true }, { key: { status: 1, createdAt: -1 } }, { key: { telegramId: 1, createdAt: -1 } }],
   withdrawals: [{ key: { idempotencyKey: 1 }, unique: true }, { key: { status: 1, createdAt: -1 } }, { key: { telegramId: 1, createdAt: -1 } }],
   groups: [{ key: { user_id: 1, telegram_chat_id: 1 }, unique: true, sparse: true }, { key: { user_id: 1, created_at: -1 } }, { key: { is_active: 1, access_enabled: 1, connection_status: 1 } }, { key: { username: 1 } }, { key: { telegram_chat_id: 1 } }],
-  telegram_accounts: [{ key: { assignedTelegramId: 1 } }, { key: { status: 1 } }],
+  telegram_accounts: [{ key: { user_id: 1, created_at: -1 } }, { key: { telegram_user_id: 1 }, unique: true, sparse: true }, { key: { telegram_username: 1 } }, { key: { assigned_user_id: 1 } }, { key: { connection_status: 1, last_checked_at: 1 } }],
+  telegram_account_jobs: [{ key: { account_id: 1, status: 1 } }, { key: { actor_id: 1, created_at: -1 } }],
   forwarding_tasks: [{ key: { ownerTelegramId: 1, status: 1 } }],
   scheduled_tasks: [{ key: { status: 1, runAt: 1 } }, { key: { ownerTelegramId: 1 } }],
   referrals: [{ key: { referredTelegramId: 1, level: 1 }, unique: true }, { key: { referrerTelegramId: 1 } }],
@@ -68,6 +69,13 @@ export async function ensureCollections(db: Db) {
           is_active: { bsonType: "bool" }, access_enabled: { bsonType: "bool" }, created_at: { bsonType: "date" }, updated_at: { bsonType: "date" }, last_synced_at: { bsonType: ["date", "null"] } },
       } } });
     }
+    if (name === 'telegram_accounts') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: {
+      bsonType: 'object', required: ['user_id', 'label', 'account_status', 'connection_status', 'enabled', 'forwarding_enabled', 'created_at', 'updated_at'],
+      properties: { user_id: { bsonType: ['int', 'long', 'double'], minimum: 1 }, telegram_user_id: { bsonType: ['int', 'long', 'double'], minimum: 1 }, label: { bsonType: 'string', minLength: 1, maxLength: 100 },
+        account_status: { enum: ['active', 'inactive', 'banned'] }, connection_status: { enum: ['connected', 'disconnected', 'expired', 'revoked', 'revoking', 'error'] },
+        encrypted_session_reference: { bsonType: 'string', pattern: '^v1\\.' }, enabled: { bsonType: 'bool' }, forwarding_enabled: { bsonType: 'bool' }, created_at: { bsonType: 'date' }, updated_at: { bsonType: 'date' } }
+    } } });
+    if (name === 'telegram_account_jobs') await db.collection(name).createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 });
     if (specs.length) await db.collection(name).createIndexes(specs.map((s) => ({ key: s.key, ...(s.unique ? { unique: true } : {}), ...(s.sparse ? { sparse: true } : {}) })));
   }
   return { created, total: Object.keys(indexSpecs).length };

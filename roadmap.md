@@ -6,7 +6,9 @@
 4. [x] Step 3 Plans/Subscriptions/Wallet/Payments/Withdrawals on MongoDB (live test waits on item 1)
 5. [x] Step 4 integration code: scoped MongoDB CRUD, Telegram verification, imports/exports, Owner limits, audited actions, shared selectors and worker access checks
 6. [ ] Step 4 live acceptance: genuine Telegram login, verified group/channel, Atlas CRUD/import/export, Owner changes read back in Mini App (blocked by MONGO_URI + TELEGRAM_BOT_TOKEN)
-7. [ ] Step 5 Accounts (held until Step 4 live acceptance) · Step 6 Forwarding worker prepared; live tests wait on item 1
+7. [x] Step 5 integration code: protected accounts APIs, official QR/two-step flow, AES-GCM sessions, consent assignment, exclusive worker leases, existing account-page integration and automated tests
+12. [ ] Step 5 live acceptance: Atlas CRUD, real QR/two-step login, profile refresh, revocation, ownership/Owner sync and account forwarding (blocked by MONGO_URI, TELEGRAM_BOT_TOKEN, TELEGRAM_API_ID, TELEGRAM_API_HASH, ACCOUNT_SESSION_KEY and a running Koyeb worker)
+13. [ ] Step 6 forwarding expansion is held until Step 5 acceptance; later modules remain queued, not implemented by Step 5
 8. [ ] Step 7 Referrals · 8 Broadcasts · 9 Content · 10 App Settings · 11 Theme · 12 Notifications
 9. [ ] Step 13 Support · 14 Scheduler (persistent worker) · 15 Security · 16 Logs · 17 Backups · 18 Integrations
 10. [ ] Step 19 Mini App sync for all pages · 20 audit · 21 full test pass

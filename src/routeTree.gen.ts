@@ -59,6 +59,8 @@ import { Route as ApiMeWalletRouteImport } from './routes/api/me/wallet'
 import { Route as ApiMeWithdrawalsRouteImport } from './routes/api/me/withdrawals'
 import { Route as ApiPublicPlansRouteImport } from './routes/api/public/plans'
 import { Route as ApiAdminCollectionIdRouteImport } from './routes/api/admin/$collection.$id'
+import { Route as ApiAdminAccountsIndexRouteImport } from './routes/api/admin/accounts/index'
+import { Route as ApiAdminAccountsIdRouteImport } from './routes/api/admin/accounts/$id'
 import { Route as ApiAdminGatewaysIndexRouteImport } from './routes/api/admin/gateways/index'
 import { Route as ApiAdminGatewaysKeyRouteImport } from './routes/api/admin/gateways/$key'
 import { Route as ApiAdminGroupsIndexRouteImport } from './routes/api/admin/groups/index'
@@ -74,11 +76,15 @@ import { Route as ApiAdminUsersIdRouteImport } from './routes/api/admin/users/$i
 import { Route as ApiAdminWalletIndexRouteImport } from './routes/api/admin/wallet/index'
 import { Route as ApiAdminWalletAdjustRouteImport } from './routes/api/admin/wallet/adjust'
 import { Route as ApiAdminWithdrawalsIdRouteImport } from './routes/api/admin/withdrawals/$id'
+import { Route as ApiMeAccountJobsIdRouteImport } from './routes/api/me/account-jobs/$id'
+import { Route as ApiMeAccountsIndexRouteImport } from './routes/api/me/accounts/index'
+import { Route as ApiMeAccountsIdRouteImport } from './routes/api/me/accounts/$id'
 import { Route as ApiMeGroupsIndexRouteImport } from './routes/api/me/groups/index'
 import { Route as ApiMeGroupsIdRouteImport } from './routes/api/me/groups/$id'
 import { Route as ApiMeGroupsExportRouteImport } from './routes/api/me/groups/export'
 import { Route as ApiPublicPaymentsGatewayRouteImport } from './routes/api/public/payments/$gateway'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
+import { Route as ApiMeTasksIdAccountRouteImport } from './routes/api/me/tasks/$id.account'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -330,6 +336,16 @@ const ApiAdminCollectionIdRoute = ApiAdminCollectionIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiAdminCollectionRoute,
 } as any)
+const ApiAdminAccountsIndexRoute = ApiAdminAccountsIndexRouteImport.update({
+  id: '/api/admin/accounts/',
+  path: '/api/admin/accounts/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminAccountsIdRoute = ApiAdminAccountsIdRouteImport.update({
+  id: '/api/admin/accounts/$id',
+  path: '/api/admin/accounts/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminGatewaysIndexRoute = ApiAdminGatewaysIndexRouteImport.update({
   id: '/api/admin/gateways/',
   path: '/api/admin/gateways/',
@@ -405,6 +421,21 @@ const ApiAdminWithdrawalsIdRoute = ApiAdminWithdrawalsIdRouteImport.update({
   path: '/api/admin/withdrawals/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMeAccountJobsIdRoute = ApiMeAccountJobsIdRouteImport.update({
+  id: '/api/me/account-jobs/$id',
+  path: '/api/me/account-jobs/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMeAccountsIndexRoute = ApiMeAccountsIndexRouteImport.update({
+  id: '/api/me/accounts/',
+  path: '/api/me/accounts/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMeAccountsIdRoute = ApiMeAccountsIdRouteImport.update({
+  id: '/api/me/accounts/$id',
+  path: '/api/me/accounts/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMeGroupsIndexRoute = ApiMeGroupsIndexRouteImport.update({
   id: '/api/me/groups/',
   path: '/api/me/groups/',
@@ -432,6 +463,11 @@ const ApiPublicTelegramWebhookRoute =
     path: '/api/public/telegram/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiMeTasksIdAccountRoute = ApiMeTasksIdAccountRouteImport.update({
+  id: '/api/me/tasks/$id/account',
+  path: '/api/me/tasks/$id/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -484,6 +520,7 @@ export interface FileRoutesByFullPath {
   '/api/public/plans': typeof ApiPublicPlansRoute
   '/api/me/': typeof ApiMeIndexRoute
   '/api/admin/$collection/$id': typeof ApiAdminCollectionIdRoute
+  '/api/admin/accounts/$id': typeof ApiAdminAccountsIdRoute
   '/api/admin/gateways/$key': typeof ApiAdminGatewaysKeyRoute
   '/api/admin/groups/$id': typeof ApiAdminGroupsIdRoute
   '/api/admin/groups/export': typeof ApiAdminGroupsExportRoute
@@ -494,16 +531,21 @@ export interface FileRoutesByFullPath {
   '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
   '/api/admin/withdrawals/$id': typeof ApiAdminWithdrawalsIdRoute
+  '/api/me/account-jobs/$id': typeof ApiMeAccountJobsIdRoute
+  '/api/me/accounts/$id': typeof ApiMeAccountsIdRoute
   '/api/me/groups/$id': typeof ApiMeGroupsIdRoute
   '/api/me/groups/export': typeof ApiMeGroupsExportRoute
   '/api/public/payments/$gateway': typeof ApiPublicPaymentsGatewayRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
+  '/api/admin/accounts/': typeof ApiAdminAccountsIndexRoute
   '/api/admin/gateways/': typeof ApiAdminGatewaysIndexRoute
   '/api/admin/groups/': typeof ApiAdminGroupsIndexRoute
   '/api/admin/plans/': typeof ApiAdminPlansIndexRoute
   '/api/admin/users/': typeof ApiAdminUsersIndexRoute
   '/api/admin/wallet/': typeof ApiAdminWalletIndexRoute
+  '/api/me/accounts/': typeof ApiMeAccountsIndexRoute
   '/api/me/groups/': typeof ApiMeGroupsIndexRoute
+  '/api/me/tasks/$id/account': typeof ApiMeTasksIdAccountRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -556,6 +598,7 @@ export interface FileRoutesByTo {
   '/api/public/plans': typeof ApiPublicPlansRoute
   '/api/me': typeof ApiMeIndexRoute
   '/api/admin/$collection/$id': typeof ApiAdminCollectionIdRoute
+  '/api/admin/accounts/$id': typeof ApiAdminAccountsIdRoute
   '/api/admin/gateways/$key': typeof ApiAdminGatewaysKeyRoute
   '/api/admin/groups/$id': typeof ApiAdminGroupsIdRoute
   '/api/admin/groups/export': typeof ApiAdminGroupsExportRoute
@@ -566,16 +609,21 @@ export interface FileRoutesByTo {
   '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
   '/api/admin/withdrawals/$id': typeof ApiAdminWithdrawalsIdRoute
+  '/api/me/account-jobs/$id': typeof ApiMeAccountJobsIdRoute
+  '/api/me/accounts/$id': typeof ApiMeAccountsIdRoute
   '/api/me/groups/$id': typeof ApiMeGroupsIdRoute
   '/api/me/groups/export': typeof ApiMeGroupsExportRoute
   '/api/public/payments/$gateway': typeof ApiPublicPaymentsGatewayRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
+  '/api/admin/accounts': typeof ApiAdminAccountsIndexRoute
   '/api/admin/gateways': typeof ApiAdminGatewaysIndexRoute
   '/api/admin/groups': typeof ApiAdminGroupsIndexRoute
   '/api/admin/plans': typeof ApiAdminPlansIndexRoute
   '/api/admin/users': typeof ApiAdminUsersIndexRoute
   '/api/admin/wallet': typeof ApiAdminWalletIndexRoute
+  '/api/me/accounts': typeof ApiMeAccountsIndexRoute
   '/api/me/groups': typeof ApiMeGroupsIndexRoute
+  '/api/me/tasks/$id/account': typeof ApiMeTasksIdAccountRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -629,6 +677,7 @@ export interface FileRoutesById {
   '/api/public/plans': typeof ApiPublicPlansRoute
   '/api/me/': typeof ApiMeIndexRoute
   '/api/admin/$collection/$id': typeof ApiAdminCollectionIdRoute
+  '/api/admin/accounts/$id': typeof ApiAdminAccountsIdRoute
   '/api/admin/gateways/$key': typeof ApiAdminGatewaysKeyRoute
   '/api/admin/groups/$id': typeof ApiAdminGroupsIdRoute
   '/api/admin/groups/export': typeof ApiAdminGroupsExportRoute
@@ -639,16 +688,21 @@ export interface FileRoutesById {
   '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
   '/api/admin/withdrawals/$id': typeof ApiAdminWithdrawalsIdRoute
+  '/api/me/account-jobs/$id': typeof ApiMeAccountJobsIdRoute
+  '/api/me/accounts/$id': typeof ApiMeAccountsIdRoute
   '/api/me/groups/$id': typeof ApiMeGroupsIdRoute
   '/api/me/groups/export': typeof ApiMeGroupsExportRoute
   '/api/public/payments/$gateway': typeof ApiPublicPaymentsGatewayRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
+  '/api/admin/accounts/': typeof ApiAdminAccountsIndexRoute
   '/api/admin/gateways/': typeof ApiAdminGatewaysIndexRoute
   '/api/admin/groups/': typeof ApiAdminGroupsIndexRoute
   '/api/admin/plans/': typeof ApiAdminPlansIndexRoute
   '/api/admin/users/': typeof ApiAdminUsersIndexRoute
   '/api/admin/wallet/': typeof ApiAdminWalletIndexRoute
+  '/api/me/accounts/': typeof ApiMeAccountsIndexRoute
   '/api/me/groups/': typeof ApiMeGroupsIndexRoute
+  '/api/me/tasks/$id/account': typeof ApiMeTasksIdAccountRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -703,6 +757,7 @@ export interface FileRouteTypes {
     | '/api/public/plans'
     | '/api/me/'
     | '/api/admin/$collection/$id'
+    | '/api/admin/accounts/$id'
     | '/api/admin/gateways/$key'
     | '/api/admin/groups/$id'
     | '/api/admin/groups/export'
@@ -713,16 +768,21 @@ export interface FileRouteTypes {
     | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
     | '/api/admin/withdrawals/$id'
+    | '/api/me/account-jobs/$id'
+    | '/api/me/accounts/$id'
     | '/api/me/groups/$id'
     | '/api/me/groups/export'
     | '/api/public/payments/$gateway'
     | '/api/public/telegram/webhook'
+    | '/api/admin/accounts/'
     | '/api/admin/gateways/'
     | '/api/admin/groups/'
     | '/api/admin/plans/'
     | '/api/admin/users/'
     | '/api/admin/wallet/'
+    | '/api/me/accounts/'
     | '/api/me/groups/'
+    | '/api/me/tasks/$id/account'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -775,6 +835,7 @@ export interface FileRouteTypes {
     | '/api/public/plans'
     | '/api/me'
     | '/api/admin/$collection/$id'
+    | '/api/admin/accounts/$id'
     | '/api/admin/gateways/$key'
     | '/api/admin/groups/$id'
     | '/api/admin/groups/export'
@@ -785,16 +846,21 @@ export interface FileRouteTypes {
     | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
     | '/api/admin/withdrawals/$id'
+    | '/api/me/account-jobs/$id'
+    | '/api/me/accounts/$id'
     | '/api/me/groups/$id'
     | '/api/me/groups/export'
     | '/api/public/payments/$gateway'
     | '/api/public/telegram/webhook'
+    | '/api/admin/accounts'
     | '/api/admin/gateways'
     | '/api/admin/groups'
     | '/api/admin/plans'
     | '/api/admin/users'
     | '/api/admin/wallet'
+    | '/api/me/accounts'
     | '/api/me/groups'
+    | '/api/me/tasks/$id/account'
   id:
     | '__root__'
     | '/'
@@ -847,6 +913,7 @@ export interface FileRouteTypes {
     | '/api/public/plans'
     | '/api/me/'
     | '/api/admin/$collection/$id'
+    | '/api/admin/accounts/$id'
     | '/api/admin/gateways/$key'
     | '/api/admin/groups/$id'
     | '/api/admin/groups/export'
@@ -857,16 +924,21 @@ export interface FileRouteTypes {
     | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
     | '/api/admin/withdrawals/$id'
+    | '/api/me/account-jobs/$id'
+    | '/api/me/accounts/$id'
     | '/api/me/groups/$id'
     | '/api/me/groups/export'
     | '/api/public/payments/$gateway'
     | '/api/public/telegram/webhook'
+    | '/api/admin/accounts/'
     | '/api/admin/gateways/'
     | '/api/admin/groups/'
     | '/api/admin/plans/'
     | '/api/admin/users/'
     | '/api/admin/wallet/'
+    | '/api/me/accounts/'
     | '/api/me/groups/'
+    | '/api/me/tasks/$id/account'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -919,6 +991,7 @@ export interface RootRouteChildren {
   ApiMeWithdrawalsRoute: typeof ApiMeWithdrawalsRoute
   ApiPublicPlansRoute: typeof ApiPublicPlansRoute
   ApiMeIndexRoute: typeof ApiMeIndexRoute
+  ApiAdminAccountsIdRoute: typeof ApiAdminAccountsIdRoute
   ApiAdminGatewaysKeyRoute: typeof ApiAdminGatewaysKeyRoute
   ApiAdminGroupsIdRoute: typeof ApiAdminGroupsIdRoute
   ApiAdminGroupsExportRoute: typeof ApiAdminGroupsExportRoute
@@ -929,16 +1002,21 @@ export interface RootRouteChildren {
   ApiAdminUsersIdRoute: typeof ApiAdminUsersIdRoute
   ApiAdminWalletAdjustRoute: typeof ApiAdminWalletAdjustRoute
   ApiAdminWithdrawalsIdRoute: typeof ApiAdminWithdrawalsIdRoute
+  ApiMeAccountJobsIdRoute: typeof ApiMeAccountJobsIdRoute
+  ApiMeAccountsIdRoute: typeof ApiMeAccountsIdRoute
   ApiMeGroupsIdRoute: typeof ApiMeGroupsIdRoute
   ApiMeGroupsExportRoute: typeof ApiMeGroupsExportRoute
   ApiPublicPaymentsGatewayRoute: typeof ApiPublicPaymentsGatewayRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
+  ApiAdminAccountsIndexRoute: typeof ApiAdminAccountsIndexRoute
   ApiAdminGatewaysIndexRoute: typeof ApiAdminGatewaysIndexRoute
   ApiAdminGroupsIndexRoute: typeof ApiAdminGroupsIndexRoute
   ApiAdminPlansIndexRoute: typeof ApiAdminPlansIndexRoute
   ApiAdminUsersIndexRoute: typeof ApiAdminUsersIndexRoute
   ApiAdminWalletIndexRoute: typeof ApiAdminWalletIndexRoute
+  ApiMeAccountsIndexRoute: typeof ApiMeAccountsIndexRoute
   ApiMeGroupsIndexRoute: typeof ApiMeGroupsIndexRoute
+  ApiMeTasksIdAccountRoute: typeof ApiMeTasksIdAccountRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1293,6 +1371,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminCollectionIdRouteImport
       parentRoute: typeof ApiAdminCollectionRoute
     }
+    '/api/admin/accounts/': {
+      id: '/api/admin/accounts/'
+      path: '/api/admin/accounts'
+      fullPath: '/api/admin/accounts/'
+      preLoaderRoute: typeof ApiAdminAccountsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/accounts/$id': {
+      id: '/api/admin/accounts/$id'
+      path: '/api/admin/accounts/$id'
+      fullPath: '/api/admin/accounts/$id'
+      preLoaderRoute: typeof ApiAdminAccountsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/gateways/': {
       id: '/api/admin/gateways/'
       path: '/api/admin/gateways'
@@ -1398,6 +1490,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminWithdrawalsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/me/account-jobs/$id': {
+      id: '/api/me/account-jobs/$id'
+      path: '/api/me/account-jobs/$id'
+      fullPath: '/api/me/account-jobs/$id'
+      preLoaderRoute: typeof ApiMeAccountJobsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/me/accounts/': {
+      id: '/api/me/accounts/'
+      path: '/api/me/accounts'
+      fullPath: '/api/me/accounts/'
+      preLoaderRoute: typeof ApiMeAccountsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/me/accounts/$id': {
+      id: '/api/me/accounts/$id'
+      path: '/api/me/accounts/$id'
+      fullPath: '/api/me/accounts/$id'
+      preLoaderRoute: typeof ApiMeAccountsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/me/groups/': {
       id: '/api/me/groups/'
       path: '/api/me/groups'
@@ -1431,6 +1544,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/telegram/webhook'
       fullPath: '/api/public/telegram/webhook'
       preLoaderRoute: typeof ApiPublicTelegramWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/me/tasks/$id/account': {
+      id: '/api/me/tasks/$id/account'
+      path: '/api/me/tasks/$id/account'
+      fullPath: '/api/me/tasks/$id/account'
+      preLoaderRoute: typeof ApiMeTasksIdAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -1497,6 +1617,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMeWithdrawalsRoute: ApiMeWithdrawalsRoute,
   ApiPublicPlansRoute: ApiPublicPlansRoute,
   ApiMeIndexRoute: ApiMeIndexRoute,
+  ApiAdminAccountsIdRoute: ApiAdminAccountsIdRoute,
   ApiAdminGatewaysKeyRoute: ApiAdminGatewaysKeyRoute,
   ApiAdminGroupsIdRoute: ApiAdminGroupsIdRoute,
   ApiAdminGroupsExportRoute: ApiAdminGroupsExportRoute,
@@ -1507,16 +1628,21 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminUsersIdRoute: ApiAdminUsersIdRoute,
   ApiAdminWalletAdjustRoute: ApiAdminWalletAdjustRoute,
   ApiAdminWithdrawalsIdRoute: ApiAdminWithdrawalsIdRoute,
+  ApiMeAccountJobsIdRoute: ApiMeAccountJobsIdRoute,
+  ApiMeAccountsIdRoute: ApiMeAccountsIdRoute,
   ApiMeGroupsIdRoute: ApiMeGroupsIdRoute,
   ApiMeGroupsExportRoute: ApiMeGroupsExportRoute,
   ApiPublicPaymentsGatewayRoute: ApiPublicPaymentsGatewayRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
+  ApiAdminAccountsIndexRoute: ApiAdminAccountsIndexRoute,
   ApiAdminGatewaysIndexRoute: ApiAdminGatewaysIndexRoute,
   ApiAdminGroupsIndexRoute: ApiAdminGroupsIndexRoute,
   ApiAdminPlansIndexRoute: ApiAdminPlansIndexRoute,
   ApiAdminUsersIndexRoute: ApiAdminUsersIndexRoute,
   ApiAdminWalletIndexRoute: ApiAdminWalletIndexRoute,
+  ApiMeAccountsIndexRoute: ApiMeAccountsIndexRoute,
   ApiMeGroupsIndexRoute: ApiMeGroupsIndexRoute,
+  ApiMeTasksIdAccountRoute: ApiMeTasksIdAccountRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

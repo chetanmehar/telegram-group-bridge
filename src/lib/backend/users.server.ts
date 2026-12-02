@@ -50,7 +50,8 @@ export async function listUsers(db: Db, q: { page: number; limit: number; q?: st
     col.countDocuments({ registration_date: { $gte: today } }), col.countDocuments({ registration_date: { $gte: month } }),
   ]);
   const wallets = new Map((await db.collection("wallets").find({ telegramId: { $in: items.map((u) => u["telegram_id"]) } }).toArray()).map((w) => [w["telegramId"], w["balance"]]));
-  return { items: items.map((u) => toRow({ ...u, wallet_balance: wallets.get(u["telegram_id"]) ?? u["wallet_balance"] ?? 0 }, plans, now)), total, page: q.page, limit: q.limit, pages: Math.ceil(total / q.limit),
+  const accounts = new Map((await db.collection('telegram_accounts').aggregate([{ $match: { user_id: { $in: items.map(u => u['telegram_id']) }, connection_status: 'connected', removed_at: { $exists: false } } }, { $group: { _id: '$user_id', count: { $sum: 1 } } }]).toArray()).map(a => [a['_id'], a['count']]));
+  return { items: items.map((u) => toRow({ ...u, connected_accounts: accounts.get(u['telegram_id']) ?? 0, wallet_balance: wallets.get(u["telegram_id"]) ?? u["wallet_balance"] ?? 0 }, plans, now)), total, page: q.page, limit: q.limit, pages: Math.ceil(total / q.limit),
     stats: { total: all, active, inactive: all - active - banned, banned, newToday, newMonth } };
 }
 
@@ -63,7 +64,7 @@ export async function getUserDetail(db: Db, telegramId: number) {
     find("payments", { telegramId }), find("withdrawals", { telegramId }), find("transactions", { telegramId }),
     find("forwarding_tasks", { ownerTelegramId: telegramId }), find("referrals", { $or: [{ referrerTelegramId: telegramId }, { referredTelegramId: telegramId }] }),
     find("activity_logs", { $or: [{ telegramId }, { "meta.target": telegramId }] }),
-    db.collection("telegram_accounts").countDocuments({ assignedTelegramId: telegramId }), db.collection("groups").countDocuments({ user_id: telegramId }),
+    db.collection("telegram_accounts").countDocuments({ user_id: telegramId, connection_status: 'connected', removed_at: { $exists: false } }), db.collection("groups").countDocuments({ user_id: telegramId }),
   ]);
   const row = toRow({ ...u, wallet_balance: wallet?.["balance"] ?? u["wallet_balance"] ?? 0, connected_accounts: accounts, joined_groups: groups }, plans);
   return { user: row, wallet: { balance: Number(wallet?.["balance"] ?? 0), held: Number(wallet?.["held"] ?? 0) }, payments, withdrawals, transactions, forwarding, referrals, activity };

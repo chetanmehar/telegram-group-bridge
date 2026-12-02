@@ -4,7 +4,10 @@
 ```
 src/                 UI (Mini App + Owner Admin Panel) and API routes (src/routes/api, src/lib/backend)
 server/express.mjs   Express web server that hosts the production build
-worker/worker.mjs    Always-on worker: forwarding queue + scheduled tasks (Telegram Bot API, FloodWait-aware)
+worker/worker.mjs    Always-on worker: forwarding queue, scheduled tasks and Telegram account authorization
+worker/account-runtime.mjs    Node-only MTProto QR authorization, profile verification and session revocation
+worker/account-forwarding.mjs Authorized-account sending, exclusive leases and provider waits
+worker/session-crypto.mjs     Shared AES-256-GCM session/challenge envelopes
 Dockerfile           Web service image
 Dockerfile.worker    Worker service image
 .env.example         Every environment variable (no real values)
@@ -24,7 +27,7 @@ Dockerfile.worker    Worker service image
 
 ## 3. Koyeb worker service
 1. Create Service → same repository → service type **Worker**.
-2. Builder: Dockerfile, path `Dockerfile.worker`. Same `MONGO_URI`, `MONGO_DB_NAME`, `TELEGRAM_BOT_TOKEN`.
+2. Builder: Dockerfile, path `Dockerfile.worker`. Same `MONGO_URI`, `MONGO_DB_NAME`, `TELEGRAM_BOT_TOKEN`, `OWNER_TELEGRAM_ID`, `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `ACCOUNT_SESSION_KEY` as the web service.
 3. Run **one** instance (task claiming is atomic, but one instance keeps Telegram rates predictable).
 
 ## 4. Telegram
@@ -44,3 +47,18 @@ npm run worker              # worker (needs MONGO_URI + TELEGRAM_BOT_TOKEN)
 - Moves due `scheduled_tasks` of kind `forward` into `forwarding_tasks` and advances repeats.
 - Sends queued `forwarding_tasks` with copyMessage/forwardMessage only to groups that are active and forwarding-allowed, waits `delaySec` between groups and a minimum interval between messages, honours Telegram 429 `retry_after`, and stops between messages when the Owner pauses/stops a task.
 - Broadcast and reminder schedule kinds are logged but not yet executed.
+
+## Telegram user accounts (Step 5)
+- Obtain an application API ID and API hash from **my.telegram.org → API development tools**. These are different from the BotFather bot token.
+- Set `TELEGRAM_API_ID`, `TELEGRAM_API_HASH` and `ACCOUNT_SESSION_KEY` as private environment variables on **both** Koyeb services. `ACCOUNT_SESSION_KEY` must be a base64-encoded 32-byte cryptographic key; no key is supplied or committed by the application.
+- Keep `OWNER_TELEGRAM_ID` identical on both services. The worker rechecks who the Owner is instead of trusting a stored role.
+- Initialize the indexes with the existing authenticated `POST /api/admin/db-init`. Atlas transactions require a replica set (Atlas clusters supply one).
+- Connect accounts inside the signed-in Mini App with Telegram's QR device-link flow. Only when Telegram requires two-step verification does the app request that password. The temporary challenge is encrypted, consumed once, cleared on completion/failure, and expires with its five-minute authorization request. OTPs and exported session strings are not collected.
+- Existing `telegram_accounts` is reused. Unverified legacy metadata is not promoted into a connected account. A globally unique verified Telegram ID prevents duplicate credentials. A removed, revoked record can be replaced only by its original app owner after new QR approval.
+- Owner assignment to another user requires the account owner to grant that user's Telegram ID first. Removing that grant immediately invalidates task eligibility.
+- Set a positive account daily limit and enable forwarding before assigning it to a task. Zero is a safe default that permits no sending. User subscription caps still apply. Account tasks require the connected account to administer the permitted source/target chats; private recipients and protected-content forwarding are rejected.
+- Only one account per task is currently selected; leases block conflicting tasks and status checks. Accounts must have been verified within fifteen minutes before selection. Refresh does a real Telegram profile check.
+- Revoke/remove first disables sending and pauses affected tasks. A removed account is hidden only after Telegram logout succeeds or Telegram confirms its session is already invalid. Provider outages leave the account disabled with an error rather than claiming logout succeeded.
+- Do **not** change `ACCOUNT_SESSION_KEY` without an explicit re-encryption process or revoking all existing sessions first. A different key cannot decrypt existing sessions. Telegram's own **Settings → Devices** remains the independent way to revoke a session, including one interrupted during a worker crash.
+- Use HTTPS for both pages and APIs. Do not enable request-body logging for the two-step verification endpoint, and do not expose raw database backups containing session envelopes.
+- Step 5 has unit/contract and local negative-authorization checks, **not** live Telegram/Atlas acceptance or a new Koyeb deployment certification. Follow `STEP5-ACCOUNTS-REPORT.md` for the pending live checklist.

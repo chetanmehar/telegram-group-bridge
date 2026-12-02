@@ -4,6 +4,8 @@
 import { MongoClient } from "mongodb";
 import os from "node:os";
 import { permittedChat } from "./group-access.mjs";
+import { accountJobRunner, authFailure, failAccount } from './account-runtime.mjs';
+import { taskAccount, sendAccountMessage } from './account-forwarding.mjs';
 
 const env = (k, d) => process.env[k] ?? d;
 const MONGO_URI = env("MONGO_URI");
@@ -24,6 +26,9 @@ await client.connect();
 const fromUri = client.options.dbName;
 const db = client.db(env("MONGO_DB_NAME", fromUri && fromUri !== "test" ? fromUri : "yonic"));
 console.log(`Worker ${WORKER_ID} connected to MongoDB database "${db.databaseName}"`);
+const accountJobs = accountJobRunner(db, WORKER_ID);
+let accountTickBusy = false;
+const accountTimer = setInterval(() => { if (accountTickBusy) return; accountTickBusy = true; void accountJobs.tick().catch(() => {}).finally(() => { accountTickBusy = false; }); }, 1500);
 
 async function tg(method, body) {
   const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
@@ -50,7 +55,7 @@ async function claimTask() {
   );
 }
 
-async function processTask(task) {
+async function processTask(task, context = null) {
   const tasks = db.collection("forwarding_tasks");
   const done = new Set(task.progress?.done ?? []);
   const delayMs = Math.max(MIN_INTERVAL_MS, (task.delaySec ?? 30) * 1000);
@@ -63,6 +68,10 @@ async function processTask(task) {
 
     let failed = null;
     for (const messageId of task.messageIds ?? []) {
+      const key = `${chatId}:${messageId}`;
+      const checkpoint = await tasks.findOne({ _id: task._id });
+      if (checkpoint?.progress?.messages?.includes(key)) continue;
+      await tasks.updateOne({ _id: task._id, lockedBy: WORKER_ID, status: 'running' }, { $set: { lockedUntil: new Date(Date.now() + LOCK_MS) } });
       try {
         const target = await permittedChat(db, tg, task.ownerTelegramId, chatId);
         const source = await permittedChat(db, tg, task.ownerTelegramId, task.sourceChatId, true);
@@ -73,21 +82,45 @@ async function processTask(task) {
         if (e.retryAfter) { await tasks.updateOne({ _id: task._id }, { $set: { nextAttemptAt: new Date(Date.now() + e.retryAfter * 1000), lockedUntil: new Date(0) } }); return; }
         failed = e.message ?? "Group verification failed"; break;
       }
-      const r = await tg(task.asCopy ? "copyMessage" : "forwardMessage", { chat_id: chatId, from_chat_id: task.sourceChatId, message_id: messageId });
+      let r;
+      try {
+        r = context ? await sendAccountMessage(db, context, task, chatId, messageId) : await tg(task.asCopy ? "copyMessage" : "forwardMessage", { chat_id: chatId, from_chat_id: task.sourceChatId, message_id: messageId });
+      } catch (e) {
+        if (context && e.seconds) {
+          const until = new Date(Date.now() + e.seconds * 1000);
+          await db.collection('telegram_accounts').updateOne({ _id: context.account._id }, { $set: { next_available_at: until } });
+          await tasks.updateOne({ _id: task._id, lockedBy: WORKER_ID }, { $set: { nextAttemptAt: until, lockedUntil: new Date(0) } });
+          await log('warn', 'Telegram account FloodWait', { taskId: String(task._id), accountId: context.id, retryAfterSec: e.seconds });
+          return;
+        }
+        if (context) {
+          await failAccount(db, context.account, e);
+          await db.collection('telegram_accounts').updateOne({ _id: context.account._id }, { $inc: { failed: 1 } });
+        }
+        // Do not automatically retry an uncertain provider result, or silently fall back to the bot.
+        await tasks.updateOne({ _id: task._id, lockedBy: WORKER_ID }, { $set: { status: 'paused', lastError: authFailure(e) ? 'Telegram account authentication failed' : 'Account forwarding stopped; inspect account access and task errors', updatedAt: new Date() }, $push: { 'progress.failed': { chatId, messageId, error: 'Account forwarding stopped', at: new Date() } } });
+        return;
+      }
       if (!r.ok && r.error_code === 429) {
         const wait = (r.parameters?.retry_after ?? 30) * 1000;
         await tasks.updateOne({ _id: task._id }, { $set: { nextAttemptAt: new Date(Date.now() + wait), lockedUntil: new Date(0) } });
         await log("warn", "FloodWait", { taskId: String(task._id), chatId, retryAfterSec: wait / 1000 });
-        return; // resume after FloodWait
+        return;
       }
       if (!r.ok) { failed = r.description ?? "unknown error"; break; }
-      await sleep(MIN_INTERVAL_MS);
+      await tasks.updateOne({ _id: task._id, lockedBy: WORKER_ID }, { $addToSet: { 'progress.messages': key } });
+      const interval = Math.max(MIN_INTERVAL_MS, r.interval ?? 0);
+      if (context) await db.collection('telegram_accounts').updateOne({ _id: context.account._id, lease_owner: context.lease }, { $set: { lease_until: new Date(Date.now() + Math.max(LOCK_MS, interval + 60000)), next_available_at: new Date(Date.now() + interval) } });
+      await tasks.updateOne({ _id: task._id, lockedBy: WORKER_ID }, { $set: { lockedUntil: new Date(Date.now() + Math.max(LOCK_MS, interval + 60000)) } });
+      await sleep(interval);
     }
     const update = { $addToSet: { "progress.done": chatId }, $set: { lockedUntil: new Date(Date.now() + LOCK_MS), updatedAt: new Date() } };
     if (failed) update.$push = { "progress.failed": { chatId, error: failed, at: new Date() } };
     else update.$inc = { "progress.delivered": 1 };
     await tasks.updateOne({ _id: task._id }, update);
     done.add(chatId);
+    await tasks.updateOne({ _id: task._id, lockedBy: WORKER_ID }, { $set: { lockedUntil: new Date(Date.now() + Math.max(LOCK_MS, delayMs + 60000)) } });
+    if (context) await db.collection('telegram_accounts').updateOne({ _id: context.account._id, lease_owner: context.lease }, { $set: { lease_until: new Date(Date.now() + Math.max(LOCK_MS, delayMs + 60000)) } });
     await sleep(delayMs);
   }
   const final = await tasks.findOne({ _id: task._id });
@@ -117,7 +150,7 @@ async function processSchedules() {
     if (t.kind === "forward" && typeof p.sourceChatId === "string" && Array.isArray(p.targetChatIds) && p.targetChatIds.length) {
       await db.collection("forwarding_tasks").insertOne({
         ownerTelegramId: t.ownerTelegramId, sourceChatId: p.sourceChatId, targetChatIds: p.targetChatIds.slice(0, 500).map(String),
-        accountIds: [], status: "queued", messageIds: (p.messageIds ?? []).filter(Number.isInteger).slice(0, 100),
+        accountIds: Array.isArray(p.accountIds) ? p.accountIds.filter(id => typeof id === "string").slice(0, 1) : [], status: "queued", messageIds: (p.messageIds ?? []).filter(Number.isInteger).slice(0, 100),
         asCopy: !!p.asCopy, delaySec: Math.max(1, Number(p.delaySec ?? 30)), scheduledTaskId: t._id, createdAt: now, updatedAt: now,
       });
     } else {
@@ -137,13 +170,22 @@ while (!stopping) {
   try {
     await processSchedules();
     const task = await claimTask();
-    if (task) await processTask(task); else await sleep(TICK_MS);
+    if (task) {
+      let context;
+      try { context = await taskAccount(db, task, WORKER_ID); await processTask(task, context); }
+      catch (error) {
+        await db.collection('forwarding_tasks').updateOne({ _id: task._id, lockedBy: WORKER_ID, status: 'running' }, { $set: error.accountBusy ? { nextAttemptAt: new Date(Date.now() + TICK_MS), lockedUntil: new Date(0) } : { status: 'paused', lastError: 'Selected Telegram account is unavailable; refresh authorization', updatedAt: new Date() }, $unset: error.accountBusy ? {} : { lockedBy: '', lockedUntil: '' } });
+        await log('error', 'Forwarding account unavailable', { taskId: String(task._id) });
+      } finally { await context?.close(); }
+    } else await sleep(TICK_MS);
   } catch (e) {
     console.error("Worker loop error:", e instanceof Error ? e.message : e);
     await log("error", "Worker loop error", { error: String(e?.message ?? e) });
     await sleep(TICK_MS);
   }
 }
+clearInterval(accountTimer);
+await accountJobs.close();
 await client.close();
 process.exit(0);
 

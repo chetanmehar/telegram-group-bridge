@@ -3,10 +3,12 @@ import { allCollections, crudCollections, listQuery, schemas, searchFields, type
 import { HttpError } from "./http.server";
 
 export function readableCollection(name: string | undefined): string {
+  if (name === 'telegram_accounts' || name === 'telegram_account_jobs') throw new HttpError(403, 'Use protected account APIs');
   if (!name || !(allCollections as readonly string[]).includes(name)) throw new HttpError(404, "Unknown collection");
   return name;
 }
 export function writableCollection(name: string | undefined): CollectionName {
+  if (name === 'forwarding_tasks') throw new HttpError(403, 'Forwarding tasks require validated account and group authorization');
   if (!name || !(crudCollections as string[]).includes(name)) throw new HttpError(403, "This collection cannot be edited directly");
   return name as CollectionName;
 }
