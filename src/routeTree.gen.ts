@@ -54,6 +54,7 @@ import { Route as ApiAuthMeRouteImport } from './routes/api/auth/me'
 import { Route as ApiAuthTelegramRouteImport } from './routes/api/auth/telegram'
 import { Route as ApiMeIndexRouteImport } from './routes/api/me/index'
 import { Route as ApiMeDepositsRouteImport } from './routes/api/me/deposits'
+import { Route as ApiMeReferralsRouteImport } from './routes/api/me/referrals'
 import { Route as ApiMeSubscriptionRouteImport } from './routes/api/me/subscription'
 import { Route as ApiMeWalletRouteImport } from './routes/api/me/wallet'
 import { Route as ApiMeWithdrawalsRouteImport } from './routes/api/me/withdrawals'
@@ -73,6 +74,10 @@ import { Route as ApiAdminGroupsLimitsRouteImport } from './routes/api/admin/gro
 import { Route as ApiAdminPaymentsIdRouteImport } from './routes/api/admin/payments/$id'
 import { Route as ApiAdminPlansIndexRouteImport } from './routes/api/admin/plans/index'
 import { Route as ApiAdminPlansIdRouteImport } from './routes/api/admin/plans/$id'
+import { Route as ApiAdminReferralsIndexRouteImport } from './routes/api/admin/referrals/index'
+import { Route as ApiAdminReferralsExportRouteImport } from './routes/api/admin/referrals/export'
+import { Route as ApiAdminReferralsRewardsRouteImport } from './routes/api/admin/referrals/rewards'
+import { Route as ApiAdminReferralsSettingsRouteImport } from './routes/api/admin/referrals/settings'
 import { Route as ApiAdminTelegramWebhookRouteImport } from './routes/api/admin/telegram/webhook'
 import { Route as ApiAdminUsersIndexRouteImport } from './routes/api/admin/users/index'
 import { Route as ApiAdminUsersIdRouteImport } from './routes/api/admin/users/$id'
@@ -90,6 +95,7 @@ import { Route as ApiMeGroupsIdRouteImport } from './routes/api/me/groups/$id'
 import { Route as ApiMeGroupsExportRouteImport } from './routes/api/me/groups/export'
 import { Route as ApiPublicPaymentsGatewayRouteImport } from './routes/api/public/payments/$gateway'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
+import { Route as ApiAdminReferralsTreeTelegramIdRouteImport } from './routes/api/admin/referrals/tree.$telegramId'
 import { Route as ApiMeTasksIdAccountRouteImport } from './routes/api/me/tasks/$id.account'
 
 const IndexRoute = IndexRouteImport.update({
@@ -317,6 +323,11 @@ const ApiMeDepositsRoute = ApiMeDepositsRouteImport.update({
   path: '/api/me/deposits',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMeReferralsRoute = ApiMeReferralsRouteImport.update({
+  id: '/api/me/referrals',
+  path: '/api/me/referrals',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMeSubscriptionRoute = ApiMeSubscriptionRouteImport.update({
   id: '/api/me/subscription',
   path: '/api/me/subscription',
@@ -413,6 +424,28 @@ const ApiAdminPlansIdRoute = ApiAdminPlansIdRouteImport.update({
   path: '/api/admin/plans/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminReferralsIndexRoute = ApiAdminReferralsIndexRouteImport.update({
+  id: '/api/admin/referrals/',
+  path: '/api/admin/referrals/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminReferralsExportRoute = ApiAdminReferralsExportRouteImport.update({
+  id: '/api/admin/referrals/export',
+  path: '/api/admin/referrals/export',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminReferralsRewardsRoute =
+  ApiAdminReferralsRewardsRouteImport.update({
+    id: '/api/admin/referrals/rewards',
+    path: '/api/admin/referrals/rewards',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminReferralsSettingsRoute =
+  ApiAdminReferralsSettingsRouteImport.update({
+    id: '/api/admin/referrals/settings',
+    path: '/api/admin/referrals/settings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiAdminTelegramWebhookRoute = ApiAdminTelegramWebhookRouteImport.update({
   id: '/api/admin/telegram/webhook',
   path: '/api/admin/telegram/webhook',
@@ -500,6 +533,12 @@ const ApiPublicTelegramWebhookRoute =
     path: '/api/public/telegram/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAdminReferralsTreeTelegramIdRoute =
+  ApiAdminReferralsTreeTelegramIdRouteImport.update({
+    id: '/api/admin/referrals/tree/$telegramId',
+    path: '/api/admin/referrals/tree/$telegramId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiMeTasksIdAccountRoute = ApiMeTasksIdAccountRouteImport.update({
   id: '/api/me/tasks/$id/account',
   path: '/api/me/tasks/$id/account',
@@ -551,6 +590,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/me': typeof ApiAuthMeRoute
   '/api/auth/telegram': typeof ApiAuthTelegramRoute
   '/api/me/deposits': typeof ApiMeDepositsRoute
+  '/api/me/referrals': typeof ApiMeReferralsRoute
   '/api/me/subscription': typeof ApiMeSubscriptionRoute
   '/api/me/wallet': typeof ApiMeWalletRoute
   '/api/me/withdrawals': typeof ApiMeWithdrawalsRoute
@@ -566,6 +606,9 @@ export interface FileRoutesByFullPath {
   '/api/admin/groups/limits': typeof ApiAdminGroupsLimitsRoute
   '/api/admin/payments/$id': typeof ApiAdminPaymentsIdRoute
   '/api/admin/plans/$id': typeof ApiAdminPlansIdRoute
+  '/api/admin/referrals/export': typeof ApiAdminReferralsExportRoute
+  '/api/admin/referrals/rewards': typeof ApiAdminReferralsRewardsRoute
+  '/api/admin/referrals/settings': typeof ApiAdminReferralsSettingsRoute
   '/api/admin/telegram/webhook': typeof ApiAdminTelegramWebhookRoute
   '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
@@ -583,11 +626,13 @@ export interface FileRoutesByFullPath {
   '/api/admin/gateways/': typeof ApiAdminGatewaysIndexRoute
   '/api/admin/groups/': typeof ApiAdminGroupsIndexRoute
   '/api/admin/plans/': typeof ApiAdminPlansIndexRoute
+  '/api/admin/referrals/': typeof ApiAdminReferralsIndexRoute
   '/api/admin/users/': typeof ApiAdminUsersIndexRoute
   '/api/admin/wallet/': typeof ApiAdminWalletIndexRoute
   '/api/me/accounts/': typeof ApiMeAccountsIndexRoute
   '/api/me/forwarding/': typeof ApiMeForwardingIndexRoute
   '/api/me/groups/': typeof ApiMeGroupsIndexRoute
+  '/api/admin/referrals/tree/$telegramId': typeof ApiAdminReferralsTreeTelegramIdRoute
   '/api/me/tasks/$id/account': typeof ApiMeTasksIdAccountRoute
 }
 export interface FileRoutesByTo {
@@ -635,6 +680,7 @@ export interface FileRoutesByTo {
   '/api/auth/me': typeof ApiAuthMeRoute
   '/api/auth/telegram': typeof ApiAuthTelegramRoute
   '/api/me/deposits': typeof ApiMeDepositsRoute
+  '/api/me/referrals': typeof ApiMeReferralsRoute
   '/api/me/subscription': typeof ApiMeSubscriptionRoute
   '/api/me/wallet': typeof ApiMeWalletRoute
   '/api/me/withdrawals': typeof ApiMeWithdrawalsRoute
@@ -650,6 +696,9 @@ export interface FileRoutesByTo {
   '/api/admin/groups/limits': typeof ApiAdminGroupsLimitsRoute
   '/api/admin/payments/$id': typeof ApiAdminPaymentsIdRoute
   '/api/admin/plans/$id': typeof ApiAdminPlansIdRoute
+  '/api/admin/referrals/export': typeof ApiAdminReferralsExportRoute
+  '/api/admin/referrals/rewards': typeof ApiAdminReferralsRewardsRoute
+  '/api/admin/referrals/settings': typeof ApiAdminReferralsSettingsRoute
   '/api/admin/telegram/webhook': typeof ApiAdminTelegramWebhookRoute
   '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
@@ -667,11 +716,13 @@ export interface FileRoutesByTo {
   '/api/admin/gateways': typeof ApiAdminGatewaysIndexRoute
   '/api/admin/groups': typeof ApiAdminGroupsIndexRoute
   '/api/admin/plans': typeof ApiAdminPlansIndexRoute
+  '/api/admin/referrals': typeof ApiAdminReferralsIndexRoute
   '/api/admin/users': typeof ApiAdminUsersIndexRoute
   '/api/admin/wallet': typeof ApiAdminWalletIndexRoute
   '/api/me/accounts': typeof ApiMeAccountsIndexRoute
   '/api/me/forwarding': typeof ApiMeForwardingIndexRoute
   '/api/me/groups': typeof ApiMeGroupsIndexRoute
+  '/api/admin/referrals/tree/$telegramId': typeof ApiAdminReferralsTreeTelegramIdRoute
   '/api/me/tasks/$id/account': typeof ApiMeTasksIdAccountRoute
 }
 export interface FileRoutesById {
@@ -720,6 +771,7 @@ export interface FileRoutesById {
   '/api/auth/me': typeof ApiAuthMeRoute
   '/api/auth/telegram': typeof ApiAuthTelegramRoute
   '/api/me/deposits': typeof ApiMeDepositsRoute
+  '/api/me/referrals': typeof ApiMeReferralsRoute
   '/api/me/subscription': typeof ApiMeSubscriptionRoute
   '/api/me/wallet': typeof ApiMeWalletRoute
   '/api/me/withdrawals': typeof ApiMeWithdrawalsRoute
@@ -735,6 +787,9 @@ export interface FileRoutesById {
   '/api/admin/groups/limits': typeof ApiAdminGroupsLimitsRoute
   '/api/admin/payments/$id': typeof ApiAdminPaymentsIdRoute
   '/api/admin/plans/$id': typeof ApiAdminPlansIdRoute
+  '/api/admin/referrals/export': typeof ApiAdminReferralsExportRoute
+  '/api/admin/referrals/rewards': typeof ApiAdminReferralsRewardsRoute
+  '/api/admin/referrals/settings': typeof ApiAdminReferralsSettingsRoute
   '/api/admin/telegram/webhook': typeof ApiAdminTelegramWebhookRoute
   '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
@@ -752,11 +807,13 @@ export interface FileRoutesById {
   '/api/admin/gateways/': typeof ApiAdminGatewaysIndexRoute
   '/api/admin/groups/': typeof ApiAdminGroupsIndexRoute
   '/api/admin/plans/': typeof ApiAdminPlansIndexRoute
+  '/api/admin/referrals/': typeof ApiAdminReferralsIndexRoute
   '/api/admin/users/': typeof ApiAdminUsersIndexRoute
   '/api/admin/wallet/': typeof ApiAdminWalletIndexRoute
   '/api/me/accounts/': typeof ApiMeAccountsIndexRoute
   '/api/me/forwarding/': typeof ApiMeForwardingIndexRoute
   '/api/me/groups/': typeof ApiMeGroupsIndexRoute
+  '/api/admin/referrals/tree/$telegramId': typeof ApiAdminReferralsTreeTelegramIdRoute
   '/api/me/tasks/$id/account': typeof ApiMeTasksIdAccountRoute
 }
 export interface FileRouteTypes {
@@ -806,6 +863,7 @@ export interface FileRouteTypes {
     | '/api/auth/me'
     | '/api/auth/telegram'
     | '/api/me/deposits'
+    | '/api/me/referrals'
     | '/api/me/subscription'
     | '/api/me/wallet'
     | '/api/me/withdrawals'
@@ -821,6 +879,9 @@ export interface FileRouteTypes {
     | '/api/admin/groups/limits'
     | '/api/admin/payments/$id'
     | '/api/admin/plans/$id'
+    | '/api/admin/referrals/export'
+    | '/api/admin/referrals/rewards'
+    | '/api/admin/referrals/settings'
     | '/api/admin/telegram/webhook'
     | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
@@ -838,11 +899,13 @@ export interface FileRouteTypes {
     | '/api/admin/gateways/'
     | '/api/admin/groups/'
     | '/api/admin/plans/'
+    | '/api/admin/referrals/'
     | '/api/admin/users/'
     | '/api/admin/wallet/'
     | '/api/me/accounts/'
     | '/api/me/forwarding/'
     | '/api/me/groups/'
+    | '/api/admin/referrals/tree/$telegramId'
     | '/api/me/tasks/$id/account'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -890,6 +953,7 @@ export interface FileRouteTypes {
     | '/api/auth/me'
     | '/api/auth/telegram'
     | '/api/me/deposits'
+    | '/api/me/referrals'
     | '/api/me/subscription'
     | '/api/me/wallet'
     | '/api/me/withdrawals'
@@ -905,6 +969,9 @@ export interface FileRouteTypes {
     | '/api/admin/groups/limits'
     | '/api/admin/payments/$id'
     | '/api/admin/plans/$id'
+    | '/api/admin/referrals/export'
+    | '/api/admin/referrals/rewards'
+    | '/api/admin/referrals/settings'
     | '/api/admin/telegram/webhook'
     | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
@@ -922,11 +989,13 @@ export interface FileRouteTypes {
     | '/api/admin/gateways'
     | '/api/admin/groups'
     | '/api/admin/plans'
+    | '/api/admin/referrals'
     | '/api/admin/users'
     | '/api/admin/wallet'
     | '/api/me/accounts'
     | '/api/me/forwarding'
     | '/api/me/groups'
+    | '/api/admin/referrals/tree/$telegramId'
     | '/api/me/tasks/$id/account'
   id:
     | '__root__'
@@ -974,6 +1043,7 @@ export interface FileRouteTypes {
     | '/api/auth/me'
     | '/api/auth/telegram'
     | '/api/me/deposits'
+    | '/api/me/referrals'
     | '/api/me/subscription'
     | '/api/me/wallet'
     | '/api/me/withdrawals'
@@ -989,6 +1059,9 @@ export interface FileRouteTypes {
     | '/api/admin/groups/limits'
     | '/api/admin/payments/$id'
     | '/api/admin/plans/$id'
+    | '/api/admin/referrals/export'
+    | '/api/admin/referrals/rewards'
+    | '/api/admin/referrals/settings'
     | '/api/admin/telegram/webhook'
     | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
@@ -1006,11 +1079,13 @@ export interface FileRouteTypes {
     | '/api/admin/gateways/'
     | '/api/admin/groups/'
     | '/api/admin/plans/'
+    | '/api/admin/referrals/'
     | '/api/admin/users/'
     | '/api/admin/wallet/'
     | '/api/me/accounts/'
     | '/api/me/forwarding/'
     | '/api/me/groups/'
+    | '/api/admin/referrals/tree/$telegramId'
     | '/api/me/tasks/$id/account'
   fileRoutesById: FileRoutesById
 }
@@ -1059,6 +1134,7 @@ export interface RootRouteChildren {
   ApiAuthMeRoute: typeof ApiAuthMeRoute
   ApiAuthTelegramRoute: typeof ApiAuthTelegramRoute
   ApiMeDepositsRoute: typeof ApiMeDepositsRoute
+  ApiMeReferralsRoute: typeof ApiMeReferralsRoute
   ApiMeSubscriptionRoute: typeof ApiMeSubscriptionRoute
   ApiMeWalletRoute: typeof ApiMeWalletRoute
   ApiMeWithdrawalsRoute: typeof ApiMeWithdrawalsRoute
@@ -1073,6 +1149,9 @@ export interface RootRouteChildren {
   ApiAdminGroupsLimitsRoute: typeof ApiAdminGroupsLimitsRoute
   ApiAdminPaymentsIdRoute: typeof ApiAdminPaymentsIdRoute
   ApiAdminPlansIdRoute: typeof ApiAdminPlansIdRoute
+  ApiAdminReferralsExportRoute: typeof ApiAdminReferralsExportRoute
+  ApiAdminReferralsRewardsRoute: typeof ApiAdminReferralsRewardsRoute
+  ApiAdminReferralsSettingsRoute: typeof ApiAdminReferralsSettingsRoute
   ApiAdminTelegramWebhookRoute: typeof ApiAdminTelegramWebhookRoute
   ApiAdminUsersIdRoute: typeof ApiAdminUsersIdRoute
   ApiAdminWalletAdjustRoute: typeof ApiAdminWalletAdjustRoute
@@ -1090,11 +1169,13 @@ export interface RootRouteChildren {
   ApiAdminGatewaysIndexRoute: typeof ApiAdminGatewaysIndexRoute
   ApiAdminGroupsIndexRoute: typeof ApiAdminGroupsIndexRoute
   ApiAdminPlansIndexRoute: typeof ApiAdminPlansIndexRoute
+  ApiAdminReferralsIndexRoute: typeof ApiAdminReferralsIndexRoute
   ApiAdminUsersIndexRoute: typeof ApiAdminUsersIndexRoute
   ApiAdminWalletIndexRoute: typeof ApiAdminWalletIndexRoute
   ApiMeAccountsIndexRoute: typeof ApiMeAccountsIndexRoute
   ApiMeForwardingIndexRoute: typeof ApiMeForwardingIndexRoute
   ApiMeGroupsIndexRoute: typeof ApiMeGroupsIndexRoute
+  ApiAdminReferralsTreeTelegramIdRoute: typeof ApiAdminReferralsTreeTelegramIdRoute
   ApiMeTasksIdAccountRoute: typeof ApiMeTasksIdAccountRoute
 }
 
@@ -1415,6 +1496,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMeDepositsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/me/referrals': {
+      id: '/api/me/referrals'
+      path: '/api/me/referrals'
+      fullPath: '/api/me/referrals'
+      preLoaderRoute: typeof ApiMeReferralsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/me/subscription': {
       id: '/api/me/subscription'
       path: '/api/me/subscription'
@@ -1548,6 +1636,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminPlansIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/referrals/': {
+      id: '/api/admin/referrals/'
+      path: '/api/admin/referrals'
+      fullPath: '/api/admin/referrals/'
+      preLoaderRoute: typeof ApiAdminReferralsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/referrals/export': {
+      id: '/api/admin/referrals/export'
+      path: '/api/admin/referrals/export'
+      fullPath: '/api/admin/referrals/export'
+      preLoaderRoute: typeof ApiAdminReferralsExportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/referrals/rewards': {
+      id: '/api/admin/referrals/rewards'
+      path: '/api/admin/referrals/rewards'
+      fullPath: '/api/admin/referrals/rewards'
+      preLoaderRoute: typeof ApiAdminReferralsRewardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/referrals/settings': {
+      id: '/api/admin/referrals/settings'
+      path: '/api/admin/referrals/settings'
+      fullPath: '/api/admin/referrals/settings'
+      preLoaderRoute: typeof ApiAdminReferralsSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/telegram/webhook': {
       id: '/api/admin/telegram/webhook'
       path: '/api/admin/telegram/webhook'
@@ -1667,6 +1783,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTelegramWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/referrals/tree/$telegramId': {
+      id: '/api/admin/referrals/tree/$telegramId'
+      path: '/api/admin/referrals/tree/$telegramId'
+      fullPath: '/api/admin/referrals/tree/$telegramId'
+      preLoaderRoute: typeof ApiAdminReferralsTreeTelegramIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/me/tasks/$id/account': {
       id: '/api/me/tasks/$id/account'
       path: '/api/me/tasks/$id/account'
@@ -1733,6 +1856,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthMeRoute: ApiAuthMeRoute,
   ApiAuthTelegramRoute: ApiAuthTelegramRoute,
   ApiMeDepositsRoute: ApiMeDepositsRoute,
+  ApiMeReferralsRoute: ApiMeReferralsRoute,
   ApiMeSubscriptionRoute: ApiMeSubscriptionRoute,
   ApiMeWalletRoute: ApiMeWalletRoute,
   ApiMeWithdrawalsRoute: ApiMeWithdrawalsRoute,
@@ -1747,6 +1871,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminGroupsLimitsRoute: ApiAdminGroupsLimitsRoute,
   ApiAdminPaymentsIdRoute: ApiAdminPaymentsIdRoute,
   ApiAdminPlansIdRoute: ApiAdminPlansIdRoute,
+  ApiAdminReferralsExportRoute: ApiAdminReferralsExportRoute,
+  ApiAdminReferralsRewardsRoute: ApiAdminReferralsRewardsRoute,
+  ApiAdminReferralsSettingsRoute: ApiAdminReferralsSettingsRoute,
   ApiAdminTelegramWebhookRoute: ApiAdminTelegramWebhookRoute,
   ApiAdminUsersIdRoute: ApiAdminUsersIdRoute,
   ApiAdminWalletAdjustRoute: ApiAdminWalletAdjustRoute,
@@ -1764,11 +1891,13 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminGatewaysIndexRoute: ApiAdminGatewaysIndexRoute,
   ApiAdminGroupsIndexRoute: ApiAdminGroupsIndexRoute,
   ApiAdminPlansIndexRoute: ApiAdminPlansIndexRoute,
+  ApiAdminReferralsIndexRoute: ApiAdminReferralsIndexRoute,
   ApiAdminUsersIndexRoute: ApiAdminUsersIndexRoute,
   ApiAdminWalletIndexRoute: ApiAdminWalletIndexRoute,
   ApiMeAccountsIndexRoute: ApiMeAccountsIndexRoute,
   ApiMeForwardingIndexRoute: ApiMeForwardingIndexRoute,
   ApiMeGroupsIndexRoute: ApiMeGroupsIndexRoute,
+  ApiAdminReferralsTreeTelegramIdRoute: ApiAdminReferralsTreeTelegramIdRoute,
   ApiMeTasksIdAccountRoute: ApiMeTasksIdAccountRoute,
 }
 export const routeTree = rootRouteImport

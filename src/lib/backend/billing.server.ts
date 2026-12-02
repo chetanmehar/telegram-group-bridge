@@ -239,6 +239,9 @@ export async function creditPayment(db: Db, id: ObjectId, verifiedBy: string, ex
   try { await ledger(db, { idempotencyKey: `pay:${String(p["_id"])}`, telegramId: tg, amount, type: "deposit", ref: String(p["_id"]), gateway: String(p["gateway"] ?? "") }); }
   catch (e) { if (isDup(e)) return p; throw e; }
   await moveBalance(db, tg, amount);
+  // Referral commissions come only from this verified path; failures are logged, never block the deposit.
+  try { const { recordDepositCommissions } = await import("./referrals.server"); await recordDepositCommissions(db, p); }
+  catch (e) { console.error("Referral commission error:", e instanceof Error ? e.message : e); await db.collection("system_logs").insertOne({ level: "error", message: "referral_commission_failed", meta: { paymentId: String(p["_id"]) }, createdAt: new Date() }); }
   await logActivity(db, { telegramId: tg, action: "payment_success", meta: { id: String(p["_id"]), amount, verifiedBy } });
   return p;
 }

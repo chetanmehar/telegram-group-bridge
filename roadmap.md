@@ -10,8 +10,9 @@
 12. [ ] Step 5 live acceptance: Atlas CRUD, real QR/two-step login, profile refresh, revocation, ownership/Owner sync and account forwarding (blocked by MONGO_URI, TELEGRAM_BOT_TOKEN, TELEGRAM_API_ID, TELEGRAM_API_HASH, ACCOUNT_SESSION_KEY and a running Koyeb worker)
 13. [x] Step 6 integration code: scoped task/settings APIs, existing page connections, durable per-message queue, acknowledgement-only counts, scheduling/recovery, worker heartbeats, bounded retries and test/report coverage
 15. [ ] Step 6 live acceptance: genuine Telegram sign-in, Atlas CRUD/transactions/indexes, authorized source/target/account, real text/media acknowledgement, FloodWait and Koyeb restart/shutdown tests (blocked by missing credentials and an authorized test group)
-14. [ ] Step 7 remains on hold until Step 6 acceptance
-8. [ ] Step 7 Referrals · 8 Broadcasts · 9 Content · 10 App Settings · 11 Theme · 12 Notifications
+16. [x] Step 7 integration code: referral attribution, 3-level commissions, signup/first-deposit/milestone rewards, Owner settings/approvals/tree/export, Mini App sync
+17. [ ] Step 7 live acceptance: real referral sign-up, verified deposit commission and approval credit (blocked by MONGO_URI + TELEGRAM_BOT_TOKEN)
+8. [ ] Step 8 Broadcasts · 9 Content · 10 App Settings · 11 Theme · 12 Notifications
 9. [ ] Step 13 Support · 14 Scheduler (persistent worker) · 15 Security · 16 Logs · 17 Backups · 18 Integrations
 10. [ ] Step 19 Mini App sync for all pages · 20 audit · 21 full test pass
 11. [x] Step 22 Koyeb: Express server, Dockerfiles, worker, DEPLOYMENT.md (built + run locally; not yet deployed)

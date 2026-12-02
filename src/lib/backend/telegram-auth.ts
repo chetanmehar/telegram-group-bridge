@@ -37,7 +37,7 @@ export async function verifyInitData(initData: string, botToken: string, maxAgeS
   if (!rawUser) throw new AuthError("initData has no user");
   const user = JSON.parse(rawUser) as TelegramUser;
   if (typeof user.id !== "number") throw new AuthError("initData user is invalid");
-  return { user, authDate };
+  return { user, authDate, startParam: params.get("start_param") };
 }
 
 export type SessionPayload = { tgId: number; sid: string; exp: number };

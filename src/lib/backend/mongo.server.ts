@@ -40,8 +40,10 @@ export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; 
   forwarding_settings: [{ key: { key: 1 }, unique: true }],
   worker_health: [{ key: { kind: 1, lastSeenAt: -1 } }],
   scheduled_tasks: [{ key: { status: 1, runAt: 1 } }, { key: { ownerTelegramId: 1 } }],
-  referrals: [{ key: { referredTelegramId: 1, level: 1 }, unique: true }, { key: { referrerTelegramId: 1 } }],
-  rewards: [{ key: { telegramId: 1, status: 1 } }],
+  referrals: [{ key: { referredTelegramId: 1, level: 1 }, unique: true }, { key: { referrerTelegramId: 1, level: 1, createdAt: -1 } }, { key: { code: 1 } }, { key: { createdAt: -1 } }],
+  rewards: [{ key: { key: 1 }, unique: true }, { key: { telegramId: 1, status: 1, createdAt: -1 } }, { key: { status: 1, createdAt: -1 } }, { key: { paymentId: 1 }, sparse: true }],
+  referral_settings: [{ key: { key: 1 }, unique: true }],
+  referral_transactions: [{ key: { rewardId: 1, createdAt: -1 } }, { key: { telegramId: 1, createdAt: -1 } }],
   notifications: [{ key: { createdAt: -1 } }],
   broadcasts: [{ key: { status: 1, sendAt: 1 } }],
   templates: [{ key: { key: 1 }, unique: true }],
@@ -79,6 +81,8 @@ export async function ensureCollections(db: Db) {
         account_status: { enum: ['active', 'inactive', 'banned'] }, connection_status: { enum: ['connected', 'disconnected', 'expired', 'revoked', 'revoking', 'error'] },
         encrypted_session_reference: { bsonType: 'string', pattern: '^v1\\.' }, enabled: { bsonType: 'bool' }, forwarding_enabled: { bsonType: 'bool' }, created_at: { bsonType: 'date' }, updated_at: { bsonType: 'date' } }
     } } });
+    if (name === 'rewards') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['key', 'telegramId', 'type', 'amount', 'status', 'createdAt'], properties: { key: { bsonType: 'string' }, telegramId: { bsonType: ['int', 'long', 'double'], minimum: 1 }, type: { enum: ['signup', 'deposit_commission', 'first_deposit', 'milestone'] }, amount: { bsonType: ['int', 'long', 'double'], minimum: 0 }, status: { enum: ['pending', 'approved', 'rejected', 'expired'] } } } } });
+    if (name === 'referrals') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['referrerTelegramId', 'referredTelegramId', 'level', 'status'], properties: { referrerTelegramId: { bsonType: ['int', 'long', 'double'], minimum: 1 }, referredTelegramId: { bsonType: ['int', 'long', 'double'], minimum: 1 }, level: { enum: [1, 2, 3] }, status: { enum: ['active', 'inactive'] } } } } });
     if (name === 'telegram_account_jobs') await db.collection(name).createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 });
     if (name === 'forwarding_tasks') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['ownerTelegramId', 'status'], properties: { ownerTelegramId: { bsonType: ['int','long','double'], minimum: 1 }, status: { enum: ['draft','scheduled','queued','running','paused','stopped','cancelled','completed','failed'] }, schemaVersion: { bsonType: ['int','long','double'] } } } } });
     if (name === 'forwarding_queue') await db.command({ collMod: name, validator: { $jsonSchema: { bsonType: 'object', required: ['taskId','ownerTelegramId','targetChatId','sourceMessageKey','status'], properties: { taskId: { bsonType: 'string' }, targetChatId: { bsonType: 'string', pattern: '^-' }, status: { enum: ['queued','retry','claimed','sending','sent','failed','skipped','unknown','cancelled'] } } } } });
