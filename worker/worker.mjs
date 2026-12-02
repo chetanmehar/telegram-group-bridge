@@ -3,6 +3,7 @@ import { MongoClient } from 'mongodb';
 import os from 'node:os';
 import { accountJobRunner } from './account-runtime.mjs';
 import { forwardingEngine } from './forwarding-engine.mjs';
+import { broadcastEngine, telegramBroadcastSender } from './broadcast-engine.mjs';
 const MONGO_URI=process.env.MONGO_URI,BOT_TOKEN=process.env.TELEGRAM_BOT_TOKEN;
 const tick=Math.max(1000,Number(process.env.WORKER_TICK_MS??5000));
 if(!MONGO_URI||!BOT_TOKEN){console.error('Worker not started: MONGO_URI and TELEGRAM_BOT_TOKEN must be set in Koyeb environment variables.');process.exit(1);}
@@ -12,6 +13,9 @@ let stopping=false,telegramVerifiedAt=null,currentTask=null;
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function tg(method,body){const response=await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});const result=await response.json();if(result.ok&&method==='getMe')telegramVerifiedAt=new Date();return result;}
 const accounts=accountJobRunner(db,workerId),engine=forwardingEngine(db,{workerId,tg,minimumInterval:Math.max(1000,Number(process.env.WORKER_MIN_INTERVAL_MS??3000)),stopping:()=>stopping});
+const broadcasts=broadcastEngine(db,{workerId,send:telegramBroadcastSender(BOT_TOKEN),ownerId:Number(process.env.OWNER_TELEGRAM_ID),stopping:()=>stopping});
+let broadcastBusy=false;
+const broadcastTimer=setInterval(()=>{if(broadcastBusy||stopping)return;broadcastBusy=true;void broadcasts.tick().catch(async()=>{await db.collection('system_logs').insertOne({level:'error',source:'broadcast-worker',message:'Broadcast operation failed; uncertain submissions will not be resent',createdAt:new Date()}).catch(()=>{});}).finally(()=>{broadcastBusy=false;});},1500);
 let tickBusy=false;
 const timer=setInterval(()=>{if(tickBusy||stopping)return;tickBusy=true;void Promise.all([accounts.tick(),heartbeat()]).catch(()=>{}).finally(()=>{tickBusy=false;});},1500);
 async function heartbeat(status=stopping?'stopping':'running'){await db.collection('worker_health').updateOne({_id:workerId},{$set:{kind:'forwarding',status,lastSeenAt:new Date(),telegramVerifiedAt,currentTask}},{upsert:true});}
@@ -24,4 +28,4 @@ try {
   try{await engine.recover();const task=await engine.claimTask();if(task){currentTask=String(task._id);await engine.process(task);currentTask=null;}else await sleep(tick);}
   catch{await db.collection('system_logs').insertOne({level:'error',source:'worker',message:'Forwarding worker operation failed; pending claims will be recovered',createdAt:new Date()}).catch(()=>{});await sleep(tick);}
  }
-}finally{clearInterval(timer);await heartbeat('stopping').catch(()=>{});await accounts.close();await heartbeat('stopped').catch(()=>{});await client.close();}
+}finally{clearInterval(timer);clearInterval(broadcastTimer);while(broadcastBusy||tickBusy)await sleep(100);await broadcasts.heartbeat('stopped').catch(()=>{});await heartbeat('stopping').catch(()=>{});await accounts.close();await heartbeat('stopped').catch(()=>{});await client.close();}

@@ -45,7 +45,11 @@ export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; 
   referral_settings: [{ key: { key: 1 }, unique: true }],
   referral_transactions: [{ key: { rewardId: 1, createdAt: -1 } }, { key: { telegramId: 1, createdAt: -1 } }],
   notifications: [{ key: { createdAt: -1 } }],
-  broadcasts: [{ key: { status: 1, sendAt: 1 } }],
+  broadcasts: [{ key: { schema_version: 1, status: 1, next_attempt_at: 1, locked_until: 1 } }, { key: { owner_id: 1, created_at: -1 } }, { key: { owner_id: 1, idempotency_key: 1 }, unique: true, partialFilterExpression: { idempotency_key: { $type: 'string' } } }, { key: { root_id: 1, status: 1 } }],
+  broadcast_recipients: [{ key: { broadcast_id: 1, user_id: 1 }, unique: true }, { key: { broadcast_id: 1, status: 1, next_attempt_at: 1 } }, { key: { status: 1, lease_until: 1 } }, { key: { created_at: -1 } }],
+  broadcast_logs: [{ key: { broadcast_id: 1, created_at: -1 } }, { key: { owner_id: 1, created_at: -1 } }],
+  message_templates: [{ key: { kind: 1, updated_at: -1 } }],
+  broadcast_runtime: [{ key: { key: 1 }, unique: true }],
   templates: [{ key: { key: 1 }, unique: true }],
   app_settings: [{ key: { key: 1 }, unique: true }],
   themes: [{ key: { key: 1 }, unique: true }],
@@ -81,6 +85,14 @@ export async function ensureCollections(db: Db) {
         account_status: { enum: ['active', 'inactive', 'banned'] }, connection_status: { enum: ['connected', 'disconnected', 'expired', 'revoked', 'revoking', 'error'] },
         encrypted_session_reference: { bsonType: 'string', pattern: '^v1\\.' }, enabled: { bsonType: 'bool' }, forwarding_enabled: { bsonType: 'bool' }, created_at: { bsonType: 'date' }, updated_at: { bsonType: 'date' } }
     } } });
+    if (name === 'broadcasts') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: {
+      bsonType: 'object', required: ['schema_version','owner_id','title','message_content','message_type','target_audience','status','recipient_count','created_at','updated_at'],
+      properties: { schema_version: { enum: [1] }, owner_id: { bsonType: ['int','long','double'], minimum: 1 }, title: { bsonType: 'string', minLength: 1, maxLength: 100 }, message_content: { bsonType: 'string', maxLength: 4096 }, message_type: { enum: ['Text','Photo','Video','File','Document'] }, status: { enum: ['Draft','Queued','Scheduled','Running','Paused','Completed','Cancelled'] }, recipient_count: { bsonType: ['int','long','double'], minimum: 0 }, scheduled_at: { bsonType: ['date','null'] }, created_at: { bsonType: 'date' }, updated_at: { bsonType: 'date' } }
+    } } });
+    if (name === 'broadcast_recipients') await db.command({ collMod: name, validator: { $jsonSchema: { bsonType: 'object', required: ['broadcast_id','owner_id','user_id','status','attempts','created_at'], properties: { broadcast_id: { bsonType: 'string', pattern: '^[a-f0-9]{24}$' }, user_id: { bsonType: ['int','long','double'], minimum: 1 }, status: { enum: ['pending','retry','claimed','sending','sent','failed','unknown','skipped','cancelled'] }, attempts: { bsonType: ['int','long','double'], minimum: 0 }, telegram_message_id: { bsonType: ['int','long','double'], minimum: 1 } } } } });
+    if (name === 'broadcast_logs') await db.command({ collMod: name, validator: { $jsonSchema: { bsonType: 'object', required: ['broadcast_id','owner_id','event','created_at'], properties: { broadcast_id: { bsonType: 'string', pattern: '^[a-f0-9]{24}$' }, owner_id: { bsonType: ['int','long','double'], minimum: 1 }, event: { bsonType: 'string', minLength: 1 }, created_at: { bsonType: 'date' } } } } });
+    if (name === 'broadcast_runtime') await db.command({ collMod: name, validator: { $jsonSchema: { bsonType: 'object', required: ['key','next_at'], properties: { key: { bsonType: 'string' }, next_at: { bsonType: 'date' } } } } });
+    if (name === 'message_templates') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['kind','owner_id','name','message_content','buttons','created_at','updated_at'], properties: { kind: { enum: ['broadcast'] }, name: { bsonType: 'string', minLength: 1, maxLength: 100 }, message_content: { bsonType: 'string', maxLength: 4096 }, buttons: { bsonType: 'array', maxItems: 5 } } } } });
     if (name === 'rewards') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['key', 'telegramId', 'type', 'amount', 'status', 'createdAt'], properties: { key: { bsonType: 'string' }, telegramId: { bsonType: ['int', 'long', 'double'], minimum: 1 }, type: { enum: ['signup', 'deposit_commission', 'first_deposit', 'milestone'] }, amount: { bsonType: ['int', 'long', 'double'], minimum: 0 }, status: { enum: ['pending', 'approved', 'rejected', 'expired'] } } } } });
     if (name === 'referrals') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['referrerTelegramId', 'referredTelegramId', 'level', 'status'], properties: { referrerTelegramId: { bsonType: ['int', 'long', 'double'], minimum: 1 }, referredTelegramId: { bsonType: ['int', 'long', 'double'], minimum: 1 }, level: { enum: [1, 2, 3] }, status: { enum: ['active', 'inactive'] } } } } });
     if (name === 'telegram_account_jobs') await db.collection(name).createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 });

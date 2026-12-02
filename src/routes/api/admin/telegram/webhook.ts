@@ -11,7 +11,7 @@ export const Route = createFileRoute("/api/admin/telegram/webhook")({
     const origin = new URL(request.url).origin;
     if (!origin.startsWith("https://")) throw new HttpError(400, "Webhook needs the published https address");
     const url = `${origin}/api/public/telegram/webhook`;
-    await telegramApi("setWebhook", { url, secret_token: secret, allowed_updates: ["message", "pre_checkout_query"] });
+    await telegramApi("setWebhook", { url, secret_token: secret, allowed_updates: ["message", "pre_checkout_query", "my_chat_member"] });
     return { url };
   }) } },
 });

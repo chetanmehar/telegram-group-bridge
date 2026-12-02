@@ -13,9 +13,10 @@ export function telegramInitData(): string {
 
 async function raw(path: string, init: RequestInit = {}) {
   const headers = new Headers(init.headers);
-  if (init.body) headers.set("content-type", "application/json");
+  if (init.body && !(init.body instanceof FormData)) headers.set("content-type", "application/json");
   if (token) headers.set("authorization", `Bearer ${token}`);
   const res = await fetch(path, { ...init, headers, credentials: "include" });
+  if (res.ok && init.headers && new Headers(init.headers).get("accept") === "application/octet-stream") return await res.blob();
   const json = (await res.json().catch(() => null)) as { ok?: boolean; data?: unknown; error?: string } | null;
   if (!res.ok || !json?.ok) throw new ApiError(res.status, json?.error ?? `Request failed (${res.status})`);
   return json.data;

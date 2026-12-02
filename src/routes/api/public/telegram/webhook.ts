@@ -2,12 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { withDb } from "@/lib/backend/mongo.server";
 import { creditPayment } from "@/lib/backend/billing.server";
 import { attributeNewUser } from "@/lib/backend/referrals.server";
+import { verifiedContact } from "@/lib/backend/bot-contact";
 import { parseStartCode, referralCodeFor } from "@/lib/backend/referrals";
 import { asObjectId, safeEqual, telegramApi } from "@/lib/backend/payments.server";
 
 // Telegram Bot webhook. Verified by the secret token Telegram sends back on every update (set via /api/admin/telegram/webhook).
 // Stars top-ups are credited only from successful_payment whose payload, payer and Stars amount match the pending order.
 type Update = {
+  update_id?: number;
   pre_checkout_query?: { id: string; from: { id: number }; currency: string; total_amount: number; invoice_payload: string };
   message?: { text?: string; from?: { id: number; username?: string; first_name?: string; last_name?: string; is_bot?: boolean }; successful_payment?: { currency: string; total_amount: number; invoice_payload: string; telegram_payment_charge_id: string } };
 };
@@ -26,13 +28,29 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
           const ok = !!p && q.currency === "XTR" && q.total_amount === p["stars"] && q.from.id === p["telegramId"];
           await telegramApi("answerPreCheckoutQuery", ok ? { pre_checkout_query_id: q.id, ok: true } : { pre_checkout_query_id: q.id, ok: false, error_message: "This order is no longer valid. Please create a new one." });
         }
-        // "/start CODE" from a brand-new Telegram user records referral attribution (Telegram-signed update, verified above).
-        const from = u.message?.from; const code = parseStartCode(u.message?.text?.startsWith("/start") ? u.message.text : null);
-        if (from && !from.is_bot && code) {
+        // Only authenticated private bot updates prove contact; Mini App login alone never qualifies.
+        const contact = verifiedContact(u);
+        if (contact) {
           const now = new Date();
-          const r = await db.collection("users").updateOne({ telegram_id: from.id }, { $setOnInsert: { telegram_id: from.id, username: from.username ?? null, first_name: from.first_name ?? null, last_name: from.last_name ?? null,
-            account_status: "active", subscription_id: "free", wallet_balance: 0, registration_date: now, created_at: now, updated_at: now, forwarding_used: 0, connected_accounts: 0, referral_code: referralCodeFor(from.id), botContactAllowed: true } }, { upsert: true });
-          if (r.upsertedCount) { await db.collection("wallets").updateOne({ telegramId: from.id }, { $setOnInsert: { telegramId: from.id, balance: 0, held: 0, createdAt: now } }, { upsert: true }); await attributeNewUser(db, from.id, code); }
+          if (contact.from) {
+            const from = contact.from;
+            const r = await db.collection("users").updateOne({ telegram_id: from.id }, { $setOnInsert: {
+              telegram_id: from.id, username: from.username ?? null, first_name: from.first_name ?? null, last_name: from.last_name ?? null,
+              account_status: "active", subscription_id: "free", wallet_balance: 0, registration_date: now, created_at: now, updated_at: now,
+              forwarding_used: 0, connected_accounts: 0, referral_code: referralCodeFor(from.id), botContactAllowed: false,
+            } }, { upsert: true });
+            if (r.upsertedCount) {
+              await db.collection("wallets").updateOne({ telegramId: from.id }, { $setOnInsert: { telegramId: from.id, balance: 0, held: 0, createdAt: now } }, { upsert: true });
+              const code = parseStartCode(u.message?.text?.startsWith("/start") ? u.message.text : null);
+              if (code) await attributeNewUser(db, from.id, code);
+            }
+          }
+          // Updates are monotonic; retries of older updates cannot re-enable a blocked contact.
+          await db.collection("users").updateOne({ telegram_id: contact.telegramId,
+            $and: [ { $or: [{ bot_contact_update_id: { $lt: contact.updateId } }, { bot_contact_update_id: null }] },
+              ...(contact.from || !contact.allowed ? [] : [{ bot_contact_verified_at: { $type: "date" } }]) ] },
+            { $set: { botContactAllowed: contact.allowed, botBlocked: !contact.allowed, bot_contact_update_id: contact.updateId,
+              ...(contact.from ? { bot_contact_verified_at: now, bot_contact_chat_id: contact.telegramId } : {}), updated_at: now } });
         }
         const sp = u.message?.successful_payment;
         if (sp) {

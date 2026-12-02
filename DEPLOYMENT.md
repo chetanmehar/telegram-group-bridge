@@ -78,3 +78,17 @@ npm run worker              # worker (needs MONGO_URI + TELEGRAM_BOT_TOKEN)
 - Do **not** change `ACCOUNT_SESSION_KEY` without an explicit re-encryption process or revoking all existing sessions first. A different key cannot decrypt existing sessions. Telegram's own **Settings → Devices** remains the independent way to revoke a session, including one interrupted during a worker crash.
 - Use HTTPS for both pages and APIs. Do not enable request-body logging for the two-step verification endpoint, and do not expose raw database backups containing session envelopes.
 - Step 5 has unit/contract and local negative-authorization checks, **not** live Telegram/Atlas acceptance or a new Koyeb deployment certification. Follow `STEP5-ACCOUNTS-REPORT.md` for the pending live checklist.
+
+
+## Broadcast rollout (Step 8)
+- The existing Koyeb worker now runs the broadcast queue alongside forwarding and account authorization. Its Docker image includes the timezone library used by scheduling.
+- Set `MONGO_URI`, `TELEGRAM_BOT_TOKEN`, and the same `OWNER_TELEGRAM_ID` on the worker and web service; keep `SESSION_SECRET` and `TELEGRAM_WEBHOOK_SECRET` on the web service. Broadcasting does not require MTProto account credentials.
+- Run the existing authenticated `POST /api/admin/db-init` to create broadcast indexes/validators. It requires Atlas transactions. Re-register the bot webhook through `POST /api/admin/telegram/webhook` at the deployed HTTPS origin; allowed updates now include `message`, `pre_checkout_query`, and `my_chat_member`.
+- Only verified private inbound bot messages establish contact. Legacy `botContactAllowed` flags without verified contact timestamps are deliberately ineligible until the user contacts the bot again. Mini App login is not bot consent.
+- Upload media through the Owner composer; files persist in MongoDB GridFS (20 MB maximum), never an ephemeral worker filesystem or public URL. The worker reuses Telegram's returned file ID after an acknowledged media send. GridFS files/chunks must be included in future backups.
+- Begin with a single, controlled user who has started the bot. Preview the audience, create a draft, and confirm one text send; check its actual Telegram message ID and the chat before testing photo/video/document, scheduling or retry behavior.
+- Broadcasts reserve a shared MongoDB bot throttle at one send per second, with persisted provider `retry_after` cooldowns. Actual throughput may be lower. Telegram can still impose further restrictions; no speed or delivery guarantee is made.
+- The recipient queue deduplicates by broadcast/user. Timeouts, malformed acknowledgements and expired submitted leases become `unknown`, pause the broadcast and cannot be retried automatically. Inspect Telegram before cancelling/recreating any uncertain message. Pause/cancel cannot recall an already submitted request.
+- Draft/schedule edits stop once recipient preparation starts. Drafts and cancelled broadcasts without sent/uncertain records may be deleted; acknowledged delivery history is retained. Repeated schedules create separate occurrences with independent acknowledgement reports; stopping repetition cancels future unsent occurrences.
+- Do not enable HTTP request-body or Telegram URL logging: request media and bot tokens are private. Owner media reads are authenticated and served as attachments with `nosniff`.
+- No real Atlas/Telegram or Koyeb acceptance is claimed without credentials. See `STEP8-BROADCASTS-REPORT.md` for actual test results and pending live checks.

@@ -8,6 +8,7 @@ import { downloadFile } from "@/lib/admin-demo";
 export const Route = createFileRoute("/admin_/logs")({ head: () => ({ meta: [
   { title: "Logs & Reports Manager — Yonic Forward Pro Admin" }, { name: "description", content: "Owner view of activity, forwarding, payment, login and error logs with growth, revenue and usage reports." },
   { property: "og:title", content: "Logs & Reports Manager — Yonic Forward Pro Admin" }, { property: "og:description", content: "Activity logs and performance reports for the Mini App." },
+  { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
 ] }), component: LogsPage });
 
 const blank: LogFilter = { type: "All", status: "All", query: "", from: "", to: "" };

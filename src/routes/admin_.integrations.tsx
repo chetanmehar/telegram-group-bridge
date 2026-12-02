@@ -7,6 +7,7 @@ import { categories, initialIntegrations, saveIntegration, saveWebhook, type Int
 export const Route = createFileRoute("/admin_/integrations")({ head: () => ({ meta: [
   { title: "API & Integrations Manager — Yonic Forward Pro Admin" }, { name: "description", content: "Owner preview of APIs, payment gateways, webhooks and external service settings." },
   { property: "og:title", content: "API & Integrations Manager — Yonic Forward Pro Admin" }, { property: "og:description", content: "Manage APIs, gateways and webhooks." },
+  { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
 ] }), component: IntegrationsPage });
 
 const Box = ({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) => <section className="glass min-w-0 rounded-xl p-3"><h2 className="mb-2 flex items-center gap-2 font-bold">{icon}{title}</h2>{children}</section>;

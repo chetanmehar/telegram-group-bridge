@@ -8,6 +8,7 @@ import { downloadFile } from "@/lib/admin-demo";
 export const Route = createFileRoute("/admin_/database")({ head: () => ({ meta: [
   { title: "Database & Backup Manager — Yonic Forward Pro Admin" }, { name: "description", content: "Owner preview of database collections, records, backups, restore and health." },
   { property: "og:title", content: "Database & Backup Manager — Yonic Forward Pro Admin" }, { property: "og:description", content: "Manage collections, backups and restore safely." },
+  { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
 ] }), component: DatabasePage });
 
 const Box = ({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) => <section className="glass min-w-0 rounded-xl p-3"><h2 className="mb-2 flex items-center gap-2 font-bold">{icon}{title}</h2>{children}</section>;
