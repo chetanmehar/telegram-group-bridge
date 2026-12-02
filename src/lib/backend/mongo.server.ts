@@ -31,7 +31,7 @@ export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; 
   transactions: [{ key: { idempotencyKey: 1 }, unique: true }, { key: { telegramId: 1, createdAt: -1 } }],
   payments: [{ key: { idempotencyKey: 1 }, unique: true }, { key: { providerRef: 1 }, unique: true, sparse: true }, { key: { status: 1, createdAt: -1 } }, { key: { telegramId: 1, createdAt: -1 } }],
   withdrawals: [{ key: { idempotencyKey: 1 }, unique: true }, { key: { status: 1, createdAt: -1 } }, { key: { telegramId: 1, createdAt: -1 } }],
-  groups: [{ key: { chatId: 1 }, unique: true }, { key: { status: 1, forwardingAllowed: 1 } }],
+  groups: [{ key: { user_id: 1, telegram_chat_id: 1 }, unique: true, sparse: true }, { key: { user_id: 1, created_at: -1 } }, { key: { is_active: 1, access_enabled: 1, connection_status: 1 } }, { key: { username: 1 } }, { key: { telegram_chat_id: 1 } }],
   telegram_accounts: [{ key: { assignedTelegramId: 1 } }, { key: { status: 1 } }],
   forwarding_tasks: [{ key: { ownerTelegramId: 1, status: 1 } }],
   scheduled_tasks: [{ key: { status: 1, runAt: 1 } }, { key: { ownerTelegramId: 1 } }],
@@ -56,6 +56,18 @@ export async function ensureCollections(db: Db) {
   const created: string[] = [];
   for (const [name, specs] of Object.entries(indexSpecs)) {
     if (!existing.has(name)) { await db.createCollection(name); created.push(name); }
+    if (name === "groups") {
+      // Retire the legacy global-chat uniqueness: authorized users may share the same chat.
+      const indexes = await db.collection(name).listIndexes().toArray();
+      for (const index of indexes) if (index.name && Object.keys(index.key).length === 1 && index.key["chatId"] === 1 && index.unique) await db.collection(name).dropIndex(index.name);
+      await db.command({ collMod: "groups", validationLevel: "moderate", validator: { $jsonSchema: {
+        bsonType: "object", required: ["user_id", "telegram_chat_id", "group_name", "group_type", "connection_status", "permissions", "is_active", "access_enabled", "created_at", "updated_at"],
+        properties: { user_id: { bsonType: ["int", "long", "double"], minimum: 1 }, telegram_chat_id: { bsonType: "string", pattern: "^-[1-9][0-9]{0,15}$" }, group_name: { bsonType: "string", minLength: 1, maxLength: 128 },
+          group_type: { enum: ["group", "supergroup", "channel"] }, connection_status: { enum: ["verified", "permission_error", "disconnected"] }, member_count: { bsonType: ["int", "long", "double", "null"], minimum: 0 },
+          permissions: { bsonType: "object", required: ["forwarding", "source", "target"], properties: { forwarding: { bsonType: "bool" }, source: { bsonType: "bool" }, target: { bsonType: "bool" } } },
+          is_active: { bsonType: "bool" }, access_enabled: { bsonType: "bool" }, created_at: { bsonType: "date" }, updated_at: { bsonType: "date" }, last_synced_at: { bsonType: ["date", "null"] } },
+      } } });
+    }
     if (specs.length) await db.collection(name).createIndexes(specs.map((s) => ({ key: s.key, ...(s.unique ? { unique: true } : {}), ...(s.sparse ? { sparse: true } : {}) })));
   }
   return { created, total: Object.keys(indexSpecs).length };

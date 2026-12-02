@@ -136,7 +136,7 @@ function SchedulePage() {
             {GROUPS.filter((g) => g.name.toLowerCase().includes(q.toLowerCase())).map((g) => (
               <div key={g.id} className="flex items-center gap-1.5">
                 <button aria-label={`Select ${g.name}`} onClick={() => { const s = new Set(sel); s.has(g.id) ? s.delete(g.id) : s.add(g.id); setSel(s); }}><Box on={sel.has(g.id)} /></button>
-                <div className="min-w-0 flex-1"><p className="truncate text-[11px] font-semibold">{g.name}</p><p className="text-[9px] text-muted-foreground">{g.members.toLocaleString()} members</p></div>
+                <div className="min-w-0 flex-1"><p className="truncate text-[11px] font-semibold">{g.name}</p><p className="text-[9px] text-muted-foreground">{g.members?.toLocaleString() ?? "Unknown"} members</p></div>
                 <ChevronRight className="size-3 shrink-0" />
               </div>
             ))}

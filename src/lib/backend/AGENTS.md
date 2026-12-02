@@ -1,0 +1,3 @@
+- Group creation/import cap checks and audit inserts run in Atlas transactions, serializing through each user document. Why: concurrent requests must not exceed group limits.
+- User group removal archives records; re-add preserves Owner restrictions, and Owner delete removes records. Why: prevent remove/re-add availability and forwarding bypasses.
+- Telegram group verification requires bot membership and assigned-user chat administration; only provider responses supply identity, type, count and capabilities. Why: possession of a chat ID never authorizes forwarding.

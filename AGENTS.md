@@ -36,9 +36,8 @@ use the editor.
 - Referral previews keep commission calculations in a tested browser-safe module; sample rewards never credit wallets, redeem bonuses or fund subscriptions without connected services.
 - Admin and Mini App referral previews share referral-store settings; prospective rates and bonuses update immediately while recorded earnings retain their original amounts, and sample approvals never credit money.
 - Owner Admin Panel lives at /admin with its own sidebar; sections without a page yet show a 'coming next' notice instead of fake controls.
-- Admin and Mini App share plan data through src/lib/plan-store.ts (in-memory store) so admin price edits show in the Mini App; swap its internals for the backend later.
-- Admin wallet and Mini App wallet share src/lib/wallet-store.ts (in-memory); deposits need owner approval before crediting; withdrawals are allowed (owner reversed earlier ban) and must go through Owner approval with atomic balance holds.
-- Admin and Mini App group selectors share the validated in-memory group-store catalogue; every forwarding selector filters both active status and forwarding permission so owner-disabled records cannot be selected. Join/source settings are drafts only, not Telegram operations.
+- Plans and wallets use MongoDB billing APIs, not presentation stores; verified deposits and held withdrawals use atomic operations. Why: never treat previews as money.
+- Groups use session-scoped MongoDB APIs and Telegram-verified identity/access; selectors and worker messages require Owner permissions. Why: prevent cross-user access and unverified forwarding.
 - Forwarding Control uses browser-safe forwarding-demo helpers for validated sample tasks, transitions and draft settings; provider timing helpers take actual API intervals and FloodWait timestamps, and no presentation action sends messages.
 - Owner Accounts Management uses validated in-memory metadata in accounts-demo; imports never accept credentials or session payloads, and login, verification, session renewal and reconnect tools remain unavailable until authenticated Telegram services exist.
 - Broadcast Manager uses broadcast-demo schemas and explicit sample bot-contact records; every audience intersects eligible recipients, media stays in browser memory, and queued/scheduled previews never send or simulate new deliveries.
@@ -49,13 +48,13 @@ use the editor.
 - Scheduler & Automation (/admin/scheduler) and Mini App /schedule share the validated in-memory scheduler-store; the Owner sees every user's tasks, stopped tasks cannot resume, and no task ever runs or sends until authenticated services exist.
 - Security page (/admin/security) uses security-demo helpers; login, 2FA, sessions, API keys and IP enforcement stay disabled/labelled until real Owner auth exists, while maintenance, lockdown and settings backup act on the in-memory stores.
 - Logs & Reports (/admin/logs) uses sample logs-demo data; withdrawal logs to be added with the withdrawal workflow, and exports cover the filtered rows.
-- Database & Backup (/admin/database) uses db-demo sample collections; restore is blocked until a backup newer than the last data change exists, and MongoDB stays labelled not connected.
-- API & Integrations (/admin/integrations) edits only non-secret config (HTTPS URLs, toggles, limits, webhooks) via integrations-demo; API keys are never entered or shown in the browser and must live in server-side secrets once the backend exists.
+- Database preview uses db-demo; restore requires a backup newer than the last change. Why: prevent unprotected data loss.
+- Integrations preview edits non-secret config only; API keys remain server secrets. Why: never expose credentials in browsers.
 - Backend lives in TanStack server routes under src/routes/api (Koyeb wraps them in Express); shared logic in src/lib/backend. Errors go through `api()` in http.server.ts for consistent JSON.
 - MongoDB uses the official driver with one client per request (Workers can't reuse sockets across requests); never cache data in server memory.
 - Owner status is recomputed from OWNER_TELEGRAM_ID on every request; sessions are HMAC-signed from verified Telegram initData only. Never store or trust an owner role.
 - Money collections (wallets, transactions, payments, withdrawals) are written only via atomic endpoints with idempotency keys and status-guarded updates, never generic CRUD.
-- users collection is snake_case (user's spec); others keep telegramId. Owner user edits only via /api/admin/users (validated + logged).
+- users and groups are snake_case; others keep telegramId. Owner user edits only via /api/admin/users (validated + logged).
 - User writes call requireActiveUser so bans apply instantly; wallets is the balance source, users.wallet_balance a mirror.
 - Browser /api calls go through src/lib/api-client.ts (Telegram initData sign-in; useMe polls 15s for sync).
 - Billing: pure rules in src/lib/backend/billing.ts (tested), DB ops in billing.server.ts; pages use /api routes only. Wallet receives only verified money (Stars webhook, HMAC webhook, Owner manual check). Expiry runs lazily via processExpiries (no timers on Workers). Withdrawals pending→processing→completed/rejected, status-guarded. Gateway secrets referenced by env name only.

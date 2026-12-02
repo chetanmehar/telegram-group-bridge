@@ -3,6 +3,7 @@
 // Respects Telegram 429 retry_after (FloodWait) and a per-message minimum interval.
 import { MongoClient } from "mongodb";
 import os from "node:os";
+import { permittedChat } from "./group-access.mjs";
 
 const env = (k, d) => process.env[k] ?? d;
 const MONGO_URI = env("MONGO_URI");
@@ -52,10 +53,6 @@ async function claimTask() {
 async function processTask(task) {
   const tasks = db.collection("forwarding_tasks");
   const done = new Set(task.progress?.done ?? []);
-  // Only Owner-enabled targets: active and forwarding allowed.
-  const allowedTargets = new Set((await db.collection("groups")
-    .find({ chatId: { $in: task.targetChatIds }, status: "active", forwardingAllowed: true }, { projection: { chatId: 1 } })
-    .toArray()).map((g) => g.chatId));
   const delayMs = Math.max(MIN_INTERVAL_MS, (task.delaySec ?? 30) * 1000);
 
   for (const chatId of task.targetChatIds) {
@@ -64,12 +61,18 @@ async function processTask(task) {
     const fresh = await tasks.findOne({ _id: task._id }, { projection: { status: 1, lockedBy: 1 } });
     if (!fresh || fresh.status !== "running" || fresh.lockedBy !== WORKER_ID) return;
 
-    if (!allowedTargets.has(chatId)) {
-      await tasks.updateOne({ _id: task._id }, { $addToSet: { "progress.done": chatId, "progress.skipped": chatId } });
-      continue;
-    }
     let failed = null;
     for (const messageId of task.messageIds ?? []) {
+      try {
+        const target = await permittedChat(db, tg, task.ownerTelegramId, chatId);
+        const source = await permittedChat(db, tg, task.ownerTelegramId, task.sourceChatId, true);
+        if (!target || !source) { failed = "Group access or forwarding permission is unavailable"; break; }
+        const current = await tasks.findOne({ _id: task._id });
+        if (!current || current.status !== "running" || current.lockedBy !== WORKER_ID) return;
+      } catch (e) {
+        if (e.retryAfter) { await tasks.updateOne({ _id: task._id }, { $set: { nextAttemptAt: new Date(Date.now() + e.retryAfter * 1000), lockedUntil: new Date(0) } }); return; }
+        failed = e.message ?? "Group verification failed"; break;
+      }
       const r = await tg(task.asCopy ? "copyMessage" : "forwardMessage", { chat_id: chatId, from_chat_id: task.sourceChatId, message_id: messageId });
       if (!r.ok && r.error_code === 429) {
         const wait = (r.parameters?.retry_after ?? 30) * 1000;

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
-import { forwardingGroups, getManagedGroups, type ManagedGroup } from "./group-store";
+import { forwardingGroups, sourceGroups, getManagedGroups, type ManagedGroup } from "./group-store";
 
 export const forwardingSettingsSchema = z.object({
   speed: z.number().positive().max(30), delay: z.number().int().min(1).max(86400),
@@ -35,7 +35,7 @@ export function nextAllowedAt(now: number, lastSentAt: number, requestedSpeed: n
 export function validateTask(input: TaskDraft, groups: ManagedGroup[], settings: ForwardingSettings) {
   const task = taskSchema.parse(input);
   const allowed = forwardingGroups(groups);
-  if (!allowed.some(g => g.id === task.sourceId && g.source)) throw new Error("Select an enabled forwarding source");
+  if (!sourceGroups(groups).some(g => g.id === task.sourceId)) throw new Error("Select an enabled forwarding source");
   if (task.targetIds.some(id => !allowed.some(g => g.id === id) || id === task.sourceId)) throw new Error("Target unavailable or identical to source");
   if (task.targetIds.length > settings.groupLimit) throw new Error(`Group limit is ${settings.groupLimit}`);
   if (task.messageLimit > settings.messageLimit) throw new Error(`Message limit is ${settings.messageLimit}`);

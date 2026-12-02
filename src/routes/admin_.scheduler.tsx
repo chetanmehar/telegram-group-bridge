@@ -22,7 +22,7 @@ const errText = (e: unknown) => { if (e instanceof Error) { try { const j = JSON
 
 function SchedulerManager() {
   const s = useScheduler();
-  const maxGroups = forwardingGroups(useManagedGroups()).length;
+  const maxGroups = forwardingGroups(useManagedGroups(true)).length;
   const maxAccounts = useAccountsDemo().accounts.filter(accountCanForward).length;
   const [tab, setTab] = useState<Tab>("Task Scheduler");
   const [form, setForm] = useState<TaskInput>(blank);

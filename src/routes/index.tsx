@@ -9,7 +9,7 @@ import {
 import { AppMenu } from "@/components/AppMenu";
 import { useAppearance } from "@/lib/appearance-store";
 import { Button } from "@/components/ui/button";
-import { useManagedGroups, forwardingGroups } from "@/lib/group-store";
+import { useGroupState, forwardingGroups } from "@/lib/group-store";
 import { useContent, contentAt, renderVariables } from "@/lib/content-store";
 import { useAppSettings, effectiveLimits } from "@/lib/app-settings-store";
 import { usePlans } from "@/lib/plan-store";
@@ -60,7 +60,7 @@ function Index() {
   const [type, setType] = useState("Text");
   const [msg, setMsg] = useState("");
   const [activeOnly, setActiveOnly] = useState(true);
-  const catalogue = useManagedGroups();
+  const groupState = useGroupState(); const catalogue = groupState.groups;
   const groups = forwardingGroups(catalogue).slice(0, limits.groups);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const allOn = groups.length > 0 && groups.every(g => selected.has(g.id));
@@ -99,7 +99,7 @@ function Index() {
               <Icon className="size-6 shrink-0" />
               <div className="min-w-0">
                 <p className="truncate text-[10px] text-muted-foreground">{label}</p>
-                <p className="truncate text-sm font-bold">{value}</p>
+                <p className="truncate text-sm font-bold">{label === "Total Groups" ? groupState.stats?.total?.toLocaleString() ?? "—" : value}</p>
               </div>
             </div>
           ))}
@@ -154,7 +154,7 @@ function Index() {
               <div className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/30 font-bold">{g.name[0]}</div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{g.name}</p>
-                <p className="text-xs text-accent-foreground">{g.members.toLocaleString()} members</p>
+                <p className="text-xs text-accent-foreground">{g.members?.toLocaleString() ?? "Unknown"} members</p>
               </div>
               <span className="rounded-full bg-success px-2.5 py-0.5 text-xs font-semibold text-success-foreground">Active</span>
               <Pencil className="size-4 text-muted-foreground" />

@@ -1,5 +1,10 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { resetGroupStore, forwardingGroups, getManagedGroups, patchManagedGroups } from "./group-store";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { forwardingGroups, getManagedGroups } from "./group-store";
+const fixtures = vi.hoisted(() => ({ groups: Array.from({ length: 4 }, (_, i) => ({ id: `unit-${i}`, chatId: `-100123456${i}`, name: `Unit fixture ${i}`, username: "", members: null, type: "Group" as const,
+ active: true, forwarding: true, source: true, autoJoin: false, forceJoin: false, priority: i + 1, delay: 5, accessEnabled: true, connection: "verified", canSend: true, canRead: true })) }));
+vi.mock("./group-store", async importOriginal => ({ ...await importOriginal<typeof import("./group-store")>(), getManagedGroups: () => fixtures.groups }));
+function resetGroupStore() { fixtures.groups.forEach(g => { g.active = true; g.forwarding = true; g.source = true; }); }
+function patchManagedGroups(ids: string[], patch: { active?: boolean; forwarding?: boolean }) { fixtures.groups.forEach(g => { if (ids.includes(g.id)) { Object.assign(g, patch); if (patch.forwarding === false) g.source = false; } }); }
 import { resetForwardingDemo, getForwardingDemo, createDemoTask, controlDemoTask, saveForwardingSettings, validateTask, nextAllowedAt, transitionTask, type TaskDraft } from "./forwarding-demo";
 
 beforeEach(() => { resetGroupStore(); resetForwardingDemo(); });

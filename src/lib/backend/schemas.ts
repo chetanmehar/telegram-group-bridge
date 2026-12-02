@@ -1,5 +1,6 @@
 // Validation schemas for every MongoDB collection (client-safe).
 import { z } from "zod";
+import { groupCreate } from "./groups";
 
 const tgId = z.number().int().positive();
 const money = z.number().finite().nonnegative().max(1e9);
@@ -21,12 +22,7 @@ export const schemas = {
     features: z.array(str(80)).max(50).default([]),
   }),
   subscriptions: z.object({ telegramId: tgId, planCode: str(32), status: z.enum(["active", "expired", "cancelled"]), startsAt: z.coerce.date(), endsAt: z.coerce.date(), autoRenew: z.boolean().default(false) }),
-  groups: z.object({
-    chatId: z.string().regex(/^-?\d{5,20}$|^@[A-Za-z0-9_]{4,64}$/, "Telegram chat id or @username"), title: str(128),
-    type: z.enum(["group", "supergroup", "channel"]), ownerTelegramId: tgId.optional(), status: z.enum(["active", "inactive"]).default("active"),
-    forwardingAllowed: z.boolean().default(true), isSource: z.boolean().default(false), priority: z.number().int().min(1).max(10).default(5),
-    delaySec: z.number().int().min(0).max(86400).default(30), members: z.number().int().min(0).optional(),
-  }),
+  groups: groupCreate,
   telegram_accounts: z.object({
     label: str(64), phoneMasked: z.string().max(20).optional(), assignedTelegramId: tgId.optional(),
     status: z.enum(["active", "idle", "in_use", "paused", "banned"]).default("idle"), forwardingEnabled: z.boolean().default(false), autoReconnect: z.boolean().default(false),
@@ -70,12 +66,12 @@ export const schemas = {
 export type CollectionName = keyof typeof schemas;
 
 /** Collections the Owner may edit through generic CRUD. Money collections are written only through atomic endpoints. */
-export const crudCollections = (Object.keys(schemas) as CollectionName[]).filter((c) => c !== "users" && c !== "plans" && c !== "subscriptions");
-export const readOnlyCollections = ["users", "plans", "subscriptions", "payment_gateways", "wallets", "transactions", "payments", "withdrawals", "activity_logs", "system_logs", "backups"] as const;
+export const crudCollections = (Object.keys(schemas) as CollectionName[]).filter((c) => c !== "users" && c !== "plans" && c !== "subscriptions" && c !== "groups");
+export const readOnlyCollections = ["users", "plans", "subscriptions", "groups", "payment_gateways", "wallets", "transactions", "payments", "withdrawals", "activity_logs", "system_logs", "backups"] as const;
 export const allCollections = [...crudCollections, ...readOnlyCollections] as const;
 
 export const searchFields: Partial<Record<string, string[]>> = {
-  users: ["username", "first_name", "last_name"], groups: ["title", "chatId"], plans: ["name", "code"], telegram_accounts: ["label"],
+  users: ["username", "first_name", "last_name"], groups: ["group_name", "telegram_chat_id", "username"], plans: ["name", "code"], telegram_accounts: ["label"],
   templates: ["key", "title"], faqs: ["question"], support_tickets: ["subject"], notifications: ["title"], api_integrations: ["name", "key"],
   transactions: ["reason"], activity_logs: ["action"],
 };

@@ -5,7 +5,7 @@ import Papa from "papaparse";
 import { AdminShell } from "@/components/AdminShell";
 import { Button } from "@/components/ui/button";
 import { downloadFile } from "@/lib/admin-demo";
-import { useManagedGroups, forwardingGroups } from "@/lib/group-store";
+import { useManagedGroups, forwardingGroups, sourceGroups } from "@/lib/group-store";
 import { useForwardingDemo, createDemoTask, controlDemoTask, saveForwardingSettings, availableActions, type TaskDraft, type ForwardingSettings, type TaskAction } from "@/lib/forwarding-demo";
 
 export const Route = createFileRoute("/admin_/forwarding")({
@@ -28,7 +28,7 @@ const blank = (): TaskDraft => ({ name: "", sourceId: "", targetIds: [], message
 
 function ForwardingCenter() {
   const { tasks, logs, settings } = useForwardingDemo();
-  const catalogue = useManagedGroups(); const groups = forwardingGroups(catalogue);
+  const catalogue = useManagedGroups(true); const groups = forwardingGroups(catalogue);
   const [view, setView] = useState<typeof views[number]>("Live Forwarding");
   const [draft, setDraft] = useState<TaskDraft>(blank);
   const [global, setGlobal] = useState<ForwardingSettings>(settings);
@@ -38,7 +38,7 @@ function ForwardingCenter() {
   const [period, setPeriod] = useState("Last 7 Days"); const formRef = useRef<HTMLFormElement>(null);
   const attempt = (fn: () => void) => { try { fn(); setError(""); } catch (e) { setError(e instanceof Error ? e.message : "Invalid forwarding settings"); } };
   const nameOf = (id: string) => catalogue.find(g => g.id === id)?.name ?? "Unavailable group";
-  const source = groups.find(g => g.id === draft.sourceId && g.source);
+  const sources = sourceGroups(catalogue); const source = sources.find(g => g.id === draft.sourceId);
   const targets = groups.filter(g => g.id !== draft.sourceId);
   const targetIds = draft.targetIds.filter(id => targets.some(g => g.id === id));
   const visible = tasks.filter(t => (view === "Task History" ? terminal.has(t.status) : view === "Auto Forward" ? t.automatic : !terminal.has(t.status)) && (status === "All" || t.status === status) && `${t.name} ${t.id} ${nameOf(t.sourceId)}`.toLowerCase().includes(q.toLowerCase()));
@@ -97,7 +97,7 @@ function ForwardingCenter() {
       <form ref={formRef} className="min-w-0 space-y-3 border-t border-primary pt-3" onSubmit={e => { e.preventDefault(); attempt(() => { const task = createDemoTask({ ...draft, sourceId: source?.id ?? "", targetIds }); setNotice(`${task.name} added to the sample queue. Telegram sending is not connected.`); setDraft(blank()); pickView("Live Forwarding"); }); }}>
         <h2 className="flex items-center gap-2 text-lg font-bold"><Send className="size-5" />Create New Forward Task</h2>
         <label className="block text-xs">Task Name *<input required maxLength={80} aria-label="Task Name" className={inputClass} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} /></label>
-        <label className="block text-xs">Source (From) *<select required aria-label="Forward source" className={inputClass} value={source?.id ?? ""} onChange={e => setDraft({ ...draft, sourceId: e.target.value, targetIds: draft.targetIds.filter(id => id !== e.target.value) })}><option value="">Select source</option>{groups.filter(g => g.source).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
+        <label className="block text-xs">Source (From) *<select required aria-label="Forward source" className={inputClass} value={source?.id ?? ""} onChange={e => setDraft({ ...draft, sourceId: e.target.value, targetIds: draft.targetIds.filter(id => id !== e.target.value) })}><option value="">Select source</option>{sources.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
         <fieldset className="space-y-2"><legend className="text-xs">Target Groups * ({targetIds.length})</legend><div className="max-h-40 space-y-2 overflow-y-auto rounded-md border border-border p-2">{targets.map(g => <label key={g.id} className="flex items-center gap-2 text-xs"><input aria-label={`Target ${g.name}`} type="checkbox" checked={targetIds.includes(g.id)} onChange={e => setDraft({ ...draft, targetIds: e.target.checked ? [...targetIds, g.id] : targetIds.filter(id => id !== g.id) })} /><span className="min-w-0 break-words">{g.name}</span></label>)}{!targets.length && <p className="text-xs text-muted-foreground">No enabled target groups</p>}</div></fieldset>
         <fieldset className="space-y-2"><legend className="text-xs">Message Type</legend>{(["Recent messages", "Custom message"] as const).map(type => <label key={type} className="flex items-center gap-2 text-sm"><input type="radio" name="messageType" checked={draft.messageType === type} onChange={() => setDraft({ ...draft, messageType: type })} />{type}</label>)}</fieldset>
         {draft.messageType === "Custom message" && <label className="block text-xs">Message *<textarea required maxLength={4096} aria-label="Custom message text" className={inputClass} rows={3} value={draft.message} onChange={e => setDraft({ ...draft, message: e.target.value })} /></label>}

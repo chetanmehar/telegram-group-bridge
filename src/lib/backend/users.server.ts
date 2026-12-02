@@ -63,7 +63,7 @@ export async function getUserDetail(db: Db, telegramId: number) {
     find("payments", { telegramId }), find("withdrawals", { telegramId }), find("transactions", { telegramId }),
     find("forwarding_tasks", { ownerTelegramId: telegramId }), find("referrals", { $or: [{ referrerTelegramId: telegramId }, { referredTelegramId: telegramId }] }),
     find("activity_logs", { $or: [{ telegramId }, { "meta.target": telegramId }] }),
-    db.collection("telegram_accounts").countDocuments({ assignedTelegramId: telegramId }), db.collection("groups").countDocuments({ ownerTelegramId: telegramId }),
+    db.collection("telegram_accounts").countDocuments({ assignedTelegramId: telegramId }), db.collection("groups").countDocuments({ user_id: telegramId }),
   ]);
   const row = toRow({ ...u, wallet_balance: wallet?.["balance"] ?? u["wallet_balance"] ?? 0, connected_accounts: accounts, joined_groups: groups }, plans);
   return { user: row, wallet: { balance: Number(wallet?.["balance"] ?? 0), held: Number(wallet?.["held"] ?? 0) }, payments, withdrawals, transactions, forwarding, referrals, activity };
