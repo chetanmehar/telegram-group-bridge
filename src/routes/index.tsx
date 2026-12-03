@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 
 import { AppMenu } from "@/components/AppMenu";
-import { useAppearance } from "@/lib/appearance-store";
+import { assetUrl, useAppearance, useBrand } from "@/lib/appearance-store";
 import { Button } from "@/components/ui/button";
 import { useGroupState, forwardingGroups, sourceGroups } from "@/lib/group-store";
 import { useContent, contentAt } from "@/lib/content-store";
@@ -44,9 +44,8 @@ const TYPES = [
 
 function Index() {
   const settings = useAppSettings();
-  const { theme, preview } = useAppearance();
-  const appName = preview ? theme.name : settings.name;
-  const tagline = preview ? theme.tagline : settings.description;
+  const { theme } = useAppearance();
+  const brand = useBrand(settings); const appName = brand.name, tagline = brand.tagline;
   const plans = usePlans();
   const me = useMe(), forwardApi = useForwardingApi(), accountApi = useAccountsApi();
   const limits = { accounts: accountApi.accounts.length, groups: me.data?.user.forwarding_limits.groups ?? 0, daily: me.data?.user.forwarding_limits.daily ?? 0 };
@@ -79,19 +78,21 @@ function Index() {
       <div className="mx-auto max-w-md space-y-4">
         <header className="flex items-center gap-3">
           <AppMenu />
+          {theme.headerLogo && <img src={assetUrl(theme.headerLogo)} alt="" className="size-9 shrink-0 object-contain" />}
           <div className="min-w-0 flex-1">
             {theme.showName && <p className="break-words font-semibold">{appName}</p>}
-            <p className="text-xs text-muted-foreground">Mini App</p>
+            <p className="text-xs text-muted-foreground">{theme.dashboardTitle || "Mini App"}</p>
           </div>
           {theme.showBadge && <span className="flex items-center gap-1 rounded-full border border-gold px-3 py-1 text-sm font-bold"><Crown className="size-4 text-gold" /> PRO</span>}
           <Button asChild variant="outline" size="icon"><Link to="/notifications" aria-label="Notifications"><Bell /></Link></Button>
         </header>
 
         <div className="flex items-center justify-center gap-3 py-2">
-          {theme.showLogo && (theme.logo ? <img src={theme.logo} alt="App logo" className="size-12 shrink-0 object-contain" /> : <Crown className="size-12 shrink-0 text-gold drop-shadow-lg" fill="currentColor" />)}
+          {theme.showLogo && (theme.logo ? <img src={assetUrl(theme.logo)} alt="App logo" className="size-12 shrink-0 object-contain" /> : <Crown className="size-12 shrink-0 text-gold drop-shadow-lg" fill="currentColor" />)}
           <div>
             {theme.showName && <h1 className="break-words text-2xl font-black italic">{appName}</h1>}
-            <p className="break-words text-sm text-muted-foreground">{tagline}</p>
+            <p className="brand-tagline break-words text-sm text-muted-foreground">{tagline}</p>
+            {me.isError && !me.data && (theme.loginTitle || theme.loginSubtitle) && <div className="mt-1"><p className="break-words text-sm font-semibold">{theme.loginTitle}</p><p className="break-words text-xs text-muted-foreground">{theme.loginSubtitle}</p></div>}
           </div>
         </div>
 

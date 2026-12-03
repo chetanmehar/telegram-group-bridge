@@ -60,7 +60,10 @@ export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; 
   system_limits: [{ key: { key: 1 }, unique: true }],
   registration_settings: [{ key: { key: 1 }, unique: true }],
   maintenance_settings: [{ key: { key: 1 }, unique: true }],
-  themes: [{ key: { key: 1 }, unique: true }],
+  themes: [{ key: { key: 1 }, unique: true }, { key: { owner_id: 1, updated_at: -1 } }],
+  appearance_settings: [{ key: { updated_at: -1 } }],
+  theme_versions: [{ key: { version: 1 }, unique: true }, { key: { created_at: -1 } }],
+  branding_assets: [{ key: { kind: 1, created_at: -1 } }],
   support_tickets: [{ key: { telegramId: 1, status: 1 } }, { key: { status: 1, updatedAt: -1 } }],
   faqs: [{ key: { order: 1 } }],
   activity_logs: [{ key: { createdAt: -1 } }, { key: { telegramId: 1, createdAt: -1 } }],
@@ -103,6 +106,9 @@ export async function ensureCollections(db: Db) {
     if (name === 'broadcast_runtime') await db.command({ collMod: name, validator: { $jsonSchema: { bsonType: 'object', required: ['key','next_at'], properties: { key: { bsonType: 'string' }, next_at: { bsonType: 'date' } } } } });
     if (name === 'content_templates') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['owner_id','draft','version','name_key','created_at','updated_at'], properties: { _id: { bsonType: 'string' }, version: { bsonType: ['int','long','double'], minimum: 1 }, name_key: { bsonType: 'string', minLength: 1, maxLength: 100 }, draft: { bsonType: 'object', required: ['name','kind','slot','text','buttons','active','language'] }, published: { bsonType: ['object','null'] } } } } });
     if (name === 'app_content') await db.command({ collMod: name, validator: { $jsonSchema: { bsonType: 'object', required: ['content_id','item','slot','language','version'], properties: { content_id: { bsonType: 'string' }, item: { bsonType: 'object' } } } } });
+    if (name === 'appearance_settings') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['draft','version','published_version','updated_at'], properties: { _id: { enum: ['current'] }, draft: { bsonType: 'object' }, published: { bsonType: ['object','null'] }, version: { bsonType: ['int','long','double'], minimum: 1 } } } } });
+    if (name === 'theme_versions') await db.command({ collMod: name, validator: { $jsonSchema: { bsonType: 'object', required: ['version','action','snapshot','owner_id','created_at'], properties: { version: { bsonType: ['int','long','double'], minimum: 1 }, snapshot: { bsonType: 'object' } } } } });
+    if (name === 'branding_assets') await db.command({ collMod: name, validator: { $jsonSchema: { bsonType: 'object', required: ['kind','mime','size','width','height','owner_id','created_at'], properties: { kind: { enum: ['logo','icon','headerLogo','favicon'] }, mime: { enum: ['image/png','image/jpeg','image/webp'] }, size: { bsonType: ['int','long','double'], minimum: 1, maximum: 2097152 } } } } });
     if (name === 'content_versions') await db.command({ collMod: name, validator: { $jsonSchema: { bsonType: 'object', required: ['content_id','version','action','snapshot','owner_id','created_at'], properties: { version: { bsonType: ['int','long','double'], minimum: 1 } } } } });
     if (name === 'message_templates') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['kind','owner_id','name','message_content','buttons','created_at','updated_at'], properties: { kind: { enum: ['broadcast'] }, name: { bsonType: 'string', minLength: 1, maxLength: 100 }, message_content: { bsonType: 'string', maxLength: 4096 }, buttons: { bsonType: 'array', maxItems: 5 } } } } });
     if (name === 'rewards') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['key', 'telegramId', 'type', 'amount', 'status', 'createdAt'], properties: { key: { bsonType: 'string' }, telegramId: { bsonType: ['int', 'long', 'double'], minimum: 1 }, type: { enum: ['signup', 'deposit_commission', 'first_deposit', 'milestone'] }, amount: { bsonType: ['int', 'long', 'double'], minimum: 0 }, status: { enum: ['pending', 'approved', 'rejected', 'expired'] } } } } });

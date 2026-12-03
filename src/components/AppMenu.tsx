@@ -1,6 +1,6 @@
 import { useAppSettings, routeFeatures, effectiveLimits } from "@/lib/app-settings-store";
 import { usePlans } from "@/lib/plan-store";
-import { useAppearance, themeVariables } from "@/lib/appearance-store";
+import { assetUrl, themeAttributes, useAppearance, useBrand, themeVariables } from "@/lib/appearance-store";
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -18,8 +18,8 @@ const ITEMS = [
 ] as const;
 
 export function AppMenu() {
-  const { theme, preview } = useAppearance();
   const settings = useAppSettings();
+  const { theme } = useAppearance(); const brand = useBrand(settings);
   const plans = usePlans();
   const limits = effectiveLimits(settings, plans.find(p => p.id === "pro") ?? { accounts: settings.maxAccounts, groups: settings.maxGroups, daily: settings.dailyForwards });
   const [open, setOpen] = useState(false);
@@ -27,11 +27,11 @@ export function AppMenu() {
     <>
       <button aria-label="Menu" onClick={() => setOpen(true)} className="glass grid size-11 shrink-0 place-items-center rounded-full"><Menu className="size-5" /></button>
       {open && createPortal(
-        <div className="mini-theme fixed inset-0 z-50 flex" style={themeVariables(theme)} data-dark={theme.dark} data-glass={theme.glass && theme.cards === "Glass"} data-card={theme.cards} data-button={theme.button} data-animated={theme.animated} data-sidebar={theme.sidebar} role="dialog" aria-label="Main menu">
+        <div className="mini-theme fixed inset-0 z-50 flex" style={themeVariables(theme)} {...themeAttributes(theme)} role="dialog" aria-label="Main menu">
           <aside className="h-full w-72 space-y-3 overflow-y-auto border-r border-border bg-background p-3">
             <div className="flex items-center gap-2">
-              {theme.showLogo && <div className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary">{theme.logo ? <img src={theme.logo} alt="App logo" className="size-10 object-contain" /> : <Send className="size-5 text-secondary-foreground" />}</div>}
-              <div className="min-w-0 flex-1">{theme.showName && <p className="break-words font-bold">{preview ? theme.name : settings.name}</p>}<p className="text-xs text-muted-foreground">Mini App</p></div>
+              {theme.showLogo && <div className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary">{theme.logo ? <img src={assetUrl(theme.logo)} alt="App logo" className="size-10 object-contain" /> : <Send className="size-5 text-secondary-foreground" />}</div>}
+              <div className="min-w-0 flex-1">{theme.showName && <p className="break-words font-bold">{brand.name}</p>}<p className="text-xs text-muted-foreground">Mini App</p></div>
               <button aria-label="Close menu" onClick={() => setOpen(false)}><X className="size-5" /></button>
             </div>
             <nav className="space-y-2">

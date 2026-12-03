@@ -49,6 +49,7 @@ import { Route as ApiAdminStatsRouteImport } from './routes/api/admin/stats'
 import { Route as ApiAdminSubscriptionsRouteImport } from './routes/api/admin/subscriptions'
 import { Route as ApiAdminWithdrawalRulesRouteImport } from './routes/api/admin/withdrawal-rules'
 import { Route as ApiAppConfigRouteImport } from './routes/api/app/config'
+import { Route as ApiAppearanceCurrentRouteImport } from './routes/api/appearance/current'
 import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
 import { Route as ApiAuthMeRouteImport } from './routes/api/auth/me'
 import { Route as ApiAuthTelegramRouteImport } from './routes/api/auth/telegram'
@@ -66,6 +67,11 @@ import { Route as ApiAdminAccountsIndexRouteImport } from './routes/api/admin/ac
 import { Route as ApiAdminAccountsIdRouteImport } from './routes/api/admin/accounts/$id'
 import { Route as ApiAdminAppSettingsIndexRouteImport } from './routes/api/admin/app-settings/index'
 import { Route as ApiAdminAppSettingsSectionRouteImport } from './routes/api/admin/app-settings/$section'
+import { Route as ApiAdminAppearanceIndexRouteImport } from './routes/api/admin/appearance/index'
+import { Route as ApiAdminAppearanceActionRouteImport } from './routes/api/admin/appearance/action'
+import { Route as ApiAdminAppearanceAssetsRouteImport } from './routes/api/admin/appearance/assets'
+import { Route as ApiAdminAppearancePreviewRouteImport } from './routes/api/admin/appearance/preview'
+import { Route as ApiAdminAppearanceThemesRouteImport } from './routes/api/admin/appearance/themes'
 import { Route as ApiAdminBroadcastsIndexRouteImport } from './routes/api/admin/broadcasts/index'
 import { Route as ApiAdminBroadcastsIdRouteImport } from './routes/api/admin/broadcasts/$id'
 import { Route as ApiAdminBroadcastsAudiencePreviewRouteImport } from './routes/api/admin/broadcasts/audience-preview'
@@ -100,6 +106,7 @@ import { Route as ApiAdminUsersIdRouteImport } from './routes/api/admin/users/$i
 import { Route as ApiAdminWalletIndexRouteImport } from './routes/api/admin/wallet/index'
 import { Route as ApiAdminWalletAdjustRouteImport } from './routes/api/admin/wallet/adjust'
 import { Route as ApiAdminWithdrawalsIdRouteImport } from './routes/api/admin/withdrawals/$id'
+import { Route as ApiAppearanceAssetsIdRouteImport } from './routes/api/appearance/assets.$id'
 import { Route as ApiContentMediaIdRouteImport } from './routes/api/content/media.$id'
 import { Route as ApiMeAccountJobsIdRouteImport } from './routes/api/me/account-jobs/$id'
 import { Route as ApiMeAccountsIndexRouteImport } from './routes/api/me/accounts/index'
@@ -112,6 +119,7 @@ import { Route as ApiMeGroupsIdRouteImport } from './routes/api/me/groups/$id'
 import { Route as ApiMeGroupsExportRouteImport } from './routes/api/me/groups/export'
 import { Route as ApiPublicPaymentsGatewayRouteImport } from './routes/api/public/payments/$gateway'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
+import { Route as ApiAdminAppearanceThemesIdRouteImport } from './routes/api/admin/appearance/themes.$id'
 import { Route as ApiAdminBroadcastsIdControlRouteImport } from './routes/api/admin/broadcasts/$id.control'
 import { Route as ApiAdminBroadcastsMediaIdRouteImport } from './routes/api/admin/broadcasts/media.$id'
 import { Route as ApiAdminBroadcastsTemplatesIdRouteImport } from './routes/api/admin/broadcasts/templates.$id'
@@ -120,6 +128,7 @@ import { Route as ApiAdminContentIdVersionsRouteImport } from './routes/api/admi
 import { Route as ApiAdminContentMediaIdRouteImport } from './routes/api/admin/content/media.$id'
 import { Route as ApiAdminReferralsTreeTelegramIdRouteImport } from './routes/api/admin/referrals/tree.$telegramId'
 import { Route as ApiMeTasksIdAccountRouteImport } from './routes/api/me/tasks/$id.account'
+import { Route as ApiAdminAppearanceThemesIdActionRouteImport } from './routes/api/admin/appearance/themes.$id.action'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -321,6 +330,11 @@ const ApiAppConfigRoute = ApiAppConfigRouteImport.update({
   path: '/api/app/config',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAppearanceCurrentRoute = ApiAppearanceCurrentRouteImport.update({
+  id: '/api/appearance/current',
+  path: '/api/appearance/current',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthLogoutRoute = ApiAuthLogoutRouteImport.update({
   id: '/api/auth/logout',
   path: '/api/auth/logout',
@@ -406,6 +420,35 @@ const ApiAdminAppSettingsSectionRoute =
   ApiAdminAppSettingsSectionRouteImport.update({
     id: '/api/admin/app-settings/$section',
     path: '/api/admin/app-settings/$section',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminAppearanceIndexRoute = ApiAdminAppearanceIndexRouteImport.update({
+  id: '/api/admin/appearance/',
+  path: '/api/admin/appearance/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminAppearanceActionRoute =
+  ApiAdminAppearanceActionRouteImport.update({
+    id: '/api/admin/appearance/action',
+    path: '/api/admin/appearance/action',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminAppearanceAssetsRoute =
+  ApiAdminAppearanceAssetsRouteImport.update({
+    id: '/api/admin/appearance/assets',
+    path: '/api/admin/appearance/assets',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminAppearancePreviewRoute =
+  ApiAdminAppearancePreviewRouteImport.update({
+    id: '/api/admin/appearance/preview',
+    path: '/api/admin/appearance/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminAppearanceThemesRoute =
+  ApiAdminAppearanceThemesRouteImport.update({
+    id: '/api/admin/appearance/themes',
+    path: '/api/admin/appearance/themes',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiAdminBroadcastsIndexRoute = ApiAdminBroadcastsIndexRouteImport.update({
@@ -586,6 +629,11 @@ const ApiAdminWithdrawalsIdRoute = ApiAdminWithdrawalsIdRouteImport.update({
   path: '/api/admin/withdrawals/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAppearanceAssetsIdRoute = ApiAppearanceAssetsIdRouteImport.update({
+  id: '/api/appearance/assets/$id',
+  path: '/api/appearance/assets/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiContentMediaIdRoute = ApiContentMediaIdRouteImport.update({
   id: '/api/content/media/$id',
   path: '/api/content/media/$id',
@@ -648,6 +696,12 @@ const ApiPublicTelegramWebhookRoute =
     path: '/api/public/telegram/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAdminAppearanceThemesIdRoute =
+  ApiAdminAppearanceThemesIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => ApiAdminAppearanceThemesRoute,
+  } as any)
 const ApiAdminBroadcastsIdControlRoute =
   ApiAdminBroadcastsIdControlRouteImport.update({
     id: '/control',
@@ -693,6 +747,12 @@ const ApiMeTasksIdAccountRoute = ApiMeTasksIdAccountRouteImport.update({
   path: '/api/me/tasks/$id/account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminAppearanceThemesIdActionRoute =
+  ApiAdminAppearanceThemesIdActionRouteImport.update({
+    id: '/action',
+    path: '/action',
+    getParentRoute: () => ApiAdminAppearanceThemesIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -735,6 +795,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/subscriptions': typeof ApiAdminSubscriptionsRoute
   '/api/admin/withdrawal-rules': typeof ApiAdminWithdrawalRulesRoute
   '/api/app/config': typeof ApiAppConfigRoute
+  '/api/appearance/current': typeof ApiAppearanceCurrentRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
   '/api/auth/telegram': typeof ApiAuthTelegramRoute
@@ -750,6 +811,10 @@ export interface FileRoutesByFullPath {
   '/api/admin/$collection/$id': typeof ApiAdminCollectionIdRoute
   '/api/admin/accounts/$id': typeof ApiAdminAccountsIdRoute
   '/api/admin/app-settings/$section': typeof ApiAdminAppSettingsSectionRoute
+  '/api/admin/appearance/action': typeof ApiAdminAppearanceActionRoute
+  '/api/admin/appearance/assets': typeof ApiAdminAppearanceAssetsRoute
+  '/api/admin/appearance/preview': typeof ApiAdminAppearancePreviewRoute
+  '/api/admin/appearance/themes': typeof ApiAdminAppearanceThemesRouteWithChildren
   '/api/admin/broadcasts/$id': typeof ApiAdminBroadcastsIdRouteWithChildren
   '/api/admin/broadcasts/audience-preview': typeof ApiAdminBroadcastsAudiencePreviewRoute
   '/api/admin/broadcasts/export': typeof ApiAdminBroadcastsExportRoute
@@ -775,6 +840,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
   '/api/admin/withdrawals/$id': typeof ApiAdminWithdrawalsIdRoute
+  '/api/appearance/assets/$id': typeof ApiAppearanceAssetsIdRoute
   '/api/content/media/$id': typeof ApiContentMediaIdRoute
   '/api/me/account-jobs/$id': typeof ApiMeAccountJobsIdRoute
   '/api/me/accounts/$id': typeof ApiMeAccountsIdRoute
@@ -786,6 +852,7 @@ export interface FileRoutesByFullPath {
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/admin/accounts/': typeof ApiAdminAccountsIndexRoute
   '/api/admin/app-settings/': typeof ApiAdminAppSettingsIndexRoute
+  '/api/admin/appearance/': typeof ApiAdminAppearanceIndexRoute
   '/api/admin/broadcasts/': typeof ApiAdminBroadcastsIndexRoute
   '/api/admin/content/': typeof ApiAdminContentIndexRoute
   '/api/admin/forwarding/': typeof ApiAdminForwardingIndexRoute
@@ -798,6 +865,7 @@ export interface FileRoutesByFullPath {
   '/api/me/accounts/': typeof ApiMeAccountsIndexRoute
   '/api/me/forwarding/': typeof ApiMeForwardingIndexRoute
   '/api/me/groups/': typeof ApiMeGroupsIndexRoute
+  '/api/admin/appearance/themes/$id': typeof ApiAdminAppearanceThemesIdRouteWithChildren
   '/api/admin/broadcasts/$id/control': typeof ApiAdminBroadcastsIdControlRoute
   '/api/admin/broadcasts/media/$id': typeof ApiAdminBroadcastsMediaIdRoute
   '/api/admin/broadcasts/templates/$id': typeof ApiAdminBroadcastsTemplatesIdRoute
@@ -806,6 +874,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/content/media/$id': typeof ApiAdminContentMediaIdRoute
   '/api/admin/referrals/tree/$telegramId': typeof ApiAdminReferralsTreeTelegramIdRoute
   '/api/me/tasks/$id/account': typeof ApiMeTasksIdAccountRoute
+  '/api/admin/appearance/themes/$id/action': typeof ApiAdminAppearanceThemesIdActionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -848,6 +917,7 @@ export interface FileRoutesByTo {
   '/api/admin/subscriptions': typeof ApiAdminSubscriptionsRoute
   '/api/admin/withdrawal-rules': typeof ApiAdminWithdrawalRulesRoute
   '/api/app/config': typeof ApiAppConfigRoute
+  '/api/appearance/current': typeof ApiAppearanceCurrentRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
   '/api/auth/telegram': typeof ApiAuthTelegramRoute
@@ -863,6 +933,10 @@ export interface FileRoutesByTo {
   '/api/admin/$collection/$id': typeof ApiAdminCollectionIdRoute
   '/api/admin/accounts/$id': typeof ApiAdminAccountsIdRoute
   '/api/admin/app-settings/$section': typeof ApiAdminAppSettingsSectionRoute
+  '/api/admin/appearance/action': typeof ApiAdminAppearanceActionRoute
+  '/api/admin/appearance/assets': typeof ApiAdminAppearanceAssetsRoute
+  '/api/admin/appearance/preview': typeof ApiAdminAppearancePreviewRoute
+  '/api/admin/appearance/themes': typeof ApiAdminAppearanceThemesRouteWithChildren
   '/api/admin/broadcasts/$id': typeof ApiAdminBroadcastsIdRouteWithChildren
   '/api/admin/broadcasts/audience-preview': typeof ApiAdminBroadcastsAudiencePreviewRoute
   '/api/admin/broadcasts/export': typeof ApiAdminBroadcastsExportRoute
@@ -888,6 +962,7 @@ export interface FileRoutesByTo {
   '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
   '/api/admin/withdrawals/$id': typeof ApiAdminWithdrawalsIdRoute
+  '/api/appearance/assets/$id': typeof ApiAppearanceAssetsIdRoute
   '/api/content/media/$id': typeof ApiContentMediaIdRoute
   '/api/me/account-jobs/$id': typeof ApiMeAccountJobsIdRoute
   '/api/me/accounts/$id': typeof ApiMeAccountsIdRoute
@@ -899,6 +974,7 @@ export interface FileRoutesByTo {
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/admin/accounts': typeof ApiAdminAccountsIndexRoute
   '/api/admin/app-settings': typeof ApiAdminAppSettingsIndexRoute
+  '/api/admin/appearance': typeof ApiAdminAppearanceIndexRoute
   '/api/admin/broadcasts': typeof ApiAdminBroadcastsIndexRoute
   '/api/admin/content': typeof ApiAdminContentIndexRoute
   '/api/admin/forwarding': typeof ApiAdminForwardingIndexRoute
@@ -911,6 +987,7 @@ export interface FileRoutesByTo {
   '/api/me/accounts': typeof ApiMeAccountsIndexRoute
   '/api/me/forwarding': typeof ApiMeForwardingIndexRoute
   '/api/me/groups': typeof ApiMeGroupsIndexRoute
+  '/api/admin/appearance/themes/$id': typeof ApiAdminAppearanceThemesIdRouteWithChildren
   '/api/admin/broadcasts/$id/control': typeof ApiAdminBroadcastsIdControlRoute
   '/api/admin/broadcasts/media/$id': typeof ApiAdminBroadcastsMediaIdRoute
   '/api/admin/broadcasts/templates/$id': typeof ApiAdminBroadcastsTemplatesIdRoute
@@ -919,6 +996,7 @@ export interface FileRoutesByTo {
   '/api/admin/content/media/$id': typeof ApiAdminContentMediaIdRoute
   '/api/admin/referrals/tree/$telegramId': typeof ApiAdminReferralsTreeTelegramIdRoute
   '/api/me/tasks/$id/account': typeof ApiMeTasksIdAccountRoute
+  '/api/admin/appearance/themes/$id/action': typeof ApiAdminAppearanceThemesIdActionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -962,6 +1040,7 @@ export interface FileRoutesById {
   '/api/admin/subscriptions': typeof ApiAdminSubscriptionsRoute
   '/api/admin/withdrawal-rules': typeof ApiAdminWithdrawalRulesRoute
   '/api/app/config': typeof ApiAppConfigRoute
+  '/api/appearance/current': typeof ApiAppearanceCurrentRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
   '/api/auth/telegram': typeof ApiAuthTelegramRoute
@@ -977,6 +1056,10 @@ export interface FileRoutesById {
   '/api/admin/$collection/$id': typeof ApiAdminCollectionIdRoute
   '/api/admin/accounts/$id': typeof ApiAdminAccountsIdRoute
   '/api/admin/app-settings/$section': typeof ApiAdminAppSettingsSectionRoute
+  '/api/admin/appearance/action': typeof ApiAdminAppearanceActionRoute
+  '/api/admin/appearance/assets': typeof ApiAdminAppearanceAssetsRoute
+  '/api/admin/appearance/preview': typeof ApiAdminAppearancePreviewRoute
+  '/api/admin/appearance/themes': typeof ApiAdminAppearanceThemesRouteWithChildren
   '/api/admin/broadcasts/$id': typeof ApiAdminBroadcastsIdRouteWithChildren
   '/api/admin/broadcasts/audience-preview': typeof ApiAdminBroadcastsAudiencePreviewRoute
   '/api/admin/broadcasts/export': typeof ApiAdminBroadcastsExportRoute
@@ -1002,6 +1085,7 @@ export interface FileRoutesById {
   '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
   '/api/admin/withdrawals/$id': typeof ApiAdminWithdrawalsIdRoute
+  '/api/appearance/assets/$id': typeof ApiAppearanceAssetsIdRoute
   '/api/content/media/$id': typeof ApiContentMediaIdRoute
   '/api/me/account-jobs/$id': typeof ApiMeAccountJobsIdRoute
   '/api/me/accounts/$id': typeof ApiMeAccountsIdRoute
@@ -1013,6 +1097,7 @@ export interface FileRoutesById {
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/admin/accounts/': typeof ApiAdminAccountsIndexRoute
   '/api/admin/app-settings/': typeof ApiAdminAppSettingsIndexRoute
+  '/api/admin/appearance/': typeof ApiAdminAppearanceIndexRoute
   '/api/admin/broadcasts/': typeof ApiAdminBroadcastsIndexRoute
   '/api/admin/content/': typeof ApiAdminContentIndexRoute
   '/api/admin/forwarding/': typeof ApiAdminForwardingIndexRoute
@@ -1025,6 +1110,7 @@ export interface FileRoutesById {
   '/api/me/accounts/': typeof ApiMeAccountsIndexRoute
   '/api/me/forwarding/': typeof ApiMeForwardingIndexRoute
   '/api/me/groups/': typeof ApiMeGroupsIndexRoute
+  '/api/admin/appearance/themes/$id': typeof ApiAdminAppearanceThemesIdRouteWithChildren
   '/api/admin/broadcasts/$id/control': typeof ApiAdminBroadcastsIdControlRoute
   '/api/admin/broadcasts/media/$id': typeof ApiAdminBroadcastsMediaIdRoute
   '/api/admin/broadcasts/templates/$id': typeof ApiAdminBroadcastsTemplatesIdRoute
@@ -1033,6 +1119,7 @@ export interface FileRoutesById {
   '/api/admin/content/media/$id': typeof ApiAdminContentMediaIdRoute
   '/api/admin/referrals/tree/$telegramId': typeof ApiAdminReferralsTreeTelegramIdRoute
   '/api/me/tasks/$id/account': typeof ApiMeTasksIdAccountRoute
+  '/api/admin/appearance/themes/$id/action': typeof ApiAdminAppearanceThemesIdActionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1077,6 +1164,7 @@ export interface FileRouteTypes {
     | '/api/admin/subscriptions'
     | '/api/admin/withdrawal-rules'
     | '/api/app/config'
+    | '/api/appearance/current'
     | '/api/auth/logout'
     | '/api/auth/me'
     | '/api/auth/telegram'
@@ -1092,6 +1180,10 @@ export interface FileRouteTypes {
     | '/api/admin/$collection/$id'
     | '/api/admin/accounts/$id'
     | '/api/admin/app-settings/$section'
+    | '/api/admin/appearance/action'
+    | '/api/admin/appearance/assets'
+    | '/api/admin/appearance/preview'
+    | '/api/admin/appearance/themes'
     | '/api/admin/broadcasts/$id'
     | '/api/admin/broadcasts/audience-preview'
     | '/api/admin/broadcasts/export'
@@ -1117,6 +1209,7 @@ export interface FileRouteTypes {
     | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
     | '/api/admin/withdrawals/$id'
+    | '/api/appearance/assets/$id'
     | '/api/content/media/$id'
     | '/api/me/account-jobs/$id'
     | '/api/me/accounts/$id'
@@ -1128,6 +1221,7 @@ export interface FileRouteTypes {
     | '/api/public/telegram/webhook'
     | '/api/admin/accounts/'
     | '/api/admin/app-settings/'
+    | '/api/admin/appearance/'
     | '/api/admin/broadcasts/'
     | '/api/admin/content/'
     | '/api/admin/forwarding/'
@@ -1140,6 +1234,7 @@ export interface FileRouteTypes {
     | '/api/me/accounts/'
     | '/api/me/forwarding/'
     | '/api/me/groups/'
+    | '/api/admin/appearance/themes/$id'
     | '/api/admin/broadcasts/$id/control'
     | '/api/admin/broadcasts/media/$id'
     | '/api/admin/broadcasts/templates/$id'
@@ -1148,6 +1243,7 @@ export interface FileRouteTypes {
     | '/api/admin/content/media/$id'
     | '/api/admin/referrals/tree/$telegramId'
     | '/api/me/tasks/$id/account'
+    | '/api/admin/appearance/themes/$id/action'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1190,6 +1286,7 @@ export interface FileRouteTypes {
     | '/api/admin/subscriptions'
     | '/api/admin/withdrawal-rules'
     | '/api/app/config'
+    | '/api/appearance/current'
     | '/api/auth/logout'
     | '/api/auth/me'
     | '/api/auth/telegram'
@@ -1205,6 +1302,10 @@ export interface FileRouteTypes {
     | '/api/admin/$collection/$id'
     | '/api/admin/accounts/$id'
     | '/api/admin/app-settings/$section'
+    | '/api/admin/appearance/action'
+    | '/api/admin/appearance/assets'
+    | '/api/admin/appearance/preview'
+    | '/api/admin/appearance/themes'
     | '/api/admin/broadcasts/$id'
     | '/api/admin/broadcasts/audience-preview'
     | '/api/admin/broadcasts/export'
@@ -1230,6 +1331,7 @@ export interface FileRouteTypes {
     | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
     | '/api/admin/withdrawals/$id'
+    | '/api/appearance/assets/$id'
     | '/api/content/media/$id'
     | '/api/me/account-jobs/$id'
     | '/api/me/accounts/$id'
@@ -1241,6 +1343,7 @@ export interface FileRouteTypes {
     | '/api/public/telegram/webhook'
     | '/api/admin/accounts'
     | '/api/admin/app-settings'
+    | '/api/admin/appearance'
     | '/api/admin/broadcasts'
     | '/api/admin/content'
     | '/api/admin/forwarding'
@@ -1253,6 +1356,7 @@ export interface FileRouteTypes {
     | '/api/me/accounts'
     | '/api/me/forwarding'
     | '/api/me/groups'
+    | '/api/admin/appearance/themes/$id'
     | '/api/admin/broadcasts/$id/control'
     | '/api/admin/broadcasts/media/$id'
     | '/api/admin/broadcasts/templates/$id'
@@ -1261,6 +1365,7 @@ export interface FileRouteTypes {
     | '/api/admin/content/media/$id'
     | '/api/admin/referrals/tree/$telegramId'
     | '/api/me/tasks/$id/account'
+    | '/api/admin/appearance/themes/$id/action'
   id:
     | '__root__'
     | '/'
@@ -1303,6 +1408,7 @@ export interface FileRouteTypes {
     | '/api/admin/subscriptions'
     | '/api/admin/withdrawal-rules'
     | '/api/app/config'
+    | '/api/appearance/current'
     | '/api/auth/logout'
     | '/api/auth/me'
     | '/api/auth/telegram'
@@ -1318,6 +1424,10 @@ export interface FileRouteTypes {
     | '/api/admin/$collection/$id'
     | '/api/admin/accounts/$id'
     | '/api/admin/app-settings/$section'
+    | '/api/admin/appearance/action'
+    | '/api/admin/appearance/assets'
+    | '/api/admin/appearance/preview'
+    | '/api/admin/appearance/themes'
     | '/api/admin/broadcasts/$id'
     | '/api/admin/broadcasts/audience-preview'
     | '/api/admin/broadcasts/export'
@@ -1343,6 +1453,7 @@ export interface FileRouteTypes {
     | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
     | '/api/admin/withdrawals/$id'
+    | '/api/appearance/assets/$id'
     | '/api/content/media/$id'
     | '/api/me/account-jobs/$id'
     | '/api/me/accounts/$id'
@@ -1354,6 +1465,7 @@ export interface FileRouteTypes {
     | '/api/public/telegram/webhook'
     | '/api/admin/accounts/'
     | '/api/admin/app-settings/'
+    | '/api/admin/appearance/'
     | '/api/admin/broadcasts/'
     | '/api/admin/content/'
     | '/api/admin/forwarding/'
@@ -1366,6 +1478,7 @@ export interface FileRouteTypes {
     | '/api/me/accounts/'
     | '/api/me/forwarding/'
     | '/api/me/groups/'
+    | '/api/admin/appearance/themes/$id'
     | '/api/admin/broadcasts/$id/control'
     | '/api/admin/broadcasts/media/$id'
     | '/api/admin/broadcasts/templates/$id'
@@ -1374,6 +1487,7 @@ export interface FileRouteTypes {
     | '/api/admin/content/media/$id'
     | '/api/admin/referrals/tree/$telegramId'
     | '/api/me/tasks/$id/account'
+    | '/api/admin/appearance/themes/$id/action'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1417,6 +1531,7 @@ export interface RootRouteChildren {
   ApiAdminSubscriptionsRoute: typeof ApiAdminSubscriptionsRoute
   ApiAdminWithdrawalRulesRoute: typeof ApiAdminWithdrawalRulesRoute
   ApiAppConfigRoute: typeof ApiAppConfigRoute
+  ApiAppearanceCurrentRoute: typeof ApiAppearanceCurrentRoute
   ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
   ApiAuthMeRoute: typeof ApiAuthMeRoute
   ApiAuthTelegramRoute: typeof ApiAuthTelegramRoute
@@ -1431,6 +1546,10 @@ export interface RootRouteChildren {
   ApiMeIndexRoute: typeof ApiMeIndexRoute
   ApiAdminAccountsIdRoute: typeof ApiAdminAccountsIdRoute
   ApiAdminAppSettingsSectionRoute: typeof ApiAdminAppSettingsSectionRoute
+  ApiAdminAppearanceActionRoute: typeof ApiAdminAppearanceActionRoute
+  ApiAdminAppearanceAssetsRoute: typeof ApiAdminAppearanceAssetsRoute
+  ApiAdminAppearancePreviewRoute: typeof ApiAdminAppearancePreviewRoute
+  ApiAdminAppearanceThemesRoute: typeof ApiAdminAppearanceThemesRouteWithChildren
   ApiAdminBroadcastsIdRoute: typeof ApiAdminBroadcastsIdRouteWithChildren
   ApiAdminBroadcastsAudiencePreviewRoute: typeof ApiAdminBroadcastsAudiencePreviewRoute
   ApiAdminBroadcastsExportRoute: typeof ApiAdminBroadcastsExportRoute
@@ -1456,6 +1575,7 @@ export interface RootRouteChildren {
   ApiAdminUsersIdRoute: typeof ApiAdminUsersIdRoute
   ApiAdminWalletAdjustRoute: typeof ApiAdminWalletAdjustRoute
   ApiAdminWithdrawalsIdRoute: typeof ApiAdminWithdrawalsIdRoute
+  ApiAppearanceAssetsIdRoute: typeof ApiAppearanceAssetsIdRoute
   ApiContentMediaIdRoute: typeof ApiContentMediaIdRoute
   ApiMeAccountJobsIdRoute: typeof ApiMeAccountJobsIdRoute
   ApiMeAccountsIdRoute: typeof ApiMeAccountsIdRoute
@@ -1467,6 +1587,7 @@ export interface RootRouteChildren {
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
   ApiAdminAccountsIndexRoute: typeof ApiAdminAccountsIndexRoute
   ApiAdminAppSettingsIndexRoute: typeof ApiAdminAppSettingsIndexRoute
+  ApiAdminAppearanceIndexRoute: typeof ApiAdminAppearanceIndexRoute
   ApiAdminBroadcastsIndexRoute: typeof ApiAdminBroadcastsIndexRoute
   ApiAdminContentIndexRoute: typeof ApiAdminContentIndexRoute
   ApiAdminForwardingIndexRoute: typeof ApiAdminForwardingIndexRoute
@@ -1765,6 +1886,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAppConfigRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/appearance/current': {
+      id: '/api/appearance/current'
+      path: '/api/appearance/current'
+      fullPath: '/api/appearance/current'
+      preLoaderRoute: typeof ApiAppearanceCurrentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/logout': {
       id: '/api/auth/logout'
       path: '/api/auth/logout'
@@ -1882,6 +2010,41 @@ declare module '@tanstack/react-router' {
       path: '/api/admin/app-settings/$section'
       fullPath: '/api/admin/app-settings/$section'
       preLoaderRoute: typeof ApiAdminAppSettingsSectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/appearance/': {
+      id: '/api/admin/appearance/'
+      path: '/api/admin/appearance'
+      fullPath: '/api/admin/appearance/'
+      preLoaderRoute: typeof ApiAdminAppearanceIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/appearance/action': {
+      id: '/api/admin/appearance/action'
+      path: '/api/admin/appearance/action'
+      fullPath: '/api/admin/appearance/action'
+      preLoaderRoute: typeof ApiAdminAppearanceActionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/appearance/assets': {
+      id: '/api/admin/appearance/assets'
+      path: '/api/admin/appearance/assets'
+      fullPath: '/api/admin/appearance/assets'
+      preLoaderRoute: typeof ApiAdminAppearanceAssetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/appearance/preview': {
+      id: '/api/admin/appearance/preview'
+      path: '/api/admin/appearance/preview'
+      fullPath: '/api/admin/appearance/preview'
+      preLoaderRoute: typeof ApiAdminAppearancePreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/appearance/themes': {
+      id: '/api/admin/appearance/themes'
+      path: '/api/admin/appearance/themes'
+      fullPath: '/api/admin/appearance/themes'
+      preLoaderRoute: typeof ApiAdminAppearanceThemesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/admin/broadcasts/': {
@@ -2122,6 +2285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminWithdrawalsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/appearance/assets/$id': {
+      id: '/api/appearance/assets/$id'
+      path: '/api/appearance/assets/$id'
+      fullPath: '/api/appearance/assets/$id'
+      preLoaderRoute: typeof ApiAppearanceAssetsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/content/media/$id': {
       id: '/api/content/media/$id'
       path: '/api/content/media/$id'
@@ -2206,6 +2376,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTelegramWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/appearance/themes/$id': {
+      id: '/api/admin/appearance/themes/$id'
+      path: '/$id'
+      fullPath: '/api/admin/appearance/themes/$id'
+      preLoaderRoute: typeof ApiAdminAppearanceThemesIdRouteImport
+      parentRoute: typeof ApiAdminAppearanceThemesRoute
+    }
     '/api/admin/broadcasts/$id/control': {
       id: '/api/admin/broadcasts/$id/control'
       path: '/control'
@@ -2262,6 +2439,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMeTasksIdAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/appearance/themes/$id/action': {
+      id: '/api/admin/appearance/themes/$id/action'
+      path: '/action'
+      fullPath: '/api/admin/appearance/themes/$id/action'
+      preLoaderRoute: typeof ApiAdminAppearanceThemesIdActionRouteImport
+      parentRoute: typeof ApiAdminAppearanceThemesIdRoute
+    }
   }
 }
 
@@ -2275,6 +2459,36 @@ const ApiAdminCollectionRouteChildren: ApiAdminCollectionRouteChildren = {
 
 const ApiAdminCollectionRouteWithChildren =
   ApiAdminCollectionRoute._addFileChildren(ApiAdminCollectionRouteChildren)
+
+interface ApiAdminAppearanceThemesIdRouteChildren {
+  ApiAdminAppearanceThemesIdActionRoute: typeof ApiAdminAppearanceThemesIdActionRoute
+}
+
+const ApiAdminAppearanceThemesIdRouteChildren: ApiAdminAppearanceThemesIdRouteChildren =
+  {
+    ApiAdminAppearanceThemesIdActionRoute:
+      ApiAdminAppearanceThemesIdActionRoute,
+  }
+
+const ApiAdminAppearanceThemesIdRouteWithChildren =
+  ApiAdminAppearanceThemesIdRoute._addFileChildren(
+    ApiAdminAppearanceThemesIdRouteChildren,
+  )
+
+interface ApiAdminAppearanceThemesRouteChildren {
+  ApiAdminAppearanceThemesIdRoute: typeof ApiAdminAppearanceThemesIdRouteWithChildren
+}
+
+const ApiAdminAppearanceThemesRouteChildren: ApiAdminAppearanceThemesRouteChildren =
+  {
+    ApiAdminAppearanceThemesIdRoute:
+      ApiAdminAppearanceThemesIdRouteWithChildren,
+  }
+
+const ApiAdminAppearanceThemesRouteWithChildren =
+  ApiAdminAppearanceThemesRoute._addFileChildren(
+    ApiAdminAppearanceThemesRouteChildren,
+  )
 
 interface ApiAdminBroadcastsIdRouteChildren {
   ApiAdminBroadcastsIdControlRoute: typeof ApiAdminBroadcastsIdControlRoute
@@ -2380,6 +2594,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminSubscriptionsRoute: ApiAdminSubscriptionsRoute,
   ApiAdminWithdrawalRulesRoute: ApiAdminWithdrawalRulesRoute,
   ApiAppConfigRoute: ApiAppConfigRoute,
+  ApiAppearanceCurrentRoute: ApiAppearanceCurrentRoute,
   ApiAuthLogoutRoute: ApiAuthLogoutRoute,
   ApiAuthMeRoute: ApiAuthMeRoute,
   ApiAuthTelegramRoute: ApiAuthTelegramRoute,
@@ -2394,6 +2609,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMeIndexRoute: ApiMeIndexRoute,
   ApiAdminAccountsIdRoute: ApiAdminAccountsIdRoute,
   ApiAdminAppSettingsSectionRoute: ApiAdminAppSettingsSectionRoute,
+  ApiAdminAppearanceActionRoute: ApiAdminAppearanceActionRoute,
+  ApiAdminAppearanceAssetsRoute: ApiAdminAppearanceAssetsRoute,
+  ApiAdminAppearancePreviewRoute: ApiAdminAppearancePreviewRoute,
+  ApiAdminAppearanceThemesRoute: ApiAdminAppearanceThemesRouteWithChildren,
   ApiAdminBroadcastsIdRoute: ApiAdminBroadcastsIdRouteWithChildren,
   ApiAdminBroadcastsAudiencePreviewRoute:
     ApiAdminBroadcastsAudiencePreviewRoute,
@@ -2421,6 +2640,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminUsersIdRoute: ApiAdminUsersIdRoute,
   ApiAdminWalletAdjustRoute: ApiAdminWalletAdjustRoute,
   ApiAdminWithdrawalsIdRoute: ApiAdminWithdrawalsIdRoute,
+  ApiAppearanceAssetsIdRoute: ApiAppearanceAssetsIdRoute,
   ApiContentMediaIdRoute: ApiContentMediaIdRoute,
   ApiMeAccountJobsIdRoute: ApiMeAccountJobsIdRoute,
   ApiMeAccountsIdRoute: ApiMeAccountsIdRoute,
@@ -2432,6 +2652,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
   ApiAdminAccountsIndexRoute: ApiAdminAccountsIndexRoute,
   ApiAdminAppSettingsIndexRoute: ApiAdminAppSettingsIndexRoute,
+  ApiAdminAppearanceIndexRoute: ApiAdminAppearanceIndexRoute,
   ApiAdminBroadcastsIndexRoute: ApiAdminBroadcastsIndexRoute,
   ApiAdminContentIndexRoute: ApiAdminContentIndexRoute,
   ApiAdminForwardingIndexRoute: ApiAdminForwardingIndexRoute,

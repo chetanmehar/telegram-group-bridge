@@ -50,7 +50,6 @@ export const schemas = {
   }),
   templates: z.object({ key: z.string().regex(/^[a-z0-9_.-]{2,64}$/), title: str(120), body: str(4000), enabled: z.boolean().default(true), buttons: z.array(z.object({ text: str(64), url: https })).max(10).default([]) }),
   app_settings: z.object({ key: z.literal("global"), values: z.record(z.string(), z.unknown()) }),
-  themes: z.object({ key: z.literal("active"), values: z.record(z.string(), z.unknown()) }),
   support_tickets: z.object({
     telegramId: tgId, subject: str(160), status: z.enum(["open", "in_progress", "resolved", "closed"]).default("open"), priority: z.enum(["high", "medium", "low"]).default("medium"),
     messages: z.array(z.object({ from: z.enum(["user", "owner", "auto"]), text: str(4000), at: z.coerce.date() })).max(500).default([]),
@@ -67,7 +66,7 @@ export type CollectionName = keyof typeof schemas;
 
 /** Collections the Owner may edit through generic CRUD. Money collections are written only through atomic endpoints. */
 export const crudCollections = (Object.keys(schemas) as CollectionName[]).filter((c) => c !== "users" && c !== "plans" && c !== "subscriptions" && c !== "groups" && c !== "telegram_accounts" && c !== "referrals" && c !== "rewards" && c !== "broadcasts");
-export const readOnlyCollections = ["users", "plans", "subscriptions", "groups", "payment_gateways", "wallets", "transactions", "payments", "withdrawals", "activity_logs", "system_logs", "backups", "referrals", "rewards", "referral_transactions", "referral_settings", "broadcasts", "broadcast_recipients", "broadcast_logs", "message_templates", "content_templates", "app_content", "content_categories", "content_versions"] as const;
+export const readOnlyCollections = ["users", "plans", "subscriptions", "groups", "payment_gateways", "wallets", "transactions", "payments", "withdrawals", "activity_logs", "system_logs", "backups", "referrals", "rewards", "referral_transactions", "referral_settings", "broadcasts", "broadcast_recipients", "broadcast_logs", "message_templates", "content_templates", "app_content", "content_categories", "content_versions", "themes", "appearance_settings", "theme_versions", "branding_assets"] as const;
 export const allCollections = [...crudCollections, ...readOnlyCollections] as const;
 
 export const searchFields: Partial<Record<string, string[]>> = {
