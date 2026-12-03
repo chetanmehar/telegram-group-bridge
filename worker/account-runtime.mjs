@@ -1,3 +1,4 @@
+import { safeAutoNotify } from './notification-core.mjs';
 // Node-only MTProto runtime: never imported by a UI route or the preview SSR graph.
 import { TelegramClient, Api } from 'teleproto';
 import { StringSession } from 'teleproto/sessions';
@@ -42,6 +43,7 @@ export async function failAccount(db, account, error) {
   if (authFailure(error)) {
     await db.collection('telegram_accounts').updateOne({ _id: account._id }, { $set: { connection_status: /REVOKED/.test(error.errorMessage ?? error.message) ? 'revoked' : 'expired', account_status: 'inactive', last_error: message, updated_at: new Date() } });
     await db.collection('forwarding_tasks').updateMany({ accountIds: String(account._id), status: { $in: ['queued', 'running'] } }, { $set: { status: 'paused', lastError: message, updatedAt: new Date() } });
+    if (account.connection_status === 'connected') for (const uid of new Set([account.user_id, account.assigned_user_id].filter(Boolean))) await safeAutoNotify(db, { event: 'account_disconnected', userId: uid, key: `${account._id}:${account.last_checked_at ? new Date(account.last_checked_at).getTime() : 0}`, vars: { account: account.label ?? account.telegram_username ?? 'account', reason: /REVOKED/.test(error.errorMessage ?? error.message) ? 'session revoked' : 'session expired' } });
   }
   await db.collection('system_logs').insertOne({ source: 'accounts', level: 'error', message, meta: { accountId: String(account._id) }, createdAt: new Date() });
 }

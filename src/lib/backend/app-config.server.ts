@@ -1,5 +1,6 @@
 // App Settings persistence and enforcement. Five MongoDB section collections; every user API checks
 // maintenance, feature flags and force-join here so disabled features stop working server-side.
+import { queueSystemNotification } from "../../../worker/notification-core.mjs";
 import type { Db } from "mongodb";
 import { z } from "zod";
 import { HttpError, getSession } from "./http.server";
@@ -40,6 +41,7 @@ export async function saveSettings(db: Db, actor: Actor, patch: Partial<AppSetti
       await db.collection("activity_logs").insertOne({ telegramId: actor.tgId, action: "app_settings:update", meta: { sections: changed }, createdAt: now }, { session });
     });
   } finally { await session.endSession(); }
+  if (changed.includes("maintenance")) await maintenanceNotifications(db, current, next).catch(e => console.error("maintenance notification failed:", e instanceof Error ? e.message : e));
   return { settings: next, changed };
 }
 export const parseFull = (input: unknown) => fullBody.parse(input).settings as Partial<AppSettings>;
@@ -103,3 +105,14 @@ export function forwardingTaskDecision(s: AppSettings, task: { runAt?: string | 
   return null;
 }
 export { defaultSettings };
+
+/** Maintenance notices are queued only for real maintenance state changes; superseded future notices are cancelled. */
+export async function maintenanceNotifications(db: Db, before: AppSettings, after: AppSettings, now = new Date()) {
+  await db.collection("notifications").updateMany({ source: "auto", event: { $in: ["maintenance_started", "maintenance_completed"] }, status: "Scheduled", next_run_at: { $gt: now } }, { $set: { status: "Cancelled", updated_at: now } });
+  const at = (v: string) => { const t = Date.parse(v); return v && Number.isFinite(t) && t > now.getTime() ? new Date(t) : now; };
+  if (after.maintenance) {
+    const start = at(after.maintenanceStart);
+    await queueSystemNotification(db, { event: "maintenance_started", key: `${start.toISOString()}:${after.maintenanceMessage}`, vars: { message: after.maintenanceMessage }, runAt: start, now });
+    if (after.maintenanceEnd && Date.parse(after.maintenanceEnd) > start.getTime()) await queueSystemNotification(db, { event: "maintenance_completed", key: new Date(after.maintenanceEnd).toISOString(), runAt: at(after.maintenanceEnd), now });
+  } else if (before.maintenance) await queueSystemNotification(db, { event: "maintenance_completed", key: `off:${now.toISOString()}`, runAt: now, now });
+}

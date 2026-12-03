@@ -1,3 +1,4 @@
+import { safeAutoNotify } from "../../../../worker/notification-core.mjs";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { api, HttpError, readJson, SESSION_COOKIE } from "@/lib/backend/http.server";
@@ -37,6 +38,7 @@ export const Route = createFileRoute("/api/auth/telegram")({
           ).then((r) => { if (r.lastErrorObject?.["upserted"]) created = true; return r.value; });
           if (doc?.["account_status"] === "banned") throw new HttpError(403, "This account is banned");
           await db.collection("wallets").updateOne({ telegramId: user.id }, { $setOnInsert: { telegramId: user.id, balance: 0, held: 0, createdAt: now } }, { upsert: true });
+          if (created) await safeAutoNotify(db, { event: "welcome", userId: user.id, key: String(user.id) });
           if (created && settings.referralRegistration && settings.features.referrals) await attributeNewUser(db, user.id, parseStartCode(startParam));
           await logActivity(db, { telegramId: user.id, action: isOwner ? "owner_login" : "login", meta: { sid, ua: request.headers.get("user-agent")?.slice(0, 200) } });
           return doc;

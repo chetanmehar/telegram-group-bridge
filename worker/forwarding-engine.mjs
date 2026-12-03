@@ -1,4 +1,5 @@
 import { ObjectId } from 'mongodb';
+import { safeAutoNotify } from './notification-core.mjs';
 import { randomUUID } from 'node:crypto';
 import { permittedChat } from './group-access.mjs';
 import { taskAccount, sourceMessages, sendAccountMessage } from './account-forwarding.mjs';
@@ -41,6 +42,7 @@ export function forwardingEngine(db, { workerId, tg, minimumInterval = 3000, sto
   if(operations.length)await queue.bulkWrite(operations,{ordered:false});
   await tasks.updateOne({_id:task._id,lockedBy:workerId,status:'running'},{$set:{prepared:true,prepareAttempts:0,lastSourceMessageId:Math.max(task.lastSourceMessageId??0,cursor,...snapshot),updatedAt:now()},$unset:{pendingSourceIds:'',pendingSourceCursor:''}});
   await log(task,`Source snapshot prepared: ${snapshot.length} eligible messages; no messages sent`);
+  if(snapshot.length)await safeAutoNotify(db,{event:'forwarding_started',userId:task.ownerTelegramId,key:`${task._id}:${Math.max(task.lastSourceMessageId??0,cursor,...snapshot)}`,vars:{task:task.name??'Forwarding task'}});
  }
  async function finish(task){
   const outstanding=await queue.countDocuments({taskId:String(task._id),status:{$in:['queued','retry','claimed','sending']}});if(outstanding)return;
@@ -48,6 +50,8 @@ export function forwardingEngine(db, { workerId, tg, minimumInterval = 3000, sto
   const status=unknown?'paused':failed?'failed':task.automatic?'scheduled':'completed';
   await tasks.updateOne({_id:task._id,lockedBy:workerId,status:'running'},{$set:{status,updatedAt:now(),...(task.automatic&&!unknown&&!failed?{prepared:false,nextAttemptAt:new Date(clock()+Math.max(60,task.intervalSec??300)*1000)}:{}),...(status==='completed'?{completedAt:now()}:{})},$unset:{lockedBy:'',lockedUntil:''}});
   if(status==='completed')await log(task,'Task completed; counters include only Telegram-acknowledged messages');
+  if(status==='completed')await safeAutoNotify(db,{event:'forwarding_completed',userId:task.ownerTelegramId,key:String(task._id),vars:{task:task.name??'Forwarding task'}});
+  if(status==='failed')await safeAutoNotify(db,{event:'forwarding_failed',userId:task.ownerTelegramId,key:`${task._id}:${task.lastSourceMessageId??0}`,vars:{task:task.name??'Forwarding task'}});
  }
  async function process(task){
   let context,job,submitted=false,acknowledgementSaved=false,heartbeat;

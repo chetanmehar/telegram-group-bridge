@@ -38,11 +38,6 @@ export const schemas = {
   }),
   referrals: z.object({ referrerTelegramId: tgId, referredTelegramId: tgId, level: z.number().int().min(1).max(3), status: z.enum(["active", "inactive"]).default("active") }),
   rewards: z.object({ telegramId: tgId, kind: z.enum(["signup", "first_deposit", "milestone", "promo", "commission"]), amount: money, status: z.enum(["pending", "approved", "rejected"]).default("pending"), note: z.string().max(300).optional() }),
-  notifications: z.object({
-    title: str(120), body: str(2000), category: z.enum(["announcement", "offer", "plan", "system", "security", "general"]),
-    audience: z.object({ all: z.boolean().default(false), plans: z.array(z.string()).default([]), telegramIds: z.array(tgId).max(5000).default([]) }),
-    pinned: z.boolean().default(false), silent: z.boolean().default(false), sendAt: z.coerce.date().optional(),
-  }),
   broadcasts: z.object({
     text: str(4000), audience: z.object({ plans: z.array(z.string()).default([]), telegramIds: z.array(tgId).max(5000).default([]) }),
     buttons: z.array(z.object({ text: str(64), url: https })).max(10).default([]), status: z.enum(["draft", "scheduled", "sending", "sent", "failed"]).default("draft"),
@@ -66,12 +61,12 @@ export type CollectionName = keyof typeof schemas;
 
 /** Collections the Owner may edit through generic CRUD. Money collections are written only through atomic endpoints. */
 export const crudCollections = (Object.keys(schemas) as CollectionName[]).filter((c) => c !== "users" && c !== "plans" && c !== "subscriptions" && c !== "groups" && c !== "telegram_accounts" && c !== "referrals" && c !== "rewards" && c !== "broadcasts");
-export const readOnlyCollections = ["users", "plans", "subscriptions", "groups", "payment_gateways", "wallets", "transactions", "payments", "withdrawals", "activity_logs", "system_logs", "backups", "referrals", "rewards", "referral_transactions", "referral_settings", "broadcasts", "broadcast_recipients", "broadcast_logs", "message_templates", "content_templates", "app_content", "content_categories", "content_versions", "themes", "appearance_settings", "theme_versions", "branding_assets"] as const;
+export const readOnlyCollections = ["users", "plans", "subscriptions", "groups", "payment_gateways", "wallets", "transactions", "payments", "withdrawals", "activity_logs", "system_logs", "backups", "referrals", "rewards", "referral_transactions", "referral_settings", "broadcasts", "broadcast_recipients", "broadcast_logs", "message_templates", "content_templates", "app_content", "content_categories", "content_versions", "themes", "appearance_settings", "theme_versions", "branding_assets", "notifications", "notification_recipients", "notification_settings", "notification_templates", "notification_queue", "notification_logs"] as const;
 export const allCollections = [...crudCollections, ...readOnlyCollections] as const;
 
 export const searchFields: Partial<Record<string, string[]>> = {
   users: ["username", "first_name", "last_name"], groups: ["group_name", "telegram_chat_id", "username"], plans: ["name", "code"], telegram_accounts: ["label"],
-  templates: ["key", "title"], faqs: ["question"], support_tickets: ["subject"], notifications: ["title"], api_integrations: ["name", "key"],
+  templates: ["key", "title"], faqs: ["question"], support_tickets: ["subject"], api_integrations: ["name", "key"],
   transactions: ["reason"], activity_logs: ["action"],
 };
 

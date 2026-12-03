@@ -1,5 +1,6 @@
 // MongoDB operations for plans, subscriptions, wallets, payments, gateways and withdrawals.
 // Money changes use status-guarded atomic updates and unique idempotency keys; the transactions ledger is insert-only.
+import { safeAutoNotify } from "../../../worker/notification-core.mjs";
 import { ObjectId, type Db, type Document } from "mongodb";
 import { HttpError } from "./http.server";
 import { logActivity } from "./mongo.server";
@@ -160,6 +161,7 @@ export async function userSubscriptionAction(db: Db, telegramId: number, a: { ac
   }
   await db.collection("users").updateOne({ telegram_id: telegramId }, { $set: { subscription_id: code, subscription_expires_at: period.endsAt, updated_at: now } });
   await logActivity(db, { telegramId, action: `subscription_${a.action}`, meta: { plan: code, price } });
+  await safeAutoNotify(db, { event: "subscription_activated", userId: telegramId, key: `${key}:${period.endsAt.toISOString()}`, vars: { plan: code, ends_at: period.endsAt.toISOString().slice(0, 10) } });
   return { planCode: code, endsAt: period.endsAt, balance: Number(debited["balance"]) };
 }
 
@@ -182,6 +184,7 @@ export async function ownerSubscriptionAction(db: Db, owner: number, a: { telegr
     if (current) await subs.updateOne({ _id: current["_id"] }, { $set: { status: "replaced", endedAt: now } });
     await subs.insertOne({ telegramId: tg, planCode: plan["code"], status: "active", startsAt: now, endsAt, price: 0, autoRenew: false, source: "owner_grant", by: owner, createdAt: now });
     await db.collection("users").updateOne({ telegram_id: tg }, { $set: { subscription_id: plan["code"], subscription_expires_at: endsAt } });
+    await safeAutoNotify(db, { event: "subscription_activated", userId: tg, key: `grant:${now.getTime()}:${String(plan["code"])}`, vars: { plan: String(plan["code"]), ends_at: endsAt.toISOString().slice(0, 10) } });
   }
   await logActivity(db, { telegramId: owner, action: `owner_subscription_${a.action}`, meta: { user: tg, plan: a.planCode, days: a.days, reason: a.reason } });
   return { ok: true };
@@ -243,10 +246,13 @@ export async function creditPayment(db: Db, id: ObjectId, verifiedBy: string, ex
   try { const { recordDepositCommissions } = await import("./referrals.server"); await recordDepositCommissions(db, p); }
   catch (e) { console.error("Referral commission error:", e instanceof Error ? e.message : e); await db.collection("system_logs").insertOne({ level: "error", message: "referral_commission_failed", meta: { paymentId: String(p["_id"]) }, createdAt: new Date() }); }
   await logActivity(db, { telegramId: tg, action: "payment_success", meta: { id: String(p["_id"]), amount, verifiedBy } });
+  await safeAutoNotify(db, { event: "payment_success", userId: tg, key: String(p["_id"]), vars: { amount } });
   return p;
 }
 export async function failPayment(db: Db, id: ObjectId, reason: string, extra: Document = {}) {
-  return db.collection("payments").findOneAndUpdate({ _id: id, status: "pending" }, { $set: { status: "failed", failReason: reason, decidedAt: new Date(), ...extra } }, { returnDocument: "after" });
+  const p = await db.collection("payments").findOneAndUpdate({ _id: id, status: "pending" }, { $set: { status: "failed", failReason: reason, decidedAt: new Date(), ...extra } }, { returnDocument: "after" });
+  if (p) await safeAutoNotify(db, { event: "payment_failed", userId: Number(p["telegramId"]), key: String(p["_id"]), vars: { amount: Number(p["amount"]), reason } });
+  return p;
 }
 
 /* ---------- withdrawals ---------- */

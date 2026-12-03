@@ -1,6 +1,7 @@
 // MongoDB referral operations. Attribution only happens for brand-new users; rewards have unique keys,
 // are created only from verified deposits or attribution, and credit wallets only on Owner approval in a transaction.
 import { ObjectId, type Db, type Document } from "mongodb";
+import { safeAutoNotify } from "../../../worker/notification-core.mjs";
 import { HttpError } from "./http.server";
 import { buildChain, defaultReferralSettings, depositRewards, levelRate, referralCodeFor, referralLink, referralSettingsSchema, signupReward, type Beneficiary, type ReferralSettings } from "./referrals";
 
@@ -116,6 +117,7 @@ export async function decideRewards(db: Db, owner: number, ids: string[], action
         done = true;
       });
       results.push(done ? { id, status: "approved" } : { id, status: "skipped", error: "Not pending" });
+      if (done) { const rw = await db.collection("rewards").findOne({ _id }); if (rw) await safeAutoNotify(db, { event: "referral_reward", userId: Number(rw["telegramId"]), key: id, vars: { amount: Number(rw["amount"]) } }); }
     } catch (e) { if (isDup(e)) results.push({ id, status: "skipped", error: "Already credited" }); else throw e; }
     finally { await session.endSession(); }
   }

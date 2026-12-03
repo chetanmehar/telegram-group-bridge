@@ -8,6 +8,7 @@ import {
 
 import { AppMenu } from "@/components/AppMenu";
 import { assetUrl, useAppearance, useBrand } from "@/lib/appearance-store";
+import { useUnreadCount } from "@/lib/notifications-client";
 import { Button } from "@/components/ui/button";
 import { useGroupState, forwardingGroups, sourceGroups } from "@/lib/group-store";
 import { useContent, contentAt } from "@/lib/content-store";
@@ -45,7 +46,7 @@ const TYPES = [
 function Index() {
   const settings = useAppSettings();
   const { theme } = useAppearance();
-  const brand = useBrand(settings); const appName = brand.name, tagline = brand.tagline;
+  const brand = useBrand(settings); const unreadCount = useUnreadCount().data?.unread ?? 0; const appName = brand.name, tagline = brand.tagline;
   const plans = usePlans();
   const me = useMe(), forwardApi = useForwardingApi(), accountApi = useAccountsApi();
   const limits = { accounts: accountApi.accounts.length, groups: me.data?.user.forwarding_limits.groups ?? 0, daily: me.data?.user.forwarding_limits.daily ?? 0 };
@@ -84,7 +85,7 @@ function Index() {
             <p className="text-xs text-muted-foreground">{theme.dashboardTitle || "Mini App"}</p>
           </div>
           {theme.showBadge && <span className="flex items-center gap-1 rounded-full border border-gold px-3 py-1 text-sm font-bold"><Crown className="size-4 text-gold" /> PRO</span>}
-          <Button asChild variant="outline" size="icon"><Link to="/notifications" aria-label="Notifications"><Bell /></Link></Button>
+          <Button asChild variant="outline" size="icon" className="relative"><Link to="/notifications" aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}><Bell />{unreadCount > 0 && <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{unreadCount > 99 ? "99+" : unreadCount}</span>}</Link></Button>
         </header>
 
         <div className="flex items-center justify-center gap-3 py-2">
