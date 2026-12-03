@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { withGatedDb } from "@/lib/backend/app-config.server";
 import { api, readJson, requireUser } from "@/lib/backend/http.server";
-import { withDb } from "@/lib/backend/mongo.server";
 import { listGroups, createGroups, bulkGroups } from "@/lib/backend/groups.server";
 export const Route = createFileRoute("/api/me/groups/")({
  server: { handlers: {
- GET: api(async ({ request }) => { const actor = await requireUser(request); return withDb(db => listGroups(db, actor, Object.fromEntries(new URL(request.url).searchParams))); }),
- POST: api(async ({ request }) => { const actor = await requireUser(request); const body = await readJson(request); return withDb(db => createGroups(db, actor, body)); }),
- PATCH: api(async ({ request }) => { const actor = await requireUser(request); const body = await readJson(request); return withDb(db => bulkGroups(db, actor, body)); }),
+ GET: api(async ({ request }) => { const actor = await requireUser(request); return withGatedDb(request, "groups", db => listGroups(db, actor, Object.fromEntries(new URL(request.url).searchParams))); }),
+ POST: api(async ({ request }) => { const actor = await requireUser(request); const body = await readJson(request); return withGatedDb(request, "groups", db => createGroups(db, actor, body)); }),
+ PATCH: api(async ({ request }) => { const actor = await requireUser(request); const body = await readJson(request); return withGatedDb(request, "groups", db => bulkGroups(db, actor, body)); }),
  } },
 });

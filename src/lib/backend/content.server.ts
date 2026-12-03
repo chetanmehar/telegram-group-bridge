@@ -1,4 +1,5 @@
 // MongoDB operations for Content & Templates. Owner-only writes; the Mini App reads only live published snapshots in app_content.
+import { loadSettings } from "./app-config.server";
 import { GridFSBucket, ObjectId, type Db, type ClientSession } from "mongodb";
 import { HttpError } from "./http.server";
 import { isOwnerId } from "./telegram-auth";
@@ -207,6 +208,7 @@ export async function uploadContentMedia(db: Db, actor: number, request: Request
   const form = await request.formData(); const file = form.get("file"); const type = String(form.get("type") ?? "") as MediaType;
   if (!(type in mediaRules)) throw new HttpError(400, "Choose photo, video or document");
   if (!(file instanceof File) || !file.size || file.size > MAX_MEDIA_BYTES) throw new HttpError(400, "Choose a non-empty file no larger than 20 MB");
+  { const app = await loadSettings(db); const maxMb = app.maxUploadMb; if (!(app.allowedMedia as readonly string[]).includes(type)) throw new HttpError(400, `${type} uploads are disabled in App Settings`); if (file.size > maxMb * 1024 * 1024) throw new HttpError(400, `Maximum upload size is ${maxMb} MB`); }
   const mime = file.type;
   if (!(mediaRules[type] as readonly string[]).includes(mime)) throw new HttpError(400, `Unsupported ${type} format`);
   const bytes = new Uint8Array(await file.arrayBuffer());

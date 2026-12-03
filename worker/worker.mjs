@@ -10,12 +10,14 @@ if(!MONGO_URI||!BOT_TOKEN){console.error('Worker not started: MONGO_URI and TELE
 const workerId=`${os.hostname()}-${process.pid}`,client=new MongoClient(MONGO_URI,{retryWrites:true,maxPoolSize:10});
 await client.connect();const fromUri=client.options.dbName,db=client.db(process.env.MONGO_DB_NAME??(fromUri&&fromUri!=='test'?fromUri:'yonic'));
 let stopping=false,telegramVerifiedAt=null,currentTask=null;
+// App Settings gates (Step 10): feature_flags and maintenance_settings are re-read every loop so Owner changes apply without restart.
+async function appGates(){const [f,m]=await Promise.all([db.collection('feature_flags').findOne({key:'global'}),db.collection('maintenance_settings').findOne({key:'global'})]);const fl=f?.values?.features??{},mv=m?.values??{},now=Date.now();const maint=mv.maintenance===true&&!(mv.maintenanceStart&&now<Date.parse(mv.maintenanceStart))&&!(mv.maintenanceEnd&&now>=Date.parse(mv.maintenanceEnd));return{forwarding:fl.forwarding!==false&&!maint,broadcasts:fl.broadcasts!==false};}
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function tg(method,body){const response=await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});const result=await response.json();if(result.ok&&method==='getMe')telegramVerifiedAt=new Date();return result;}
 const accounts=accountJobRunner(db,workerId),engine=forwardingEngine(db,{workerId,tg,minimumInterval:Math.max(1000,Number(process.env.WORKER_MIN_INTERVAL_MS??3000)),stopping:()=>stopping});
 const broadcasts=broadcastEngine(db,{workerId,send:telegramBroadcastSender(BOT_TOKEN),ownerId:Number(process.env.OWNER_TELEGRAM_ID),stopping:()=>stopping});
 let broadcastBusy=false;
-const broadcastTimer=setInterval(()=>{if(broadcastBusy||stopping)return;broadcastBusy=true;void broadcasts.tick().catch(async()=>{await db.collection('system_logs').insertOne({level:'error',source:'broadcast-worker',message:'Broadcast operation failed; uncertain submissions will not be resent',createdAt:new Date()}).catch(()=>{});}).finally(()=>{broadcastBusy=false;});},1500);
+const broadcastTimer=setInterval(()=>{if(broadcastBusy||stopping)return;broadcastBusy=true;void appGates().then(g=>g.broadcasts?broadcasts.tick():undefined).catch(async()=>{await db.collection('system_logs').insertOne({level:'error',source:'broadcast-worker',message:'Broadcast operation failed; uncertain submissions will not be resent',createdAt:new Date()}).catch(()=>{});}).finally(()=>{broadcastBusy=false;});},1500);
 let tickBusy=false;
 const timer=setInterval(()=>{if(tickBusy||stopping)return;tickBusy=true;void Promise.all([accounts.tick(),heartbeat()]).catch(()=>{}).finally(()=>{tickBusy=false;});},1500);
 async function heartbeat(status=stopping?'stopping':'running'){await db.collection('worker_health').updateOne({_id:workerId},{$set:{kind:'forwarding',status,lastSeenAt:new Date(),telegramVerifiedAt,currentTask}},{upsert:true});}
@@ -25,7 +27,7 @@ for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>{stopping=true;})
 try {
  await heartbeat();
  while(!stopping){
-  try{await engine.recover();const task=await engine.claimTask();if(task){currentTask=String(task._id);await engine.process(task);currentTask=null;}else await sleep(tick);}
+  try{await engine.recover();if(!(await appGates()).forwarding){await sleep(tick);continue;}const task=await engine.claimTask();if(task){currentTask=String(task._id);await engine.process(task);currentTask=null;}else await sleep(tick);}
   catch{await db.collection('system_logs').insertOne({level:'error',source:'worker',message:'Forwarding worker operation failed; pending claims will be recovered',createdAt:new Date()}).catch(()=>{});await sleep(tick);}
  }
 }finally{clearInterval(timer);clearInterval(broadcastTimer);while(broadcastBusy||tickBusy)await sleep(100);await broadcasts.heartbeat('stopped').catch(()=>{});await heartbeat('stopping').catch(()=>{});await accounts.close();await heartbeat('stopped').catch(()=>{});await client.close();}

@@ -30,7 +30,7 @@ export function MiniAppContent() {
   const pages = dashboard.filter(i => i.kind === "Static Pages");
   const [page, setPage] = useState<ContentItem>();
   return <>
-    {welcome && <ContentPreview item={welcome} links values={values} />}
+    {welcome && settings.welcomeMessage && <ContentPreview item={welcome} links values={values} />}
     {dashboard.filter(item => item.kind !== "Static Pages" && (settings.features.media || item.kind !== "Banners & Media")).map(item => <ContentPreview key={item.id} item={item} links values={values} />)}
     {pages.length > 0 && <nav className="flex flex-wrap gap-2" aria-label="App information">{pages.map(item => <Button key={item.id} size="sm" variant="ghost" onClick={() => setPage(item)}><FileText />{item.title || item.name}</Button>)}</nav>}
     {page && createPortal(<div role="dialog" aria-modal="true" aria-label={page.name} className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-background/95 p-3"><section className="w-full max-w-md space-y-3 rounded-lg border border-border bg-card p-4"><header className="flex items-center justify-between gap-2"><h2 className="font-bold">{page.title || page.name}</h2><Button variant="ghost" size="icon" aria-label="Close information" onClick={() => setPage(undefined)}><X /></Button></header><ContentPreview item={page} links values={values} /></section></div>, document.body)}

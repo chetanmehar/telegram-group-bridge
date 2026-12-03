@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { accountCreate, accountUpdate, accountAction, accountBulk, accountQuery, accountScope, publicAccount, canUseAccount } from './accounts';
 import { HttpError, requireActiveUser } from './http.server';
 import { logActivity } from './mongo.server';
+import { loadSettings } from './app-config.server';
 import { oid } from './crud.server';
 import { encryptSession } from '../../../worker/session-crypto.mjs';
 type Actor = { tgId: number; isOwner: boolean };
@@ -36,6 +37,8 @@ export async function getAccount(db: Db, actor: Actor, id: string) {
 }
 export async function createAccount(db: Db, actor: Actor, input: unknown) {
   const data = accountCreate.parse(input);
+  const settings = await loadSettings(db);
+  if (!actor.isOwner && (!settings.accountCreation || !settings.features.accounts)) throw new HttpError(403, 'Adding Telegram accounts is disabled by the Owner');
   const session = db.client.startSession();
   let result: ReturnType<typeof publicAccount> | undefined;
   try { await session.withTransaction(async () => {
@@ -43,7 +46,7 @@ export async function createAccount(db: Db, actor: Actor, input: unknown) {
     await db.collection('users').updateOne({ _id: user._id }, { $inc: { account_catalogue_version: 1 } }, { session });
     const expired = user['subscription_expires_at'] && new Date(user['subscription_expires_at']).getTime() <= Date.now();
     const plan = await db.collection('plans').findOne({ code: expired ? 'free' : user['subscription_id'], active: true }, { session });
-    const cap = Number(plan?.['limits']?.accounts ?? 0);
+    const cap = Math.min(Number(plan?.['limits']?.accounts ?? 0), settings.maxAccounts);
     const count = await db.collection('telegram_accounts').countDocuments({ user_id: actor.tgId, removed_at: { $exists: false } }, { session });
     if (!actor.isOwner && count >= cap) throw new HttpError(409, 'Your account limit has been reached');
     const now = new Date();

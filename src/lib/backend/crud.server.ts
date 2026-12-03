@@ -10,6 +10,7 @@ export function readableCollection(name: string | undefined): string {
 export function writableCollection(name: string | undefined): CollectionName {
   if (name?.startsWith('broadcast') || name === 'message_templates') throw new HttpError(403, 'Use protected broadcast APIs');
   if (name === 'scheduled_tasks' || name === 'forwarding_settings' || name === 'forwarding_queue' || name === 'forwarding_logs') throw new HttpError(403, 'Use validated forwarding and scheduler APIs');
+  if (name === 'app_settings' || name === 'feature_flags' || name === 'system_limits' || name === 'registration_settings' || name === 'maintenance_settings') throw new HttpError(403, 'Use validated App Settings APIs');
   if (name === 'forwarding_tasks') throw new HttpError(403, 'Forwarding tasks require validated account and group authorization');
   if (!name || !(crudCollections as string[]).includes(name)) throw new HttpError(403, "This collection cannot be edited directly");
   return name as CollectionName;

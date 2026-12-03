@@ -56,6 +56,10 @@ export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; 
   broadcast_runtime: [{ key: { key: 1 }, unique: true }],
   templates: [{ key: { key: 1 }, unique: true }],
   app_settings: [{ key: { key: 1 }, unique: true }],
+  feature_flags: [{ key: { key: 1 }, unique: true }],
+  system_limits: [{ key: { key: 1 }, unique: true }],
+  registration_settings: [{ key: { key: 1 }, unique: true }],
+  maintenance_settings: [{ key: { key: 1 }, unique: true }],
   themes: [{ key: { key: 1 }, unique: true }],
   support_tickets: [{ key: { telegramId: 1, status: 1 } }, { key: { status: 1, updatedAt: -1 } }],
   faqs: [{ key: { order: 1 } }],
@@ -94,6 +98,7 @@ export async function ensureCollections(db: Db) {
       properties: { schema_version: { enum: [1] }, owner_id: { bsonType: ['int','long','double'], minimum: 1 }, title: { bsonType: 'string', minLength: 1, maxLength: 100 }, message_content: { bsonType: 'string', maxLength: 4096 }, message_type: { enum: ['Text','Photo','Video','File','Document'] }, status: { enum: ['Draft','Queued','Scheduled','Running','Paused','Completed','Cancelled'] }, recipient_count: { bsonType: ['int','long','double'], minimum: 0 }, scheduled_at: { bsonType: ['date','null'] }, created_at: { bsonType: 'date' }, updated_at: { bsonType: 'date' } }
     } } });
     if (name === 'broadcast_recipients') await db.command({ collMod: name, validator: { $jsonSchema: { bsonType: 'object', required: ['broadcast_id','owner_id','user_id','status','attempts','created_at'], properties: { broadcast_id: { bsonType: 'string', pattern: '^[a-f0-9]{24}$' }, user_id: { bsonType: ['int','long','double'], minimum: 1 }, status: { enum: ['pending','retry','claimed','sending','sent','failed','unknown','skipped','cancelled'] }, attempts: { bsonType: ['int','long','double'], minimum: 0 }, telegram_message_id: { bsonType: ['int','long','double'], minimum: 1 } } } } });
+    if (['feature_flags','system_limits','registration_settings','maintenance_settings'].includes(name)) await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['key','values','updated_by','created_at','updated_at'], properties: { key: { enum: ['global'] }, values: { bsonType: 'object' }, updated_by: { bsonType: ['int','long','double'], minimum: 1 }, created_at: { bsonType: 'date' }, updated_at: { bsonType: 'date' } } } } });
     if (name === 'broadcast_logs') await db.command({ collMod: name, validator: { $jsonSchema: { bsonType: 'object', required: ['broadcast_id','owner_id','event','created_at'], properties: { broadcast_id: { bsonType: 'string', pattern: '^[a-f0-9]{24}$' }, owner_id: { bsonType: ['int','long','double'], minimum: 1 }, event: { bsonType: 'string', minLength: 1 }, created_at: { bsonType: 'date' } } } } });
     if (name === 'broadcast_runtime') await db.command({ collMod: name, validator: { $jsonSchema: { bsonType: 'object', required: ['key','next_at'], properties: { key: { bsonType: 'string' }, next_at: { bsonType: 'date' } } } } });
     if (name === 'content_templates') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['owner_id','draft','version','name_key','created_at','updated_at'], properties: { _id: { bsonType: 'string' }, version: { bsonType: ['int','long','double'], minimum: 1 }, name_key: { bsonType: 'string', minLength: 1, maxLength: 100 }, draft: { bsonType: 'object', required: ['name','kind','slot','text','buttons','active','language'] }, published: { bsonType: ['object','null'] } } } } });

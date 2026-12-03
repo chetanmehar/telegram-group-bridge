@@ -59,10 +59,13 @@ import { Route as ApiMeReferralsRouteImport } from './routes/api/me/referrals'
 import { Route as ApiMeSubscriptionRouteImport } from './routes/api/me/subscription'
 import { Route as ApiMeWalletRouteImport } from './routes/api/me/wallet'
 import { Route as ApiMeWithdrawalsRouteImport } from './routes/api/me/withdrawals'
+import { Route as ApiPublicAppConfigRouteImport } from './routes/api/public/app-config'
 import { Route as ApiPublicPlansRouteImport } from './routes/api/public/plans'
 import { Route as ApiAdminCollectionIdRouteImport } from './routes/api/admin/$collection.$id'
 import { Route as ApiAdminAccountsIndexRouteImport } from './routes/api/admin/accounts/index'
 import { Route as ApiAdminAccountsIdRouteImport } from './routes/api/admin/accounts/$id'
+import { Route as ApiAdminAppSettingsIndexRouteImport } from './routes/api/admin/app-settings/index'
+import { Route as ApiAdminAppSettingsSectionRouteImport } from './routes/api/admin/app-settings/$section'
 import { Route as ApiAdminBroadcastsIndexRouteImport } from './routes/api/admin/broadcasts/index'
 import { Route as ApiAdminBroadcastsIdRouteImport } from './routes/api/admin/broadcasts/$id'
 import { Route as ApiAdminBroadcastsAudiencePreviewRouteImport } from './routes/api/admin/broadcasts/audience-preview'
@@ -368,6 +371,11 @@ const ApiMeWithdrawalsRoute = ApiMeWithdrawalsRouteImport.update({
   path: '/api/me/withdrawals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppConfigRoute = ApiPublicAppConfigRouteImport.update({
+  id: '/api/public/app-config',
+  path: '/api/public/app-config',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPlansRoute = ApiPublicPlansRouteImport.update({
   id: '/api/public/plans',
   path: '/api/public/plans',
@@ -388,6 +396,18 @@ const ApiAdminAccountsIdRoute = ApiAdminAccountsIdRouteImport.update({
   path: '/api/admin/accounts/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminAppSettingsIndexRoute =
+  ApiAdminAppSettingsIndexRouteImport.update({
+    id: '/api/admin/app-settings/',
+    path: '/api/admin/app-settings/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminAppSettingsSectionRoute =
+  ApiAdminAppSettingsSectionRouteImport.update({
+    id: '/api/admin/app-settings/$section',
+    path: '/api/admin/app-settings/$section',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiAdminBroadcastsIndexRoute = ApiAdminBroadcastsIndexRouteImport.update({
   id: '/api/admin/broadcasts/',
   path: '/api/admin/broadcasts/',
@@ -724,10 +744,12 @@ export interface FileRoutesByFullPath {
   '/api/me/subscription': typeof ApiMeSubscriptionRoute
   '/api/me/wallet': typeof ApiMeWalletRoute
   '/api/me/withdrawals': typeof ApiMeWithdrawalsRoute
+  '/api/public/app-config': typeof ApiPublicAppConfigRoute
   '/api/public/plans': typeof ApiPublicPlansRoute
   '/api/me/': typeof ApiMeIndexRoute
   '/api/admin/$collection/$id': typeof ApiAdminCollectionIdRoute
   '/api/admin/accounts/$id': typeof ApiAdminAccountsIdRoute
+  '/api/admin/app-settings/$section': typeof ApiAdminAppSettingsSectionRoute
   '/api/admin/broadcasts/$id': typeof ApiAdminBroadcastsIdRouteWithChildren
   '/api/admin/broadcasts/audience-preview': typeof ApiAdminBroadcastsAudiencePreviewRoute
   '/api/admin/broadcasts/export': typeof ApiAdminBroadcastsExportRoute
@@ -763,6 +785,7 @@ export interface FileRoutesByFullPath {
   '/api/public/payments/$gateway': typeof ApiPublicPaymentsGatewayRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/admin/accounts/': typeof ApiAdminAccountsIndexRoute
+  '/api/admin/app-settings/': typeof ApiAdminAppSettingsIndexRoute
   '/api/admin/broadcasts/': typeof ApiAdminBroadcastsIndexRoute
   '/api/admin/content/': typeof ApiAdminContentIndexRoute
   '/api/admin/forwarding/': typeof ApiAdminForwardingIndexRoute
@@ -834,10 +857,12 @@ export interface FileRoutesByTo {
   '/api/me/subscription': typeof ApiMeSubscriptionRoute
   '/api/me/wallet': typeof ApiMeWalletRoute
   '/api/me/withdrawals': typeof ApiMeWithdrawalsRoute
+  '/api/public/app-config': typeof ApiPublicAppConfigRoute
   '/api/public/plans': typeof ApiPublicPlansRoute
   '/api/me': typeof ApiMeIndexRoute
   '/api/admin/$collection/$id': typeof ApiAdminCollectionIdRoute
   '/api/admin/accounts/$id': typeof ApiAdminAccountsIdRoute
+  '/api/admin/app-settings/$section': typeof ApiAdminAppSettingsSectionRoute
   '/api/admin/broadcasts/$id': typeof ApiAdminBroadcastsIdRouteWithChildren
   '/api/admin/broadcasts/audience-preview': typeof ApiAdminBroadcastsAudiencePreviewRoute
   '/api/admin/broadcasts/export': typeof ApiAdminBroadcastsExportRoute
@@ -873,6 +898,7 @@ export interface FileRoutesByTo {
   '/api/public/payments/$gateway': typeof ApiPublicPaymentsGatewayRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/admin/accounts': typeof ApiAdminAccountsIndexRoute
+  '/api/admin/app-settings': typeof ApiAdminAppSettingsIndexRoute
   '/api/admin/broadcasts': typeof ApiAdminBroadcastsIndexRoute
   '/api/admin/content': typeof ApiAdminContentIndexRoute
   '/api/admin/forwarding': typeof ApiAdminForwardingIndexRoute
@@ -945,10 +971,12 @@ export interface FileRoutesById {
   '/api/me/subscription': typeof ApiMeSubscriptionRoute
   '/api/me/wallet': typeof ApiMeWalletRoute
   '/api/me/withdrawals': typeof ApiMeWithdrawalsRoute
+  '/api/public/app-config': typeof ApiPublicAppConfigRoute
   '/api/public/plans': typeof ApiPublicPlansRoute
   '/api/me/': typeof ApiMeIndexRoute
   '/api/admin/$collection/$id': typeof ApiAdminCollectionIdRoute
   '/api/admin/accounts/$id': typeof ApiAdminAccountsIdRoute
+  '/api/admin/app-settings/$section': typeof ApiAdminAppSettingsSectionRoute
   '/api/admin/broadcasts/$id': typeof ApiAdminBroadcastsIdRouteWithChildren
   '/api/admin/broadcasts/audience-preview': typeof ApiAdminBroadcastsAudiencePreviewRoute
   '/api/admin/broadcasts/export': typeof ApiAdminBroadcastsExportRoute
@@ -984,6 +1012,7 @@ export interface FileRoutesById {
   '/api/public/payments/$gateway': typeof ApiPublicPaymentsGatewayRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/admin/accounts/': typeof ApiAdminAccountsIndexRoute
+  '/api/admin/app-settings/': typeof ApiAdminAppSettingsIndexRoute
   '/api/admin/broadcasts/': typeof ApiAdminBroadcastsIndexRoute
   '/api/admin/content/': typeof ApiAdminContentIndexRoute
   '/api/admin/forwarding/': typeof ApiAdminForwardingIndexRoute
@@ -1057,10 +1086,12 @@ export interface FileRouteTypes {
     | '/api/me/subscription'
     | '/api/me/wallet'
     | '/api/me/withdrawals'
+    | '/api/public/app-config'
     | '/api/public/plans'
     | '/api/me/'
     | '/api/admin/$collection/$id'
     | '/api/admin/accounts/$id'
+    | '/api/admin/app-settings/$section'
     | '/api/admin/broadcasts/$id'
     | '/api/admin/broadcasts/audience-preview'
     | '/api/admin/broadcasts/export'
@@ -1096,6 +1127,7 @@ export interface FileRouteTypes {
     | '/api/public/payments/$gateway'
     | '/api/public/telegram/webhook'
     | '/api/admin/accounts/'
+    | '/api/admin/app-settings/'
     | '/api/admin/broadcasts/'
     | '/api/admin/content/'
     | '/api/admin/forwarding/'
@@ -1167,10 +1199,12 @@ export interface FileRouteTypes {
     | '/api/me/subscription'
     | '/api/me/wallet'
     | '/api/me/withdrawals'
+    | '/api/public/app-config'
     | '/api/public/plans'
     | '/api/me'
     | '/api/admin/$collection/$id'
     | '/api/admin/accounts/$id'
+    | '/api/admin/app-settings/$section'
     | '/api/admin/broadcasts/$id'
     | '/api/admin/broadcasts/audience-preview'
     | '/api/admin/broadcasts/export'
@@ -1206,6 +1240,7 @@ export interface FileRouteTypes {
     | '/api/public/payments/$gateway'
     | '/api/public/telegram/webhook'
     | '/api/admin/accounts'
+    | '/api/admin/app-settings'
     | '/api/admin/broadcasts'
     | '/api/admin/content'
     | '/api/admin/forwarding'
@@ -1277,10 +1312,12 @@ export interface FileRouteTypes {
     | '/api/me/subscription'
     | '/api/me/wallet'
     | '/api/me/withdrawals'
+    | '/api/public/app-config'
     | '/api/public/plans'
     | '/api/me/'
     | '/api/admin/$collection/$id'
     | '/api/admin/accounts/$id'
+    | '/api/admin/app-settings/$section'
     | '/api/admin/broadcasts/$id'
     | '/api/admin/broadcasts/audience-preview'
     | '/api/admin/broadcasts/export'
@@ -1316,6 +1353,7 @@ export interface FileRouteTypes {
     | '/api/public/payments/$gateway'
     | '/api/public/telegram/webhook'
     | '/api/admin/accounts/'
+    | '/api/admin/app-settings/'
     | '/api/admin/broadcasts/'
     | '/api/admin/content/'
     | '/api/admin/forwarding/'
@@ -1388,9 +1426,11 @@ export interface RootRouteChildren {
   ApiMeSubscriptionRoute: typeof ApiMeSubscriptionRoute
   ApiMeWalletRoute: typeof ApiMeWalletRoute
   ApiMeWithdrawalsRoute: typeof ApiMeWithdrawalsRoute
+  ApiPublicAppConfigRoute: typeof ApiPublicAppConfigRoute
   ApiPublicPlansRoute: typeof ApiPublicPlansRoute
   ApiMeIndexRoute: typeof ApiMeIndexRoute
   ApiAdminAccountsIdRoute: typeof ApiAdminAccountsIdRoute
+  ApiAdminAppSettingsSectionRoute: typeof ApiAdminAppSettingsSectionRoute
   ApiAdminBroadcastsIdRoute: typeof ApiAdminBroadcastsIdRouteWithChildren
   ApiAdminBroadcastsAudiencePreviewRoute: typeof ApiAdminBroadcastsAudiencePreviewRoute
   ApiAdminBroadcastsExportRoute: typeof ApiAdminBroadcastsExportRoute
@@ -1426,6 +1466,7 @@ export interface RootRouteChildren {
   ApiPublicPaymentsGatewayRoute: typeof ApiPublicPaymentsGatewayRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
   ApiAdminAccountsIndexRoute: typeof ApiAdminAccountsIndexRoute
+  ApiAdminAppSettingsIndexRoute: typeof ApiAdminAppSettingsIndexRoute
   ApiAdminBroadcastsIndexRoute: typeof ApiAdminBroadcastsIndexRoute
   ApiAdminContentIndexRoute: typeof ApiAdminContentIndexRoute
   ApiAdminForwardingIndexRoute: typeof ApiAdminForwardingIndexRoute
@@ -1794,6 +1835,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMeWithdrawalsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-config': {
+      id: '/api/public/app-config'
+      path: '/api/public/app-config'
+      fullPath: '/api/public/app-config'
+      preLoaderRoute: typeof ApiPublicAppConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/plans': {
       id: '/api/public/plans'
       path: '/api/public/plans'
@@ -1820,6 +1868,20 @@ declare module '@tanstack/react-router' {
       path: '/api/admin/accounts/$id'
       fullPath: '/api/admin/accounts/$id'
       preLoaderRoute: typeof ApiAdminAccountsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/app-settings/': {
+      id: '/api/admin/app-settings/'
+      path: '/api/admin/app-settings'
+      fullPath: '/api/admin/app-settings/'
+      preLoaderRoute: typeof ApiAdminAppSettingsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/app-settings/$section': {
+      id: '/api/admin/app-settings/$section'
+      path: '/api/admin/app-settings/$section'
+      fullPath: '/api/admin/app-settings/$section'
+      preLoaderRoute: typeof ApiAdminAppSettingsSectionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/admin/broadcasts/': {
@@ -2327,9 +2389,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMeSubscriptionRoute: ApiMeSubscriptionRoute,
   ApiMeWalletRoute: ApiMeWalletRoute,
   ApiMeWithdrawalsRoute: ApiMeWithdrawalsRoute,
+  ApiPublicAppConfigRoute: ApiPublicAppConfigRoute,
   ApiPublicPlansRoute: ApiPublicPlansRoute,
   ApiMeIndexRoute: ApiMeIndexRoute,
   ApiAdminAccountsIdRoute: ApiAdminAccountsIdRoute,
+  ApiAdminAppSettingsSectionRoute: ApiAdminAppSettingsSectionRoute,
   ApiAdminBroadcastsIdRoute: ApiAdminBroadcastsIdRouteWithChildren,
   ApiAdminBroadcastsAudiencePreviewRoute:
     ApiAdminBroadcastsAudiencePreviewRoute,
@@ -2367,6 +2431,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPaymentsGatewayRoute: ApiPublicPaymentsGatewayRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
   ApiAdminAccountsIndexRoute: ApiAdminAccountsIndexRoute,
+  ApiAdminAppSettingsIndexRoute: ApiAdminAppSettingsIndexRoute,
   ApiAdminBroadcastsIndexRoute: ApiAdminBroadcastsIndexRoute,
   ApiAdminContentIndexRoute: ApiAdminContentIndexRoute,
   ApiAdminForwardingIndexRoute: ApiAdminForwardingIndexRoute,

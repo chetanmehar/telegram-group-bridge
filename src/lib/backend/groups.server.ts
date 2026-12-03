@@ -1,3 +1,4 @@
+import { loadSettings } from './app-config.server';
 import type { Db, Document, Filter } from "mongodb";
 import { oid } from "./crud.server";
 import { HttpError, requireActiveUser } from "./http.server";
@@ -46,11 +47,11 @@ async function capFor(db: Db, userId: number) {
   if (!u) throw new HttpError(404, "Assigned user not found");
   if (u["account_status"] !== "active") throw new HttpError(403, "Assigned user is not active");
   const plan = await db.collection("plans").findOne({ code: u["subscription_id"] ?? "free", active: true });
-  const settings = await db.collection("app_settings").findOne({ key: "global" });
-  if (settings?.["values"]?.allowGroupCreation === false) throw new HttpError(403, "New groups are disabled by the Owner");
+  const settings = await loadSettings(db);
+  if (!settings.groupCreation || !settings.features.groups) throw new HttpError(403, "New groups are disabled by the Owner");
   const limit = u["forwarding_limits"]?.groups ?? plan?.["limits"]?.groups;
   if (!Number.isInteger(limit) || limit < 0) throw new HttpError(409, "Group limit is not configured for this user's plan");
-  const globalLimit = settings?.["values"]?.maxGroups;
+  const globalLimit = settings.maxGroups;
   return Number.isInteger(globalLimit) && globalLimit >= 0 ? Math.min(limit, globalLimit) : limit;
 }
 

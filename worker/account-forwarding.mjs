@@ -55,13 +55,15 @@ export async function sendAccountMessage(db, context, task, chatId, messageId, o
   const today = new Date().toISOString().slice(0, 10);
   // Cap zero means sending is not authorized. Counters reserve attempts, not imaginary deliveries.
   if (account.usage_date !== today) await col.updateOne({ _id: account._id, lease_owner: context.lease }, { $set: { usage_date: today, daily_used: 0 } });
-  const cap = Number(account.daily_limit ?? 0);
+  const sysLimits = (await db.collection('system_limits').findOne({ key: 'global' }))?.values ?? {};
+  const globalCap = (v) => (Number.isInteger(v) && v >= 0 ? v : Infinity);
+  const cap = Math.min(Number(account.daily_limit ?? 0), globalCap(sysLimits.accountDailyLimit));
   const reserved = await col.updateOne({ _id: account._id, lease_owner: context.lease, enabled: true, forwarding_enabled: true, connection_status: 'connected', daily_used: { $lt: cap } }, { $inc: { daily_used: 1 }, $set: { lease_until: new Date(Date.now() + 300000) } });
   if (!reserved.matchedCount) throw new Error('Account daily limit reached or access changed');
   const expired = user.subscription_expires_at && new Date(user.subscription_expires_at).getTime() <= Date.now();
   const plan = await db.collection('plans').findOne({ code: expired ? 'free' : user.subscription_id, active: true });
-  const userCap = Math.min(Number(user.forwarding_limits?.daily ?? Infinity), Number(plan?.limits?.dailyMessages ?? 0));
-  const month = today.slice(0, 7), monthlyCap = Number(plan?.limits?.monthlyMessages ?? 0);
+  const userCap = Math.min(Number(user.forwarding_limits?.daily ?? Infinity), Number(plan?.limits?.dailyMessages ?? 0), globalCap(sysLimits.dailyForwards));
+  const month = today.slice(0, 7), monthlyCap = Math.min(Number(plan?.limits?.monthlyMessages ?? 0), globalCap(sysLimits.monthlyForwards));
   const userReserve = await db.collection('users').updateOne({ _id: user._id, account_status: 'active', $expr: { $and: [{ $lt: [{ $cond: [{ $eq: ['$forwarding_usage_date', today] }, { $ifNull: ['$forwarding_attempts', 0] }, 0] }, userCap] }, { $lt: [{ $cond: [{ $eq: ['$forwarding_usage_month', month] }, { $ifNull: ['$forwarding_monthly_attempts', 0] }, 0] }, monthlyCap] }] } }, [{ $set: { forwarding_usage_month: month, forwarding_monthly_attempts: { $add: [{ $cond: [{ $eq: ['$forwarding_usage_month', month] }, { $ifNull: ['$forwarding_monthly_attempts', 0] }, 0] }, 1] }, forwarding_usage_date: today, forwarding_attempts: { $add: [{ $cond: [{ $eq: ['$forwarding_usage_date', today] }, { $ifNull: ['$forwarding_attempts', 0] }, 0] }, 1] } } }]);
   if (!userReserve.matchedCount) throw new Error('User forwarding limit reached');
   const freshTask = await db.collection('forwarding_tasks').findOne({ _id: task._id, status: 'running' });

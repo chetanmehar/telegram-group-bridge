@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { api, HttpError, readJson, SESSION_COOKIE } from "@/lib/backend/http.server";
 import { logActivity, withDb } from "@/lib/backend/mongo.server";
+import { loadSettings, registrationDecision } from "@/lib/backend/app-config.server";
 import { attributeNewUser } from "@/lib/backend/referrals.server";
 import { parseStartCode, referralCodeFor } from "@/lib/backend/referrals";
 import { isOwnerId, signSession, verifyInitData } from "@/lib/backend/telegram-auth";
@@ -22,6 +23,10 @@ export const Route = createFileRoute("/api/auth/telegram")({
         const sid = crypto.randomUUID();
         const profile = await withDb(async (db) => {
           const now = new Date();
+          const settings = await loadSettings(db);
+          const exists = !!(await db.collection("users").findOne({ telegram_id: user.id }, { projection: { _id: 1 } }));
+          const refusal = registrationDecision(settings, { isOwner, exists, username: user.username });
+          if (refusal) throw new HttpError(403, refusal, { code: "registration" });
           let created = false;
           const doc = await db.collection("users").findOneAndUpdate(
             { telegram_id: user.id },
@@ -32,7 +37,7 @@ export const Route = createFileRoute("/api/auth/telegram")({
           ).then((r) => { if (r.lastErrorObject?.["upserted"]) created = true; return r.value; });
           if (doc?.["account_status"] === "banned") throw new HttpError(403, "This account is banned");
           await db.collection("wallets").updateOne({ telegramId: user.id }, { $setOnInsert: { telegramId: user.id, balance: 0, held: 0, createdAt: now } }, { upsert: true });
-          if (created) await attributeNewUser(db, user.id, parseStartCode(startParam));
+          if (created && settings.referralRegistration && settings.features.referrals) await attributeNewUser(db, user.id, parseStartCode(startParam));
           await logActivity(db, { telegramId: user.id, action: isOwner ? "owner_login" : "login", meta: { sid, ua: request.headers.get("user-agent")?.slice(0, 200) } });
           return doc;
         });

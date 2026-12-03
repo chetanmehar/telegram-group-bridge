@@ -2,6 +2,7 @@ import { ObjectId, type Db, type Document, type Filter } from 'mongodb';
 import { z } from 'zod';
 import { HttpError, requireActiveUser } from './http.server';
 import { oid } from './crud.server';
+import { forwardingTaskDecision, loadSettings } from './app-config.server';
 import { canUseAccount } from './accounts';
 import { forwardCreate, forwardingSettingsSchema, forwardingPrefs, safeForwardingDefaults, forwardAction, forwardScope, nextTaskStatus, publicTask, type ForwardCreate } from './forwarding';
 type Actor = { tgId: number; isOwner: boolean };
@@ -35,6 +36,7 @@ export async function createForwardTask(db: Db, actor: Actor, input: unknown) {
  const existing = await db.collection('forwarding_tasks').findOne({ ownerTelegramId: userId, idempotencyKey: data.idempotencyKey });
  if (existing) return publicTask(existing, await taskCounts(db, String(existing._id)));
  const r = await resources(db, userId, data, data.start);
+ if (!actor.isOwner) { const app = await loadSettings(db); const scheduled = await db.collection('forwarding_tasks').countDocuments({ ownerTelegramId: userId, deletedAt: { $exists: false }, status: 'scheduled' }); const refusal = forwardingTaskDecision(app, { runAt: data.runAt, automatic: data.automatic, message: data.message, messageType: data.messageType, media: data.media }, scheduled); if (refusal) throw new HttpError(409, refusal); }
  const runAt = data.runAt ? new Date(data.runAt) : new Date();
  if (data.runAt && runAt.getTime() < Date.now() - 60000) throw new HttpError(400, 'Choose a future schedule time');
  return transaction(db, async session => {
