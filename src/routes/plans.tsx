@@ -1,3 +1,4 @@
+import { PageContent } from "@/components/MiniAppContent";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Crown, Bell, User, Send, Zap, Gem, Check, X, RefreshCw, Repeat, Ticket, CreditCard, History, FileText } from "lucide-react";
@@ -66,7 +67,7 @@ function PlansPage() {
           <Crown className="size-9 shrink-0 text-gold" fill="currentColor" />
           <div className="min-w-0 flex-1"><h1 className="truncate text-lg font-black italic">Plans & Subscription</h1><p className="truncate text-[10px] text-muted-foreground">Choose the best plan for your forwarding needs</p></div>
           <Button asChild variant="outline" size="icon"><Link to="/profile" aria-label="My Profile"><User /></Link></Button>
-        </header>
+        </header><PageContent slot="Subscription Page" />
 
         {plansQ.isError && <p role="alert" className="rounded-xl border border-destructive p-2 text-xs">Plans could not load · {errText(plansQ.error)}</p>}
         {!inTelegram() && <p className="text-xs text-muted-foreground">Open inside Telegram to see your subscription and buy plans from your wallet.</p>}

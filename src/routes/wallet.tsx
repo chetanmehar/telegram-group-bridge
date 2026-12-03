@@ -1,3 +1,4 @@
+import { PageContent } from "@/components/MiniAppContent";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Wallet, Crown, Bell, User, Plus, Clock, CreditCard, ArrowDown, ArrowUp, Check, Send, Info, Headphones, IndianRupee, ArrowRight } from "lucide-react";
@@ -74,7 +75,7 @@ function WalletPage() {
           <div className="min-w-0 flex-1"><h1 className="truncate text-lg font-black italic">Wallet & Payments</h1><p className="truncate text-[10px] text-muted-foreground">Add Balance, Manage Funds & View History</p></div>
           <span className="flex items-center gap-1 rounded-full border border-gold px-2 py-1 text-xs font-bold"><Crown className="size-4 text-gold" /> PRO</span>
           <Bell className="size-5 shrink-0" /><User className="size-5 shrink-0" />
-        </header>
+        </header><PageContent slot="Payment Page" />
 
         <nav className="flex gap-1.5 overflow-x-auto">
           {([["My Wallet", Wallet], ["Add Balance", Plus], ["Withdraw", ArrowUp], ["Transactions", Clock], ["Payment Methods", CreditCard]] as const).map(([k, I]) => (

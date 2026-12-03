@@ -1,3 +1,4 @@
+import { PageContent } from "@/components/MiniAppContent";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Headphones, Crown, Bell, User, Plus, List, HelpCircle, BookOpen, Send, Users, Mail, MessageCircle, Ticket, Paperclip, Rocket, Settings, ArrowLeftRight, Layers, CreditCard, PlayCircle, ChevronDown, Activity, ShieldCheck, CheckCircle2 } from "lucide-react";
@@ -54,7 +55,7 @@ function SupportPage() {
           <div className="min-w-0 flex-1"><h1 className="truncate text-lg font-black italic">Support Center & Help Desk</h1><p className="truncate text-[10px] text-muted-foreground">Get Help, Solve Issues & Contact Our Team</p></div>
           <span className="flex items-center gap-1 rounded-full border border-gold px-2 py-1 text-xs font-bold"><Crown className="size-4 text-gold" /> PRO</span>
           <Bell className="size-5 shrink-0" /><User className="size-5 shrink-0" />
-        </header>
+        </header><PageContent slot="Help Center" /><PageContent slot="Support Page" />
 
         <nav className="flex gap-1.5 overflow-x-auto">
           {([["Support", Headphones], ["Create Ticket", Plus], ["My Tickets", List], ["FAQ", HelpCircle], ["Guides", BookOpen], ["Contact Us", Send]] as const).map(([k, I]) => (

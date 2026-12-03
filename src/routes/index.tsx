@@ -10,7 +10,7 @@ import { AppMenu } from "@/components/AppMenu";
 import { useAppearance } from "@/lib/appearance-store";
 import { Button } from "@/components/ui/button";
 import { useGroupState, forwardingGroups, sourceGroups } from "@/lib/group-store";
-import { useContent, contentAt, renderVariables } from "@/lib/content-store";
+import { useContent, contentAt } from "@/lib/content-store";
 import { useAppSettings, effectiveLimits } from "@/lib/app-settings-store";
 import { usePlans } from "@/lib/plan-store";
 import { MiniAppContent, MiniTemplatePicker } from "@/components/MiniAppContent";
@@ -53,7 +53,7 @@ function Index() {
   const [draft, setDraft] = useState(blankForwardDraft);
   const accounts = accountApi.accounts.filter(a => a.enabled && a.forwarding && a.verified);
   const [notice, setNotice] = useState("");
-  const content = useContent();
+  const content = useContent(settings.language);
   const [tab, setTab] = useState("Forward");
   const [type, setType] = useState("Text");
   const [msg, setMsg] = useState("");
@@ -136,7 +136,7 @@ function Index() {
           <div className="flex flex-wrap items-center gap-3">
             {[Bold, Italic, Underline, Link2, Unlink, Smile].map((I, i) => <Button key={i} variant="ghost" size="icon" title="Plain text forwarding" aria-label="format" className="size-5 min-w-0 p-0 text-muted-foreground hover:text-foreground"><I className="size-5" /></Button>)}
             <Link to="/settings" className="glass ml-auto rounded-xl px-3 py-1.5 text-sm">Settings</Link>
-            {settings.features.templates && <MiniTemplatePicker onChoose={text => setMsg(renderVariables(text))} />}
+            {settings.features.templates && <MiniTemplatePicker onChoose={text => setMsg(text)} />}
           </div>
         </section>
 

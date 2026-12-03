@@ -1,3 +1,4 @@
+import { PageContent } from "@/components/MiniAppContent";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Bell, Megaphone, Gift, Layers, Settings, Shield, Info, User, CheckCheck, History, Download, Share2, Rocket, Check, ArrowLeft, Crown, Pin, BellOff } from "lucide-react";
@@ -52,7 +53,7 @@ function NotificationsPage() {
 
   return <main className="min-h-screen bg-app px-3 py-4 text-foreground sm:px-6">
     <div className="mx-auto max-w-7xl space-y-4">
-      <header className="flex items-center gap-3 border-b border-border pb-4"><AppMenu /><Bell className="hidden size-10 shrink-0 text-gold sm:block" /><div className="min-w-0 flex-1"><p className="text-xs font-semibold text-gold">Yonic Forward Pro</p><h1 className="text-xl font-black italic sm:text-3xl">Notifications Center & Announcements</h1></div><Button asChild variant="outline" size="icon"><Link to="/profile" aria-label="My Profile"><User /></Link></Button></header>
+      <header className="flex items-center gap-3 border-b border-border pb-4"><AppMenu /><Bell className="hidden size-10 shrink-0 text-gold sm:block" /><div className="min-w-0 flex-1"><p className="text-xs font-semibold text-gold">Yonic Forward Pro</p><h1 className="text-xl font-black italic sm:text-3xl">Notifications Center & Announcements</h1></div><Button asChild variant="outline" size="icon"><Link to="/profile" aria-label="My Profile"><User /></Link></Button></header><PageContent slot="Notification Center" />
       <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-muted-foreground">Demo announcements · Read status resets on reload.</p><span aria-label={`${unread} unread notifications`} className="flex items-center gap-2 rounded-full border border-primary bg-primary/20 px-3 py-1 text-sm"><Bell className="size-4" /><b>{unread}</b> Unread</span></div>
       <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
         <aside className="min-w-0 lg:space-y-4">

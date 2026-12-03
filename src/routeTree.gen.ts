@@ -52,6 +52,7 @@ import { Route as ApiAppConfigRouteImport } from './routes/api/app/config'
 import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
 import { Route as ApiAuthMeRouteImport } from './routes/api/auth/me'
 import { Route as ApiAuthTelegramRouteImport } from './routes/api/auth/telegram'
+import { Route as ApiContentPublishedRouteImport } from './routes/api/content/published'
 import { Route as ApiMeIndexRouteImport } from './routes/api/me/index'
 import { Route as ApiMeDepositsRouteImport } from './routes/api/me/deposits'
 import { Route as ApiMeReferralsRouteImport } from './routes/api/me/referrals'
@@ -69,6 +70,11 @@ import { Route as ApiAdminBroadcastsExportRouteImport } from './routes/api/admin
 import { Route as ApiAdminBroadcastsMediaRouteImport } from './routes/api/admin/broadcasts/media'
 import { Route as ApiAdminBroadcastsReportsRouteImport } from './routes/api/admin/broadcasts/reports'
 import { Route as ApiAdminBroadcastsTemplatesRouteImport } from './routes/api/admin/broadcasts/templates'
+import { Route as ApiAdminContentIndexRouteImport } from './routes/api/admin/content/index'
+import { Route as ApiAdminContentIdRouteImport } from './routes/api/admin/content/$id'
+import { Route as ApiAdminContentCategoriesRouteImport } from './routes/api/admin/content/categories'
+import { Route as ApiAdminContentMediaRouteImport } from './routes/api/admin/content/media'
+import { Route as ApiAdminContentPreviewRouteImport } from './routes/api/admin/content/preview'
 import { Route as ApiAdminForwardingIndexRouteImport } from './routes/api/admin/forwarding/index'
 import { Route as ApiAdminForwardingIdRouteImport } from './routes/api/admin/forwarding/$id'
 import { Route as ApiAdminForwardingSettingsRouteImport } from './routes/api/admin/forwarding/settings'
@@ -91,6 +97,7 @@ import { Route as ApiAdminUsersIdRouteImport } from './routes/api/admin/users/$i
 import { Route as ApiAdminWalletIndexRouteImport } from './routes/api/admin/wallet/index'
 import { Route as ApiAdminWalletAdjustRouteImport } from './routes/api/admin/wallet/adjust'
 import { Route as ApiAdminWithdrawalsIdRouteImport } from './routes/api/admin/withdrawals/$id'
+import { Route as ApiContentMediaIdRouteImport } from './routes/api/content/media.$id'
 import { Route as ApiMeAccountJobsIdRouteImport } from './routes/api/me/account-jobs/$id'
 import { Route as ApiMeAccountsIndexRouteImport } from './routes/api/me/accounts/index'
 import { Route as ApiMeAccountsIdRouteImport } from './routes/api/me/accounts/$id'
@@ -105,6 +112,9 @@ import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/publi
 import { Route as ApiAdminBroadcastsIdControlRouteImport } from './routes/api/admin/broadcasts/$id.control'
 import { Route as ApiAdminBroadcastsMediaIdRouteImport } from './routes/api/admin/broadcasts/media.$id'
 import { Route as ApiAdminBroadcastsTemplatesIdRouteImport } from './routes/api/admin/broadcasts/templates.$id'
+import { Route as ApiAdminContentIdActionRouteImport } from './routes/api/admin/content/$id.action'
+import { Route as ApiAdminContentIdVersionsRouteImport } from './routes/api/admin/content/$id.versions'
+import { Route as ApiAdminContentMediaIdRouteImport } from './routes/api/admin/content/media.$id'
 import { Route as ApiAdminReferralsTreeTelegramIdRouteImport } from './routes/api/admin/referrals/tree.$telegramId'
 import { Route as ApiMeTasksIdAccountRouteImport } from './routes/api/me/tasks/$id.account'
 
@@ -323,6 +333,11 @@ const ApiAuthTelegramRoute = ApiAuthTelegramRouteImport.update({
   path: '/api/auth/telegram',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiContentPublishedRoute = ApiContentPublishedRouteImport.update({
+  id: '/api/content/published',
+  path: '/api/content/published',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMeIndexRoute = ApiMeIndexRouteImport.update({
   id: '/api/me/',
   path: '/api/me/',
@@ -412,6 +427,32 @@ const ApiAdminBroadcastsTemplatesRoute =
     path: '/api/admin/broadcasts/templates',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAdminContentIndexRoute = ApiAdminContentIndexRouteImport.update({
+  id: '/api/admin/content/',
+  path: '/api/admin/content/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminContentIdRoute = ApiAdminContentIdRouteImport.update({
+  id: '/api/admin/content/$id',
+  path: '/api/admin/content/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminContentCategoriesRoute =
+  ApiAdminContentCategoriesRouteImport.update({
+    id: '/api/admin/content/categories',
+    path: '/api/admin/content/categories',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminContentMediaRoute = ApiAdminContentMediaRouteImport.update({
+  id: '/api/admin/content/media',
+  path: '/api/admin/content/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminContentPreviewRoute = ApiAdminContentPreviewRouteImport.update({
+  id: '/api/admin/content/preview',
+  path: '/api/admin/content/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminForwardingIndexRoute = ApiAdminForwardingIndexRouteImport.update({
   id: '/api/admin/forwarding/',
   path: '/api/admin/forwarding/',
@@ -525,6 +566,11 @@ const ApiAdminWithdrawalsIdRoute = ApiAdminWithdrawalsIdRouteImport.update({
   path: '/api/admin/withdrawals/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiContentMediaIdRoute = ApiContentMediaIdRouteImport.update({
+  id: '/api/content/media/$id',
+  path: '/api/content/media/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMeAccountJobsIdRoute = ApiMeAccountJobsIdRouteImport.update({
   id: '/api/me/account-jobs/$id',
   path: '/api/me/account-jobs/$id',
@@ -600,6 +646,22 @@ const ApiAdminBroadcastsTemplatesIdRoute =
     path: '/$id',
     getParentRoute: () => ApiAdminBroadcastsTemplatesRoute,
   } as any)
+const ApiAdminContentIdActionRoute = ApiAdminContentIdActionRouteImport.update({
+  id: '/action',
+  path: '/action',
+  getParentRoute: () => ApiAdminContentIdRoute,
+} as any)
+const ApiAdminContentIdVersionsRoute =
+  ApiAdminContentIdVersionsRouteImport.update({
+    id: '/versions',
+    path: '/versions',
+    getParentRoute: () => ApiAdminContentIdRoute,
+  } as any)
+const ApiAdminContentMediaIdRoute = ApiAdminContentMediaIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiAdminContentMediaRoute,
+} as any)
 const ApiAdminReferralsTreeTelegramIdRoute =
   ApiAdminReferralsTreeTelegramIdRouteImport.update({
     id: '/api/admin/referrals/tree/$telegramId',
@@ -656,6 +718,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
   '/api/auth/telegram': typeof ApiAuthTelegramRoute
+  '/api/content/published': typeof ApiContentPublishedRoute
   '/api/me/deposits': typeof ApiMeDepositsRoute
   '/api/me/referrals': typeof ApiMeReferralsRoute
   '/api/me/subscription': typeof ApiMeSubscriptionRoute
@@ -671,6 +734,10 @@ export interface FileRoutesByFullPath {
   '/api/admin/broadcasts/media': typeof ApiAdminBroadcastsMediaRouteWithChildren
   '/api/admin/broadcasts/reports': typeof ApiAdminBroadcastsReportsRoute
   '/api/admin/broadcasts/templates': typeof ApiAdminBroadcastsTemplatesRouteWithChildren
+  '/api/admin/content/$id': typeof ApiAdminContentIdRouteWithChildren
+  '/api/admin/content/categories': typeof ApiAdminContentCategoriesRoute
+  '/api/admin/content/media': typeof ApiAdminContentMediaRouteWithChildren
+  '/api/admin/content/preview': typeof ApiAdminContentPreviewRoute
   '/api/admin/forwarding/$id': typeof ApiAdminForwardingIdRoute
   '/api/admin/forwarding/settings': typeof ApiAdminForwardingSettingsRoute
   '/api/admin/gateways/$key': typeof ApiAdminGatewaysKeyRoute
@@ -686,6 +753,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
   '/api/admin/withdrawals/$id': typeof ApiAdminWithdrawalsIdRoute
+  '/api/content/media/$id': typeof ApiContentMediaIdRoute
   '/api/me/account-jobs/$id': typeof ApiMeAccountJobsIdRoute
   '/api/me/accounts/$id': typeof ApiMeAccountsIdRoute
   '/api/me/forwarding/$id': typeof ApiMeForwardingIdRoute
@@ -696,6 +764,7 @@ export interface FileRoutesByFullPath {
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/admin/accounts/': typeof ApiAdminAccountsIndexRoute
   '/api/admin/broadcasts/': typeof ApiAdminBroadcastsIndexRoute
+  '/api/admin/content/': typeof ApiAdminContentIndexRoute
   '/api/admin/forwarding/': typeof ApiAdminForwardingIndexRoute
   '/api/admin/gateways/': typeof ApiAdminGatewaysIndexRoute
   '/api/admin/groups/': typeof ApiAdminGroupsIndexRoute
@@ -709,6 +778,9 @@ export interface FileRoutesByFullPath {
   '/api/admin/broadcasts/$id/control': typeof ApiAdminBroadcastsIdControlRoute
   '/api/admin/broadcasts/media/$id': typeof ApiAdminBroadcastsMediaIdRoute
   '/api/admin/broadcasts/templates/$id': typeof ApiAdminBroadcastsTemplatesIdRoute
+  '/api/admin/content/$id/action': typeof ApiAdminContentIdActionRoute
+  '/api/admin/content/$id/versions': typeof ApiAdminContentIdVersionsRoute
+  '/api/admin/content/media/$id': typeof ApiAdminContentMediaIdRoute
   '/api/admin/referrals/tree/$telegramId': typeof ApiAdminReferralsTreeTelegramIdRoute
   '/api/me/tasks/$id/account': typeof ApiMeTasksIdAccountRoute
 }
@@ -756,6 +828,7 @@ export interface FileRoutesByTo {
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
   '/api/auth/telegram': typeof ApiAuthTelegramRoute
+  '/api/content/published': typeof ApiContentPublishedRoute
   '/api/me/deposits': typeof ApiMeDepositsRoute
   '/api/me/referrals': typeof ApiMeReferralsRoute
   '/api/me/subscription': typeof ApiMeSubscriptionRoute
@@ -771,6 +844,10 @@ export interface FileRoutesByTo {
   '/api/admin/broadcasts/media': typeof ApiAdminBroadcastsMediaRouteWithChildren
   '/api/admin/broadcasts/reports': typeof ApiAdminBroadcastsReportsRoute
   '/api/admin/broadcasts/templates': typeof ApiAdminBroadcastsTemplatesRouteWithChildren
+  '/api/admin/content/$id': typeof ApiAdminContentIdRouteWithChildren
+  '/api/admin/content/categories': typeof ApiAdminContentCategoriesRoute
+  '/api/admin/content/media': typeof ApiAdminContentMediaRouteWithChildren
+  '/api/admin/content/preview': typeof ApiAdminContentPreviewRoute
   '/api/admin/forwarding/$id': typeof ApiAdminForwardingIdRoute
   '/api/admin/forwarding/settings': typeof ApiAdminForwardingSettingsRoute
   '/api/admin/gateways/$key': typeof ApiAdminGatewaysKeyRoute
@@ -786,6 +863,7 @@ export interface FileRoutesByTo {
   '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
   '/api/admin/withdrawals/$id': typeof ApiAdminWithdrawalsIdRoute
+  '/api/content/media/$id': typeof ApiContentMediaIdRoute
   '/api/me/account-jobs/$id': typeof ApiMeAccountJobsIdRoute
   '/api/me/accounts/$id': typeof ApiMeAccountsIdRoute
   '/api/me/forwarding/$id': typeof ApiMeForwardingIdRoute
@@ -796,6 +874,7 @@ export interface FileRoutesByTo {
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/admin/accounts': typeof ApiAdminAccountsIndexRoute
   '/api/admin/broadcasts': typeof ApiAdminBroadcastsIndexRoute
+  '/api/admin/content': typeof ApiAdminContentIndexRoute
   '/api/admin/forwarding': typeof ApiAdminForwardingIndexRoute
   '/api/admin/gateways': typeof ApiAdminGatewaysIndexRoute
   '/api/admin/groups': typeof ApiAdminGroupsIndexRoute
@@ -809,6 +888,9 @@ export interface FileRoutesByTo {
   '/api/admin/broadcasts/$id/control': typeof ApiAdminBroadcastsIdControlRoute
   '/api/admin/broadcasts/media/$id': typeof ApiAdminBroadcastsMediaIdRoute
   '/api/admin/broadcasts/templates/$id': typeof ApiAdminBroadcastsTemplatesIdRoute
+  '/api/admin/content/$id/action': typeof ApiAdminContentIdActionRoute
+  '/api/admin/content/$id/versions': typeof ApiAdminContentIdVersionsRoute
+  '/api/admin/content/media/$id': typeof ApiAdminContentMediaIdRoute
   '/api/admin/referrals/tree/$telegramId': typeof ApiAdminReferralsTreeTelegramIdRoute
   '/api/me/tasks/$id/account': typeof ApiMeTasksIdAccountRoute
 }
@@ -857,6 +939,7 @@ export interface FileRoutesById {
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
   '/api/auth/telegram': typeof ApiAuthTelegramRoute
+  '/api/content/published': typeof ApiContentPublishedRoute
   '/api/me/deposits': typeof ApiMeDepositsRoute
   '/api/me/referrals': typeof ApiMeReferralsRoute
   '/api/me/subscription': typeof ApiMeSubscriptionRoute
@@ -872,6 +955,10 @@ export interface FileRoutesById {
   '/api/admin/broadcasts/media': typeof ApiAdminBroadcastsMediaRouteWithChildren
   '/api/admin/broadcasts/reports': typeof ApiAdminBroadcastsReportsRoute
   '/api/admin/broadcasts/templates': typeof ApiAdminBroadcastsTemplatesRouteWithChildren
+  '/api/admin/content/$id': typeof ApiAdminContentIdRouteWithChildren
+  '/api/admin/content/categories': typeof ApiAdminContentCategoriesRoute
+  '/api/admin/content/media': typeof ApiAdminContentMediaRouteWithChildren
+  '/api/admin/content/preview': typeof ApiAdminContentPreviewRoute
   '/api/admin/forwarding/$id': typeof ApiAdminForwardingIdRoute
   '/api/admin/forwarding/settings': typeof ApiAdminForwardingSettingsRoute
   '/api/admin/gateways/$key': typeof ApiAdminGatewaysKeyRoute
@@ -887,6 +974,7 @@ export interface FileRoutesById {
   '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
   '/api/admin/withdrawals/$id': typeof ApiAdminWithdrawalsIdRoute
+  '/api/content/media/$id': typeof ApiContentMediaIdRoute
   '/api/me/account-jobs/$id': typeof ApiMeAccountJobsIdRoute
   '/api/me/accounts/$id': typeof ApiMeAccountsIdRoute
   '/api/me/forwarding/$id': typeof ApiMeForwardingIdRoute
@@ -897,6 +985,7 @@ export interface FileRoutesById {
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/admin/accounts/': typeof ApiAdminAccountsIndexRoute
   '/api/admin/broadcasts/': typeof ApiAdminBroadcastsIndexRoute
+  '/api/admin/content/': typeof ApiAdminContentIndexRoute
   '/api/admin/forwarding/': typeof ApiAdminForwardingIndexRoute
   '/api/admin/gateways/': typeof ApiAdminGatewaysIndexRoute
   '/api/admin/groups/': typeof ApiAdminGroupsIndexRoute
@@ -910,6 +999,9 @@ export interface FileRoutesById {
   '/api/admin/broadcasts/$id/control': typeof ApiAdminBroadcastsIdControlRoute
   '/api/admin/broadcasts/media/$id': typeof ApiAdminBroadcastsMediaIdRoute
   '/api/admin/broadcasts/templates/$id': typeof ApiAdminBroadcastsTemplatesIdRoute
+  '/api/admin/content/$id/action': typeof ApiAdminContentIdActionRoute
+  '/api/admin/content/$id/versions': typeof ApiAdminContentIdVersionsRoute
+  '/api/admin/content/media/$id': typeof ApiAdminContentMediaIdRoute
   '/api/admin/referrals/tree/$telegramId': typeof ApiAdminReferralsTreeTelegramIdRoute
   '/api/me/tasks/$id/account': typeof ApiMeTasksIdAccountRoute
 }
@@ -959,6 +1051,7 @@ export interface FileRouteTypes {
     | '/api/auth/logout'
     | '/api/auth/me'
     | '/api/auth/telegram'
+    | '/api/content/published'
     | '/api/me/deposits'
     | '/api/me/referrals'
     | '/api/me/subscription'
@@ -974,6 +1067,10 @@ export interface FileRouteTypes {
     | '/api/admin/broadcasts/media'
     | '/api/admin/broadcasts/reports'
     | '/api/admin/broadcasts/templates'
+    | '/api/admin/content/$id'
+    | '/api/admin/content/categories'
+    | '/api/admin/content/media'
+    | '/api/admin/content/preview'
     | '/api/admin/forwarding/$id'
     | '/api/admin/forwarding/settings'
     | '/api/admin/gateways/$key'
@@ -989,6 +1086,7 @@ export interface FileRouteTypes {
     | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
     | '/api/admin/withdrawals/$id'
+    | '/api/content/media/$id'
     | '/api/me/account-jobs/$id'
     | '/api/me/accounts/$id'
     | '/api/me/forwarding/$id'
@@ -999,6 +1097,7 @@ export interface FileRouteTypes {
     | '/api/public/telegram/webhook'
     | '/api/admin/accounts/'
     | '/api/admin/broadcasts/'
+    | '/api/admin/content/'
     | '/api/admin/forwarding/'
     | '/api/admin/gateways/'
     | '/api/admin/groups/'
@@ -1012,6 +1111,9 @@ export interface FileRouteTypes {
     | '/api/admin/broadcasts/$id/control'
     | '/api/admin/broadcasts/media/$id'
     | '/api/admin/broadcasts/templates/$id'
+    | '/api/admin/content/$id/action'
+    | '/api/admin/content/$id/versions'
+    | '/api/admin/content/media/$id'
     | '/api/admin/referrals/tree/$telegramId'
     | '/api/me/tasks/$id/account'
   fileRoutesByTo: FileRoutesByTo
@@ -1059,6 +1161,7 @@ export interface FileRouteTypes {
     | '/api/auth/logout'
     | '/api/auth/me'
     | '/api/auth/telegram'
+    | '/api/content/published'
     | '/api/me/deposits'
     | '/api/me/referrals'
     | '/api/me/subscription'
@@ -1074,6 +1177,10 @@ export interface FileRouteTypes {
     | '/api/admin/broadcasts/media'
     | '/api/admin/broadcasts/reports'
     | '/api/admin/broadcasts/templates'
+    | '/api/admin/content/$id'
+    | '/api/admin/content/categories'
+    | '/api/admin/content/media'
+    | '/api/admin/content/preview'
     | '/api/admin/forwarding/$id'
     | '/api/admin/forwarding/settings'
     | '/api/admin/gateways/$key'
@@ -1089,6 +1196,7 @@ export interface FileRouteTypes {
     | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
     | '/api/admin/withdrawals/$id'
+    | '/api/content/media/$id'
     | '/api/me/account-jobs/$id'
     | '/api/me/accounts/$id'
     | '/api/me/forwarding/$id'
@@ -1099,6 +1207,7 @@ export interface FileRouteTypes {
     | '/api/public/telegram/webhook'
     | '/api/admin/accounts'
     | '/api/admin/broadcasts'
+    | '/api/admin/content'
     | '/api/admin/forwarding'
     | '/api/admin/gateways'
     | '/api/admin/groups'
@@ -1112,6 +1221,9 @@ export interface FileRouteTypes {
     | '/api/admin/broadcasts/$id/control'
     | '/api/admin/broadcasts/media/$id'
     | '/api/admin/broadcasts/templates/$id'
+    | '/api/admin/content/$id/action'
+    | '/api/admin/content/$id/versions'
+    | '/api/admin/content/media/$id'
     | '/api/admin/referrals/tree/$telegramId'
     | '/api/me/tasks/$id/account'
   id:
@@ -1159,6 +1271,7 @@ export interface FileRouteTypes {
     | '/api/auth/logout'
     | '/api/auth/me'
     | '/api/auth/telegram'
+    | '/api/content/published'
     | '/api/me/deposits'
     | '/api/me/referrals'
     | '/api/me/subscription'
@@ -1174,6 +1287,10 @@ export interface FileRouteTypes {
     | '/api/admin/broadcasts/media'
     | '/api/admin/broadcasts/reports'
     | '/api/admin/broadcasts/templates'
+    | '/api/admin/content/$id'
+    | '/api/admin/content/categories'
+    | '/api/admin/content/media'
+    | '/api/admin/content/preview'
     | '/api/admin/forwarding/$id'
     | '/api/admin/forwarding/settings'
     | '/api/admin/gateways/$key'
@@ -1189,6 +1306,7 @@ export interface FileRouteTypes {
     | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
     | '/api/admin/withdrawals/$id'
+    | '/api/content/media/$id'
     | '/api/me/account-jobs/$id'
     | '/api/me/accounts/$id'
     | '/api/me/forwarding/$id'
@@ -1199,6 +1317,7 @@ export interface FileRouteTypes {
     | '/api/public/telegram/webhook'
     | '/api/admin/accounts/'
     | '/api/admin/broadcasts/'
+    | '/api/admin/content/'
     | '/api/admin/forwarding/'
     | '/api/admin/gateways/'
     | '/api/admin/groups/'
@@ -1212,6 +1331,9 @@ export interface FileRouteTypes {
     | '/api/admin/broadcasts/$id/control'
     | '/api/admin/broadcasts/media/$id'
     | '/api/admin/broadcasts/templates/$id'
+    | '/api/admin/content/$id/action'
+    | '/api/admin/content/$id/versions'
+    | '/api/admin/content/media/$id'
     | '/api/admin/referrals/tree/$telegramId'
     | '/api/me/tasks/$id/account'
   fileRoutesById: FileRoutesById
@@ -1260,6 +1382,7 @@ export interface RootRouteChildren {
   ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
   ApiAuthMeRoute: typeof ApiAuthMeRoute
   ApiAuthTelegramRoute: typeof ApiAuthTelegramRoute
+  ApiContentPublishedRoute: typeof ApiContentPublishedRoute
   ApiMeDepositsRoute: typeof ApiMeDepositsRoute
   ApiMeReferralsRoute: typeof ApiMeReferralsRoute
   ApiMeSubscriptionRoute: typeof ApiMeSubscriptionRoute
@@ -1274,6 +1397,10 @@ export interface RootRouteChildren {
   ApiAdminBroadcastsMediaRoute: typeof ApiAdminBroadcastsMediaRouteWithChildren
   ApiAdminBroadcastsReportsRoute: typeof ApiAdminBroadcastsReportsRoute
   ApiAdminBroadcastsTemplatesRoute: typeof ApiAdminBroadcastsTemplatesRouteWithChildren
+  ApiAdminContentIdRoute: typeof ApiAdminContentIdRouteWithChildren
+  ApiAdminContentCategoriesRoute: typeof ApiAdminContentCategoriesRoute
+  ApiAdminContentMediaRoute: typeof ApiAdminContentMediaRouteWithChildren
+  ApiAdminContentPreviewRoute: typeof ApiAdminContentPreviewRoute
   ApiAdminForwardingIdRoute: typeof ApiAdminForwardingIdRoute
   ApiAdminForwardingSettingsRoute: typeof ApiAdminForwardingSettingsRoute
   ApiAdminGatewaysKeyRoute: typeof ApiAdminGatewaysKeyRoute
@@ -1289,6 +1416,7 @@ export interface RootRouteChildren {
   ApiAdminUsersIdRoute: typeof ApiAdminUsersIdRoute
   ApiAdminWalletAdjustRoute: typeof ApiAdminWalletAdjustRoute
   ApiAdminWithdrawalsIdRoute: typeof ApiAdminWithdrawalsIdRoute
+  ApiContentMediaIdRoute: typeof ApiContentMediaIdRoute
   ApiMeAccountJobsIdRoute: typeof ApiMeAccountJobsIdRoute
   ApiMeAccountsIdRoute: typeof ApiMeAccountsIdRoute
   ApiMeForwardingIdRoute: typeof ApiMeForwardingIdRoute
@@ -1299,6 +1427,7 @@ export interface RootRouteChildren {
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
   ApiAdminAccountsIndexRoute: typeof ApiAdminAccountsIndexRoute
   ApiAdminBroadcastsIndexRoute: typeof ApiAdminBroadcastsIndexRoute
+  ApiAdminContentIndexRoute: typeof ApiAdminContentIndexRoute
   ApiAdminForwardingIndexRoute: typeof ApiAdminForwardingIndexRoute
   ApiAdminGatewaysIndexRoute: typeof ApiAdminGatewaysIndexRoute
   ApiAdminGroupsIndexRoute: typeof ApiAdminGroupsIndexRoute
@@ -1616,6 +1745,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthTelegramRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/content/published': {
+      id: '/api/content/published'
+      path: '/api/content/published'
+      fullPath: '/api/content/published'
+      preLoaderRoute: typeof ApiContentPublishedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/me/': {
       id: '/api/me/'
       path: '/api/me'
@@ -1733,6 +1869,41 @@ declare module '@tanstack/react-router' {
       path: '/api/admin/broadcasts/templates'
       fullPath: '/api/admin/broadcasts/templates'
       preLoaderRoute: typeof ApiAdminBroadcastsTemplatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/content/': {
+      id: '/api/admin/content/'
+      path: '/api/admin/content'
+      fullPath: '/api/admin/content/'
+      preLoaderRoute: typeof ApiAdminContentIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/content/$id': {
+      id: '/api/admin/content/$id'
+      path: '/api/admin/content/$id'
+      fullPath: '/api/admin/content/$id'
+      preLoaderRoute: typeof ApiAdminContentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/content/categories': {
+      id: '/api/admin/content/categories'
+      path: '/api/admin/content/categories'
+      fullPath: '/api/admin/content/categories'
+      preLoaderRoute: typeof ApiAdminContentCategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/content/media': {
+      id: '/api/admin/content/media'
+      path: '/api/admin/content/media'
+      fullPath: '/api/admin/content/media'
+      preLoaderRoute: typeof ApiAdminContentMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/content/preview': {
+      id: '/api/admin/content/preview'
+      path: '/api/admin/content/preview'
+      fullPath: '/api/admin/content/preview'
+      preLoaderRoute: typeof ApiAdminContentPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/admin/forwarding/': {
@@ -1889,6 +2060,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminWithdrawalsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/content/media/$id': {
+      id: '/api/content/media/$id'
+      path: '/api/content/media/$id'
+      fullPath: '/api/content/media/$id'
+      preLoaderRoute: typeof ApiContentMediaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/me/account-jobs/$id': {
       id: '/api/me/account-jobs/$id'
       path: '/api/me/account-jobs/$id'
@@ -1987,6 +2165,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminBroadcastsTemplatesIdRouteImport
       parentRoute: typeof ApiAdminBroadcastsTemplatesRoute
     }
+    '/api/admin/content/$id/action': {
+      id: '/api/admin/content/$id/action'
+      path: '/action'
+      fullPath: '/api/admin/content/$id/action'
+      preLoaderRoute: typeof ApiAdminContentIdActionRouteImport
+      parentRoute: typeof ApiAdminContentIdRoute
+    }
+    '/api/admin/content/$id/versions': {
+      id: '/api/admin/content/$id/versions'
+      path: '/versions'
+      fullPath: '/api/admin/content/$id/versions'
+      preLoaderRoute: typeof ApiAdminContentIdVersionsRouteImport
+      parentRoute: typeof ApiAdminContentIdRoute
+    }
+    '/api/admin/content/media/$id': {
+      id: '/api/admin/content/media/$id'
+      path: '/$id'
+      fullPath: '/api/admin/content/media/$id'
+      preLoaderRoute: typeof ApiAdminContentMediaIdRouteImport
+      parentRoute: typeof ApiAdminContentMediaRoute
+    }
     '/api/admin/referrals/tree/$telegramId': {
       id: '/api/admin/referrals/tree/$telegramId'
       path: '/api/admin/referrals/tree/$telegramId'
@@ -2054,6 +2253,30 @@ const ApiAdminBroadcastsTemplatesRouteWithChildren =
     ApiAdminBroadcastsTemplatesRouteChildren,
   )
 
+interface ApiAdminContentIdRouteChildren {
+  ApiAdminContentIdActionRoute: typeof ApiAdminContentIdActionRoute
+  ApiAdminContentIdVersionsRoute: typeof ApiAdminContentIdVersionsRoute
+}
+
+const ApiAdminContentIdRouteChildren: ApiAdminContentIdRouteChildren = {
+  ApiAdminContentIdActionRoute: ApiAdminContentIdActionRoute,
+  ApiAdminContentIdVersionsRoute: ApiAdminContentIdVersionsRoute,
+}
+
+const ApiAdminContentIdRouteWithChildren =
+  ApiAdminContentIdRoute._addFileChildren(ApiAdminContentIdRouteChildren)
+
+interface ApiAdminContentMediaRouteChildren {
+  ApiAdminContentMediaIdRoute: typeof ApiAdminContentMediaIdRoute
+}
+
+const ApiAdminContentMediaRouteChildren: ApiAdminContentMediaRouteChildren = {
+  ApiAdminContentMediaIdRoute: ApiAdminContentMediaIdRoute,
+}
+
+const ApiAdminContentMediaRouteWithChildren =
+  ApiAdminContentMediaRoute._addFileChildren(ApiAdminContentMediaRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountsRoute: AccountsRoute,
@@ -2098,6 +2321,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthLogoutRoute: ApiAuthLogoutRoute,
   ApiAuthMeRoute: ApiAuthMeRoute,
   ApiAuthTelegramRoute: ApiAuthTelegramRoute,
+  ApiContentPublishedRoute: ApiContentPublishedRoute,
   ApiMeDepositsRoute: ApiMeDepositsRoute,
   ApiMeReferralsRoute: ApiMeReferralsRoute,
   ApiMeSubscriptionRoute: ApiMeSubscriptionRoute,
@@ -2114,6 +2338,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminBroadcastsReportsRoute: ApiAdminBroadcastsReportsRoute,
   ApiAdminBroadcastsTemplatesRoute:
     ApiAdminBroadcastsTemplatesRouteWithChildren,
+  ApiAdminContentIdRoute: ApiAdminContentIdRouteWithChildren,
+  ApiAdminContentCategoriesRoute: ApiAdminContentCategoriesRoute,
+  ApiAdminContentMediaRoute: ApiAdminContentMediaRouteWithChildren,
+  ApiAdminContentPreviewRoute: ApiAdminContentPreviewRoute,
   ApiAdminForwardingIdRoute: ApiAdminForwardingIdRoute,
   ApiAdminForwardingSettingsRoute: ApiAdminForwardingSettingsRoute,
   ApiAdminGatewaysKeyRoute: ApiAdminGatewaysKeyRoute,
@@ -2129,6 +2357,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminUsersIdRoute: ApiAdminUsersIdRoute,
   ApiAdminWalletAdjustRoute: ApiAdminWalletAdjustRoute,
   ApiAdminWithdrawalsIdRoute: ApiAdminWithdrawalsIdRoute,
+  ApiContentMediaIdRoute: ApiContentMediaIdRoute,
   ApiMeAccountJobsIdRoute: ApiMeAccountJobsIdRoute,
   ApiMeAccountsIdRoute: ApiMeAccountsIdRoute,
   ApiMeForwardingIdRoute: ApiMeForwardingIdRoute,
@@ -2139,6 +2368,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
   ApiAdminAccountsIndexRoute: ApiAdminAccountsIndexRoute,
   ApiAdminBroadcastsIndexRoute: ApiAdminBroadcastsIndexRoute,
+  ApiAdminContentIndexRoute: ApiAdminContentIndexRoute,
   ApiAdminForwardingIndexRoute: ApiAdminForwardingIndexRoute,
   ApiAdminGatewaysIndexRoute: ApiAdminGatewaysIndexRoute,
   ApiAdminGroupsIndexRoute: ApiAdminGroupsIndexRoute,

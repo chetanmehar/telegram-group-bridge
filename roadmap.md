@@ -14,7 +14,8 @@
 17. [ ] Step 7 live acceptance: real referral sign-up, verified deposit commission and approval credit (blocked by MONGO_URI + TELEGRAM_BOT_TOKEN)
 18. [x] Step 8 integration: real broadcast CRUD, audience proof, media/templates, durable worker queue, controls, reports and tests
 19. [ ] Step 8 live acceptance: Atlas CRUD, verified bot contact, actual text/media acknowledgements and Koyeb recovery (blocked by MONGO_URI + TELEGRAM_BOT_TOKEN and a running worker)
-8. [ ] Step 9 Content · 10 App Settings · 11 Theme · 12 Notifications
+8. [x] Step 9 Content (MongoDB, live tests pending credentials)
+9. [ ] Step 10 App Settings · 11 Theme · 12 Notifications
 9. [ ] Step 13 Support · 14 Scheduler (persistent worker) · 15 Security · 16 Logs · 17 Backups · 18 Integrations
 10. [ ] Step 19 Mini App sync for all pages · 20 audit · 21 full test pass
 11. [x] Step 22 Koyeb: Express server, Dockerfiles, worker, DEPLOYMENT.md (built + run locally; not yet deployed)

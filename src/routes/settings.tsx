@@ -1,3 +1,4 @@
+import { PageContent } from "@/components/MiniAppContent";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
 import { Menu, Crown, Zap, Layers, Users, Send, Infinity as Inf, Settings, Rocket, ShieldCheck, SlidersHorizontal, Gauge, RefreshCw, Copy, Image, Tag, PenLine, Shuffle, Clock, AlertTriangle, CalendarDays, Timer, Briefcase, Globe, BarChart3, FileText, Download, ChevronLeft, ChevronRight } from "lucide-react";
@@ -70,7 +71,7 @@ function SettingsPage() {
           <Crown className="size-6 text-gold" fill="currentColor" />
           <div className="min-w-0 flex-1"><p className="truncate font-semibold">Yonic Forward Pro</p><p className="text-xs text-muted-foreground">Mini App</p></div>
           <span className="flex items-center gap-1 rounded-full border border-gold px-3 py-1 text-sm font-bold"><Crown className="size-4 text-gold" /> PRO</span>
-        </header>
+        </header><PageContent slot="Forwarding Page" />
 
         <div className="text-center">
           <h1 className="text-2xl font-black italic">Advanced Forward Settings</h1>
