@@ -9,7 +9,8 @@ import { notificationAction, savePrefs, getPrefs } from "./notifications.server"
 
 const OWNER = 8366177400;
 process.env["OWNER_TELEGRAM_ID"] = String(OWNER);
-type Row = Record<string, any>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Row = any;
 const UNIQUE: Record<string, string[][]> = { notifications: [["dedupe_key"]], notification_recipients: [["notification_id", "occurrence", "user_id"], ["dedupe_key"]], notification_queue: [["recipient_id"]] };
 
 function apply(d: Row, u: Row) {
@@ -44,7 +45,7 @@ const test = (f: Row, d: Row) => new Query(f).test(d);
 
 describe("audience targeting", () => {
   it("never targets banned users, even when selected", () => {
-    const f = audienceFilter({ audience: "Selected Users", selected_ids: ["5"] }, t0);
+    const f = audienceFilter({ audience: "Selected Users", selected_ids: [5] }, t0);
     expect(test(f, user(5))).toBe(true);
     expect(test(f, user(5, { account_status: "banned" }))).toBe(false);
     expect(test(f, user(6))).toBe(false);
