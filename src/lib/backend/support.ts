@@ -27,7 +27,9 @@ export const supportSettingsSchema = z.object({
 });
 export function mergeSupportSettings(stored: unknown): SupportSettings {
   const r = supportSettingsSchema.partial().safeParse(stored ?? {});
-  return { ...defaultSupportSettings, ...(r.success ? r.data : {}) };
+  const out: SupportSettings = { ...defaultSupportSettings };
+  if (r.success) for (const [k, v] of Object.entries(r.data)) if (v !== undefined) (out as Record<string, unknown>)[k] = v;
+  return out;
 }
 
 export const createTicketSchema = z.object({
