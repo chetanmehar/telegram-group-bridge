@@ -16,7 +16,7 @@
 19. [ ] Step 8 live acceptance: Atlas CRUD, verified bot contact, actual text/media acknowledgements and Koyeb recovery (blocked by MONGO_URI + TELEGRAM_BOT_TOKEN and a running worker)
 8. [x] Step 9 Content (MongoDB, live tests pending credentials)
 9. [x] Step 10 App Settings · 11 Theme
-20. [ ] Step 12 Notifications: [x] 1 tests · [ ] 2 Owner tabs (Templates, Auto Alerts, Settings, Notification Settings, Reports) · [ ] 3 Mini App preferences · [ ] 4 browser checks · [ ] 5 STEP12 report
+20. [ ] Step 12 Notifications: [x] 1 tests · [x] 2 Owner tabs · [ ] 3 Mini App preferences · [ ] 4 browser checks · [ ] 5 STEP12 report
 9. [ ] Step 13 Support · 14 Scheduler (persistent worker) · 15 Security · 16 Logs · 17 Backups · 18 Integrations
 10. [ ] Step 19 Mini App sync for all pages · 20 audit · 21 full test pass
 11. [x] Step 22 Koyeb: Express server, Dockerfiles, worker, DEPLOYMENT.md (built + run locally; not yet deployed)

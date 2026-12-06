@@ -60,3 +60,4 @@ use the editor.
 - Billing: pure rules in src/lib/backend/billing.ts (tested), DB ops in billing.server.ts; pages use /api routes only. Wallet receives only verified money (Stars webhook, HMAC webhook, Owner manual check). Expiry runs lazily via processExpiries (no timers on Workers). Withdrawals pending→processing→completed/rejected, status-guarded. Gateway secrets referenced by env name only.
 
 - Koyeb: build:koyeb → node-middleware output served by server/express.mjs; preview stays cloudflare. Telegram sending only in worker/worker.mjs (Koyeb Worker). Why: Koyeb hosting + always-on FloodWait backoff.
+- Browser code imports notification constants from worker/notification-constants.mjs, never notification-core.mjs. Why: core imports mongodb, which crashes the browser bundle.
