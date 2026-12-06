@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Bell, Send, Check, XCircle, CalendarClock, Clock, Eye, EyeOff, Users, Pause, Play, X, RotateCcw, Trash2, Pencil, Save, Upload, Search } from "lucide-react";
+import { Bell, Send, Check, XCircle, CalendarClock, Clock, Eye, EyeOff, Users, Pause, Play, X, RotateCcw, Trash2, Pencil, Save, Upload, Search, FileText, Zap, Settings, SlidersHorizontal, BarChart3, History } from "lucide-react";
 import { AdminShell } from "@/components/AdminShell";
 import { Button } from "@/components/ui/button";
+import { AutoAlertsPanel, GeneralSettingsPanel, NotificationSettingsPanel, ReportsPanel, TemplatesPanel } from "@/components/admin/NotificationPanels";
 import { ApiError } from "@/lib/api-client";
 import { AUDIENCES, NOTIFICATION_TYPES, PRIORITIES, REPEATS, audiencePreviewApi, blankDraft, createNotificationApi, deleteNotificationApi, notificationActionApi, notificationDraftSchema, searchUsersApi, typeLabels, updateNotificationApi, uploadNotificationImageApi, useOwnerNotifications, type AudiencePreview, type NotificationInput, type NotificationType, type OwnerNotification } from "@/lib/notifications-client";
 
@@ -16,11 +17,13 @@ export const Route = createFileRoute("/admin_/notifications")({
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }), component: NotificationManager,
 });
+const views = [["Send Notification", Send], ["Notification Templates", FileText], ["Auto Alerts", Zap], ["Scheduled", CalendarClock], ["History", History], ["Settings", Settings], ["Notification Settings", SlidersHorizontal], ["Reports", BarChart3]] as const;
+type View = typeof views[number][0];
 const field = "mt-1 w-full min-w-0 rounded-md border border-border bg-input p-2 text-sm";
 const errMsg = (e: unknown) => e instanceof ApiError && e.status === 401 ? "Owner sign-in required — open the Owner panel from Telegram." : e instanceof Error ? e.message : "Request failed";
 function NotificationManager() {
   const qc = useQueryClient();
-  const [search, setSearch] = useState(""); const [status, setStatus] = useState("All");
+  const [view, setView] = useState<View>("Send Notification"); const [search, setSearch] = useState(""); const [status, setStatus] = useState("All");
   const q = useOwnerNotifications({ q: search, status });
   const [draft, setDraft] = useState<NotificationInput>(blankDraft); const [editing, setEditing] = useState<OwnerNotification | null>(null);
   const [preview, setPreview] = useState<AudiencePreview | null>(null); const [userQuery, setUserQuery] = useState(""); const [found, setFound] = useState<AudiencePreview["sample"]>([]);
@@ -38,8 +41,9 @@ function NotificationManager() {
     {q.isError && <p role="alert" className="break-words border-l-2 border-destructive p-2 text-sm">{errMsg(q.error)} Notifications cannot be created until the Owner is signed in and the database is reachable.</p>}
     <div className="grid grid-cols-2 gap-2 md:grid-cols-4">{tiles.map(([label, v, I, tone]) => <div key={label} className={`${tone} flex min-w-0 items-center gap-2 rounded-lg border p-3`}><I className="size-7 shrink-0" /><div className="min-w-0"><p className="text-xs">{label}</p><b className="text-xl">{v ?? "—"}</b></div></div>)}</div>
     {notice && <p role="status" className="border-l-2 border-success p-2 text-sm">{notice}</p>}{error && <p role="alert" className="break-words border-l-2 border-destructive p-2 text-sm">{error}</p>}
-    <div className="grid items-start gap-5 xl:grid-cols-[minmax(280px,0.9fr)_minmax(0,1.7fr)]">
-      <form className="min-w-0 space-y-3 border-t border-primary pt-3" onSubmit={e => { e.preventDefault(); void submit("submit"); }}>
+    <nav aria-label="Notification manager views" className="flex flex-wrap gap-2">{views.map(([v, I]) => <Button key={v} variant="outline" className={view === v ? "btn-glow" : "glass"} onClick={() => { setView(v); setStatus(v === "Scheduled" ? "Scheduled" : "All"); }}><I />{v}</Button>)}</nav>
+    {(view === "Send Notification" || view === "Scheduled" || view === "History") && <div className={view === "Send Notification" ? "grid items-start gap-5 xl:grid-cols-[minmax(280px,0.9fr)_minmax(0,1.7fr)]" : "grid items-start gap-5"}>
+      {view === "Send Notification" && <form className="min-w-0 space-y-3 border-t border-primary pt-3" onSubmit={e => { e.preventDefault(); void submit("submit"); }}>
         <h2 className="flex items-center gap-2 font-bold"><Send className="size-5" />{editing ? "Edit Notification" : "Create Notification"}</h2>
         <label className="block text-xs">Notification Type<select aria-label="Notification Type" className={field} value={draft.type} onChange={e => set("type", e.target.value as NotificationType)}>{NOTIFICATION_TYPES.map(t => <option key={t} value={t}>{typeLabels[t as NotificationType]}</option>)}</select></label>
         <label className="block text-xs">Title<input aria-label="Notification Title" maxLength={120} className={field} value={draft.title} onChange={e => set("title", e.target.value)} /></label>
@@ -56,7 +60,7 @@ function NotificationManager() {
         <div className="grid grid-cols-2 gap-2"><label className="block text-xs">Send<select aria-label="Send Mode" className={field} value={draft.sendMode} onChange={e => set("sendMode", e.target.value as "now" | "schedule")}><option value="now">Immediately</option><option value="schedule">Schedule</option></select></label><label className="block text-xs">Repeat<select aria-label="Repeat" className={field} value={draft.repeat} onChange={e => set("repeat", e.target.value)}>{REPEATS.map(r => <option key={r}>{r}</option>)}</select></label></div>
         {draft.sendMode === "schedule" && <div className="grid grid-cols-2 gap-2"><label className="block text-xs">Date & Time<input aria-label="Schedule Date and Time" type="datetime-local" className={field} value={draft.scheduleLocal} onChange={e => set("scheduleLocal", e.target.value)} /></label><label className="block text-xs">Timezone<input aria-label="Timezone" className={field} value={draft.timezone} onChange={e => set("timezone", e.target.value)} /></label></div>}
         <div className="flex flex-wrap gap-2">{!editing && <Button type="button" variant="outline" disabled={busy} onClick={() => void submit("draft")}><Save />Save Draft</Button>}<Button type="submit" className="btn-glow flex-1" disabled={busy}><Send />{editing ? "Save Changes" : draft.sendMode === "now" ? "Send Now" : "Schedule"}</Button>{editing && <Button type="button" variant="ghost" onClick={() => { setEditing(null); setDraft(blankDraft()); }}>Cancel edit</Button>}</div>
-      </form>
+      </form>}
       <section className="min-w-0 space-y-3 border-t border-primary pt-3">
         <h2 className="font-bold">Notifications & Delivery</h2>
         <div className="flex flex-wrap gap-2"><input aria-label="Search notification history" value={search} onChange={e => setSearch(e.target.value)} className={`${field} mt-0 flex-1 basis-40`} placeholder="Search by title…" /><select aria-label="Notification status filter" className="rounded-md border border-border bg-input p-2 text-sm" value={status} onChange={e => setStatus(e.target.value)}>{["All", "Draft", "Queued", "Scheduled", "Running", "Paused", "Sent", "Cancelled"].map(x => <option key={x}>{x}</option>)}</select></div>
@@ -71,6 +75,7 @@ function NotificationManager() {
         </div></td></tr>)}</tbody></table>{!rows.length && <p className="py-8 text-center text-sm text-muted-foreground">{q.data ? "No notifications yet" : "—"}</p>}</div>
         <p className="text-xs text-muted-foreground">Telegram counts come only from Bot API acknowledgements. In-app notifications stay available even if Telegram delivery fails.</p>
       </section>
-    </div>
+    </div>}
+    {view === "Notification Templates" && <TemplatesPanel />}{view === "Auto Alerts" && <AutoAlertsPanel />}{view === "Settings" && <GeneralSettingsPanel />}{view === "Notification Settings" && <NotificationSettingsPanel />}{view === "Reports" && <ReportsPanel rows={rows} />}
   </AdminShell>;
 }

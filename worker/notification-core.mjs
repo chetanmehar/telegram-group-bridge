@@ -4,27 +4,8 @@ import { ObjectId } from 'mongodb';
 import { Temporal } from '@js-temporal/polyfill';
 import { botEligible } from './broadcast-core.mjs';
 
-export const NOTIFICATION_TYPES = ['General','Important','Maintenance','Feature','Subscription','Payment','Referral','Forwarding','Account','Support','Custom'];
-export const PRIORITIES = ['Low','Normal','High','Urgent'];
-export const AUDIENCES = ['All Eligible Users','Selected Users','Active Users','Inactive Users','Free Plan Users','Basic Plan Users','Pro Plan Users','Premium Plan Users','New Users','Expired Subscription Users'];
-export const REPEATS = ['None','Daily','Weekly','Monthly'];
-export const AUTO_EVENTS = {
- welcome:{label:'Welcome to YONIC FORWARD PRO',type:'General',title:'Welcome to YONIC FORWARD PRO',message:'Hi {{name}}, your account is ready. Connect an account and add groups to start forwarding.'},
- subscription_activated:{label:'Subscription Activated',type:'Subscription',title:'Subscription activated',message:'Your {{plan}} plan is active until {{ends_at}}.'},
- subscription_expiring:{label:'Subscription Expiring Soon',type:'Subscription',title:'Subscription expiring soon',message:'Your {{plan}} plan expires on {{ends_at}}. Renew to keep your limits.'},
- subscription_expired:{label:'Subscription Expired',type:'Subscription',title:'Subscription expired',message:'Your {{plan}} plan has expired. You are now on the Free plan.'},
- payment_success:{label:'Payment Successful',type:'Payment',title:'Payment successful',message:'Your payment of {{amount}} was verified and added to your wallet.'},
- payment_failed:{label:'Payment Failed',type:'Payment',title:'Payment failed',message:'Your payment of {{amount}} could not be verified: {{reason}}.'},
- referral_reward:{label:'Referral Reward Received',type:'Referral',title:'Referral reward received',message:'A referral reward of {{amount}} was credited to your wallet.'},
- forwarding_started:{label:'Forwarding Task Started',type:'Forwarding',title:'Forwarding task started',message:'Task "{{task}}" started sending.'},
- forwarding_completed:{label:'Forwarding Task Completed',type:'Forwarding',title:'Forwarding task completed',message:'Task "{{task}}" finished. Only Telegram-acknowledged messages are counted.'},
- forwarding_failed:{label:'Forwarding Task Failed',type:'Forwarding',title:'Forwarding task failed',message:'Task "{{task}}" stopped with failed messages. Open Forwarding to review.'},
- account_disconnected:{label:'Account Disconnected',type:'Account',title:'Telegram account disconnected',message:'Account {{account}} was disconnected ({{reason}}). Reconnect it to keep forwarding.'},
- maintenance_started:{label:'Maintenance Started',type:'Maintenance',title:'Maintenance started',message:'{{message}}'},
- maintenance_completed:{label:'Maintenance Completed',type:'Maintenance',title:'Maintenance completed',message:'Maintenance is over. All features are available again.'},
- support_reply:{label:'Support Ticket Reply',type:'Support',title:'Support replied to your ticket',message:'{{message}}'},
-};
-export const AUTO_EVENT_KEYS = Object.keys(AUTO_EVENTS);
+import { NOTIFICATION_TYPES, PRIORITIES, AUDIENCES, REPEATS, AUTO_EVENTS, AUTO_EVENT_KEYS } from './notification-constants.mjs';
+export { NOTIFICATION_TYPES, PRIORITIES, AUDIENCES, REPEATS, AUTO_EVENTS, AUTO_EVENT_KEYS };
 export const DEFAULT_SETTINGS = {
  enabled:true, automatic:true, telegramForAuto:false, announcementsTelegram:true, allowUserPreferences:true,
  defaultPriority:'Normal', expiryDays:30, expiringSoonDays:3, maxScheduled:50, maxRecurring:10,

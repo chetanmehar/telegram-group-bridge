@@ -1,6 +1,6 @@
 // Notification validation shared by Owner panel, Mini App and MongoDB layer (browser-safe).
 import { z } from "zod";
-import { AUDIENCES, AUTO_EVENTS, AUTO_EVENT_KEYS, NOTIFICATION_TYPES, PRIORITIES, REPEATS } from "../../../worker/notification-core.mjs";
+import { AUDIENCES, AUTO_EVENTS, AUTO_EVENT_KEYS, NOTIFICATION_TYPES, PRIORITIES, REPEATS } from "../../../worker/notification-constants.mjs";
 export { AUDIENCES, AUTO_EVENTS, AUTO_EVENT_KEYS, NOTIFICATION_TYPES, PRIORITIES, REPEATS };
 export type NotificationType = "General" | "Important" | "Maintenance" | "Feature" | "Subscription" | "Payment" | "Referral" | "Forwarding" | "Account" | "Support" | "Custom";
 export const typeLabels: Record<NotificationType, string> = { General: "General Notification", Important: "Important Announcement", Maintenance: "Maintenance Alert", Feature: "New Feature Announcement", Subscription: "Subscription Notification", Payment: "Payment Notification", Referral: "Referral Notification", Forwarding: "Forwarding Notification", Account: "Account Notification", Support: "Support Notification", Custom: "Custom Notification" };
