@@ -15,7 +15,7 @@ export type Reports = { total: number; by_status: Record<string, number>; by_pri
 
 export const newKey = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9_-]/g, "");
 const qs = (o: Record<string, string>) => new URLSearchParams(Object.entries(o).filter(([, v]) => v)).toString();
-const json = (method: string, body?: unknown): RequestInit => ({ method, body: body === undefined ? undefined : JSON.stringify(body) });
+const json = (method: string, body?: unknown): RequestInit => (body === undefined ? { method } : { method, body: JSON.stringify(body) });
 function form(fields: Record<string, string>, files: File[]) { const f = new FormData(); for (const [k, v] of Object.entries(fields)) f.append(k, v); files.forEach(x => f.append("files", x)); return { method: "POST", body: f }; }
 
 // user

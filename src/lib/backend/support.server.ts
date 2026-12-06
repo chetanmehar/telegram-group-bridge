@@ -230,7 +230,7 @@ async function insertMessage(db: Db, doc: Row, files: Upload[], meta: Record<str
   const attachments = await storeUploads(db, files, meta);
   try { await db.collection(M).insertOne({ ...doc, attachments }); }
   catch (e) { await dropFiles(db, attachments.map(a => a.file_id)); if ((e as { code?: number }).code === 11000) { const p = await db.collection(M).findOne(dupFilter); if (p) return { message: p, duplicate: true }; } throw e; }
-  return { message: { ...doc, attachments }, duplicate: false };
+  return { message: { ...doc, attachments } as Row, duplicate: false };
 }
 
 export async function userSendMessage(db: Db, uid: number, ticketId: string, body: unknown, files: Upload[] = [], now = new Date()) {
