@@ -107,6 +107,8 @@ import { Route as ApiAdminReferralsIndexRouteImport } from './routes/api/admin/r
 import { Route as ApiAdminReferralsExportRouteImport } from './routes/api/admin/referrals/export'
 import { Route as ApiAdminReferralsRewardsRouteImport } from './routes/api/admin/referrals/rewards'
 import { Route as ApiAdminReferralsSettingsRouteImport } from './routes/api/admin/referrals/settings'
+import { Route as ApiAdminSupportReportsRouteImport } from './routes/api/admin/support/reports'
+import { Route as ApiAdminSupportSettingsRouteImport } from './routes/api/admin/support/settings'
 import { Route as ApiAdminTelegramWebhookRouteImport } from './routes/api/admin/telegram/webhook'
 import { Route as ApiAdminUsersIndexRouteImport } from './routes/api/admin/users/index'
 import { Route as ApiAdminUsersIdRouteImport } from './routes/api/admin/users/$id'
@@ -129,7 +131,8 @@ import { Route as ApiMeNotificationsIdRouteImport } from './routes/api/me/notifi
 import { Route as ApiMeNotificationsPreferencesRouteImport } from './routes/api/me/notifications/preferences'
 import { Route as ApiMeNotificationsReadRouteImport } from './routes/api/me/notifications/read'
 import { Route as ApiMeNotificationsUnreadRouteImport } from './routes/api/me/notifications/unread'
-import { Route as ApiMeSupportCategoriesRouteImport } from './routes/api/me/support/categories'
+import { Route as ApiMeSupportConfigRouteImport } from './routes/api/me/support/config'
+import { Route as ApiMeSupportFaqsRouteImport } from './routes/api/me/support/faqs'
 import { Route as ApiPublicPaymentsGatewayRouteImport } from './routes/api/public/payments/$gateway'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
 import { Route as ApiAdminAppearanceThemesIdRouteImport } from './routes/api/admin/appearance/themes.$id'
@@ -141,11 +144,24 @@ import { Route as ApiAdminContentIdVersionsRouteImport } from './routes/api/admi
 import { Route as ApiAdminContentMediaIdRouteImport } from './routes/api/admin/content/media.$id'
 import { Route as ApiAdminNotificationsIdActionRouteImport } from './routes/api/admin/notifications/$id.action'
 import { Route as ApiAdminReferralsTreeTelegramIdRouteImport } from './routes/api/admin/referrals/tree.$telegramId'
+import { Route as ApiAdminSupportCategoriesIndexRouteImport } from './routes/api/admin/support/categories/index'
+import { Route as ApiAdminSupportCategoriesKeyRouteImport } from './routes/api/admin/support/categories/$key'
+import { Route as ApiAdminSupportFaqsIndexRouteImport } from './routes/api/admin/support/faqs/index'
+import { Route as ApiAdminSupportFaqsIdRouteImport } from './routes/api/admin/support/faqs/$id'
+import { Route as ApiAdminSupportTicketsIndexRouteImport } from './routes/api/admin/support/tickets/index'
+import { Route as ApiAdminSupportTicketsIdRouteImport } from './routes/api/admin/support/tickets/$id'
 import { Route as ApiMeNotificationsMediaIdRouteImport } from './routes/api/me/notifications/media.$id'
+import { Route as ApiMeSupportFilesIdRouteImport } from './routes/api/me/support/files/$id'
 import { Route as ApiMeSupportTicketsIndexRouteImport } from './routes/api/me/support/tickets/index'
 import { Route as ApiMeSupportTicketsIdRouteImport } from './routes/api/me/support/tickets/$id'
 import { Route as ApiMeTasksIdAccountRouteImport } from './routes/api/me/tasks/$id.account'
 import { Route as ApiAdminAppearanceThemesIdActionRouteImport } from './routes/api/admin/appearance/themes.$id.action'
+import { Route as ApiAdminSupportFaqsIdDuplicateRouteImport } from './routes/api/admin/support/faqs/$id.duplicate'
+import { Route as ApiAdminSupportTicketsIdNotesRouteImport } from './routes/api/admin/support/tickets/$id.notes'
+import { Route as ApiAdminSupportTicketsIdReplyRouteImport } from './routes/api/admin/support/tickets/$id.reply'
+import { Route as ApiMeSupportTicketsIdCloseRouteImport } from './routes/api/me/support/tickets/$id.close'
+import { Route as ApiMeSupportTicketsIdMessagesRouteImport } from './routes/api/me/support/tickets/$id.messages'
+import { Route as ApiMeSupportTicketsIdReopenRouteImport } from './routes/api/me/support/tickets/$id.reopen'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -657,6 +673,16 @@ const ApiAdminReferralsSettingsRoute =
     path: '/api/admin/referrals/settings',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAdminSupportReportsRoute = ApiAdminSupportReportsRouteImport.update({
+  id: '/api/admin/support/reports',
+  path: '/api/admin/support/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminSupportSettingsRoute = ApiAdminSupportSettingsRouteImport.update({
+  id: '/api/admin/support/settings',
+  path: '/api/admin/support/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminTelegramWebhookRoute = ApiAdminTelegramWebhookRouteImport.update({
   id: '/api/admin/telegram/webhook',
   path: '/api/admin/telegram/webhook',
@@ -769,9 +795,14 @@ const ApiMeNotificationsUnreadRoute =
     path: '/api/me/notifications/unread',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiMeSupportCategoriesRoute = ApiMeSupportCategoriesRouteImport.update({
-  id: '/api/me/support/categories',
-  path: '/api/me/support/categories',
+const ApiMeSupportConfigRoute = ApiMeSupportConfigRouteImport.update({
+  id: '/api/me/support/config',
+  path: '/api/me/support/config',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMeSupportFaqsRoute = ApiMeSupportFaqsRouteImport.update({
+  id: '/api/me/support/faqs',
+  path: '/api/me/support/faqs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPaymentsGatewayRoute =
@@ -838,12 +869,52 @@ const ApiAdminReferralsTreeTelegramIdRoute =
     path: '/api/admin/referrals/tree/$telegramId',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAdminSupportCategoriesIndexRoute =
+  ApiAdminSupportCategoriesIndexRouteImport.update({
+    id: '/api/admin/support/categories/',
+    path: '/api/admin/support/categories/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminSupportCategoriesKeyRoute =
+  ApiAdminSupportCategoriesKeyRouteImport.update({
+    id: '/api/admin/support/categories/$key',
+    path: '/api/admin/support/categories/$key',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminSupportFaqsIndexRoute =
+  ApiAdminSupportFaqsIndexRouteImport.update({
+    id: '/api/admin/support/faqs/',
+    path: '/api/admin/support/faqs/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminSupportFaqsIdRoute = ApiAdminSupportFaqsIdRouteImport.update({
+  id: '/api/admin/support/faqs/$id',
+  path: '/api/admin/support/faqs/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminSupportTicketsIndexRoute =
+  ApiAdminSupportTicketsIndexRouteImport.update({
+    id: '/api/admin/support/tickets/',
+    path: '/api/admin/support/tickets/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminSupportTicketsIdRoute =
+  ApiAdminSupportTicketsIdRouteImport.update({
+    id: '/api/admin/support/tickets/$id',
+    path: '/api/admin/support/tickets/$id',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiMeNotificationsMediaIdRoute =
   ApiMeNotificationsMediaIdRouteImport.update({
     id: '/api/me/notifications/media/$id',
     path: '/api/me/notifications/media/$id',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiMeSupportFilesIdRoute = ApiMeSupportFilesIdRouteImport.update({
+  id: '/api/me/support/files/$id',
+  path: '/api/me/support/files/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMeSupportTicketsIndexRoute =
   ApiMeSupportTicketsIndexRouteImport.update({
     id: '/api/me/support/tickets/',
@@ -865,6 +936,42 @@ const ApiAdminAppearanceThemesIdActionRoute =
     id: '/action',
     path: '/action',
     getParentRoute: () => ApiAdminAppearanceThemesIdRoute,
+  } as any)
+const ApiAdminSupportFaqsIdDuplicateRoute =
+  ApiAdminSupportFaqsIdDuplicateRouteImport.update({
+    id: '/duplicate',
+    path: '/duplicate',
+    getParentRoute: () => ApiAdminSupportFaqsIdRoute,
+  } as any)
+const ApiAdminSupportTicketsIdNotesRoute =
+  ApiAdminSupportTicketsIdNotesRouteImport.update({
+    id: '/notes',
+    path: '/notes',
+    getParentRoute: () => ApiAdminSupportTicketsIdRoute,
+  } as any)
+const ApiAdminSupportTicketsIdReplyRoute =
+  ApiAdminSupportTicketsIdReplyRouteImport.update({
+    id: '/reply',
+    path: '/reply',
+    getParentRoute: () => ApiAdminSupportTicketsIdRoute,
+  } as any)
+const ApiMeSupportTicketsIdCloseRoute =
+  ApiMeSupportTicketsIdCloseRouteImport.update({
+    id: '/close',
+    path: '/close',
+    getParentRoute: () => ApiMeSupportTicketsIdRoute,
+  } as any)
+const ApiMeSupportTicketsIdMessagesRoute =
+  ApiMeSupportTicketsIdMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
+    getParentRoute: () => ApiMeSupportTicketsIdRoute,
+  } as any)
+const ApiMeSupportTicketsIdReopenRoute =
+  ApiMeSupportTicketsIdReopenRouteImport.update({
+    id: '/reopen',
+    path: '/reopen',
+    getParentRoute: () => ApiMeSupportTicketsIdRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -955,6 +1062,8 @@ export interface FileRoutesByFullPath {
   '/api/admin/referrals/export': typeof ApiAdminReferralsExportRoute
   '/api/admin/referrals/rewards': typeof ApiAdminReferralsRewardsRoute
   '/api/admin/referrals/settings': typeof ApiAdminReferralsSettingsRoute
+  '/api/admin/support/reports': typeof ApiAdminSupportReportsRoute
+  '/api/admin/support/settings': typeof ApiAdminSupportSettingsRoute
   '/api/admin/telegram/webhook': typeof ApiAdminTelegramWebhookRoute
   '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
@@ -971,7 +1080,8 @@ export interface FileRoutesByFullPath {
   '/api/me/notifications/preferences': typeof ApiMeNotificationsPreferencesRoute
   '/api/me/notifications/read': typeof ApiMeNotificationsReadRoute
   '/api/me/notifications/unread': typeof ApiMeNotificationsUnreadRoute
-  '/api/me/support/categories': typeof ApiMeSupportCategoriesRoute
+  '/api/me/support/config': typeof ApiMeSupportConfigRoute
+  '/api/me/support/faqs': typeof ApiMeSupportFaqsRoute
   '/api/public/payments/$gateway': typeof ApiPublicPaymentsGatewayRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/admin/accounts/': typeof ApiAdminAccountsIndexRoute
@@ -1000,11 +1110,24 @@ export interface FileRoutesByFullPath {
   '/api/admin/content/media/$id': typeof ApiAdminContentMediaIdRoute
   '/api/admin/notifications/$id/action': typeof ApiAdminNotificationsIdActionRoute
   '/api/admin/referrals/tree/$telegramId': typeof ApiAdminReferralsTreeTelegramIdRoute
+  '/api/admin/support/categories/$key': typeof ApiAdminSupportCategoriesKeyRoute
+  '/api/admin/support/faqs/$id': typeof ApiAdminSupportFaqsIdRouteWithChildren
+  '/api/admin/support/tickets/$id': typeof ApiAdminSupportTicketsIdRouteWithChildren
   '/api/me/notifications/media/$id': typeof ApiMeNotificationsMediaIdRoute
-  '/api/me/support/tickets/$id': typeof ApiMeSupportTicketsIdRoute
+  '/api/me/support/files/$id': typeof ApiMeSupportFilesIdRoute
+  '/api/me/support/tickets/$id': typeof ApiMeSupportTicketsIdRouteWithChildren
   '/api/me/tasks/$id/account': typeof ApiMeTasksIdAccountRoute
+  '/api/admin/support/categories/': typeof ApiAdminSupportCategoriesIndexRoute
+  '/api/admin/support/faqs/': typeof ApiAdminSupportFaqsIndexRoute
+  '/api/admin/support/tickets/': typeof ApiAdminSupportTicketsIndexRoute
   '/api/me/support/tickets/': typeof ApiMeSupportTicketsIndexRoute
   '/api/admin/appearance/themes/$id/action': typeof ApiAdminAppearanceThemesIdActionRoute
+  '/api/admin/support/faqs/$id/duplicate': typeof ApiAdminSupportFaqsIdDuplicateRoute
+  '/api/admin/support/tickets/$id/notes': typeof ApiAdminSupportTicketsIdNotesRoute
+  '/api/admin/support/tickets/$id/reply': typeof ApiAdminSupportTicketsIdReplyRoute
+  '/api/me/support/tickets/$id/close': typeof ApiMeSupportTicketsIdCloseRoute
+  '/api/me/support/tickets/$id/messages': typeof ApiMeSupportTicketsIdMessagesRoute
+  '/api/me/support/tickets/$id/reopen': typeof ApiMeSupportTicketsIdReopenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1094,6 +1217,8 @@ export interface FileRoutesByTo {
   '/api/admin/referrals/export': typeof ApiAdminReferralsExportRoute
   '/api/admin/referrals/rewards': typeof ApiAdminReferralsRewardsRoute
   '/api/admin/referrals/settings': typeof ApiAdminReferralsSettingsRoute
+  '/api/admin/support/reports': typeof ApiAdminSupportReportsRoute
+  '/api/admin/support/settings': typeof ApiAdminSupportSettingsRoute
   '/api/admin/telegram/webhook': typeof ApiAdminTelegramWebhookRoute
   '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
@@ -1110,7 +1235,8 @@ export interface FileRoutesByTo {
   '/api/me/notifications/preferences': typeof ApiMeNotificationsPreferencesRoute
   '/api/me/notifications/read': typeof ApiMeNotificationsReadRoute
   '/api/me/notifications/unread': typeof ApiMeNotificationsUnreadRoute
-  '/api/me/support/categories': typeof ApiMeSupportCategoriesRoute
+  '/api/me/support/config': typeof ApiMeSupportConfigRoute
+  '/api/me/support/faqs': typeof ApiMeSupportFaqsRoute
   '/api/public/payments/$gateway': typeof ApiPublicPaymentsGatewayRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/admin/accounts': typeof ApiAdminAccountsIndexRoute
@@ -1139,11 +1265,24 @@ export interface FileRoutesByTo {
   '/api/admin/content/media/$id': typeof ApiAdminContentMediaIdRoute
   '/api/admin/notifications/$id/action': typeof ApiAdminNotificationsIdActionRoute
   '/api/admin/referrals/tree/$telegramId': typeof ApiAdminReferralsTreeTelegramIdRoute
+  '/api/admin/support/categories/$key': typeof ApiAdminSupportCategoriesKeyRoute
+  '/api/admin/support/faqs/$id': typeof ApiAdminSupportFaqsIdRouteWithChildren
+  '/api/admin/support/tickets/$id': typeof ApiAdminSupportTicketsIdRouteWithChildren
   '/api/me/notifications/media/$id': typeof ApiMeNotificationsMediaIdRoute
-  '/api/me/support/tickets/$id': typeof ApiMeSupportTicketsIdRoute
+  '/api/me/support/files/$id': typeof ApiMeSupportFilesIdRoute
+  '/api/me/support/tickets/$id': typeof ApiMeSupportTicketsIdRouteWithChildren
   '/api/me/tasks/$id/account': typeof ApiMeTasksIdAccountRoute
+  '/api/admin/support/categories': typeof ApiAdminSupportCategoriesIndexRoute
+  '/api/admin/support/faqs': typeof ApiAdminSupportFaqsIndexRoute
+  '/api/admin/support/tickets': typeof ApiAdminSupportTicketsIndexRoute
   '/api/me/support/tickets': typeof ApiMeSupportTicketsIndexRoute
   '/api/admin/appearance/themes/$id/action': typeof ApiAdminAppearanceThemesIdActionRoute
+  '/api/admin/support/faqs/$id/duplicate': typeof ApiAdminSupportFaqsIdDuplicateRoute
+  '/api/admin/support/tickets/$id/notes': typeof ApiAdminSupportTicketsIdNotesRoute
+  '/api/admin/support/tickets/$id/reply': typeof ApiAdminSupportTicketsIdReplyRoute
+  '/api/me/support/tickets/$id/close': typeof ApiMeSupportTicketsIdCloseRoute
+  '/api/me/support/tickets/$id/messages': typeof ApiMeSupportTicketsIdMessagesRoute
+  '/api/me/support/tickets/$id/reopen': typeof ApiMeSupportTicketsIdReopenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1234,6 +1373,8 @@ export interface FileRoutesById {
   '/api/admin/referrals/export': typeof ApiAdminReferralsExportRoute
   '/api/admin/referrals/rewards': typeof ApiAdminReferralsRewardsRoute
   '/api/admin/referrals/settings': typeof ApiAdminReferralsSettingsRoute
+  '/api/admin/support/reports': typeof ApiAdminSupportReportsRoute
+  '/api/admin/support/settings': typeof ApiAdminSupportSettingsRoute
   '/api/admin/telegram/webhook': typeof ApiAdminTelegramWebhookRoute
   '/api/admin/users/$id': typeof ApiAdminUsersIdRoute
   '/api/admin/wallet/adjust': typeof ApiAdminWalletAdjustRoute
@@ -1250,7 +1391,8 @@ export interface FileRoutesById {
   '/api/me/notifications/preferences': typeof ApiMeNotificationsPreferencesRoute
   '/api/me/notifications/read': typeof ApiMeNotificationsReadRoute
   '/api/me/notifications/unread': typeof ApiMeNotificationsUnreadRoute
-  '/api/me/support/categories': typeof ApiMeSupportCategoriesRoute
+  '/api/me/support/config': typeof ApiMeSupportConfigRoute
+  '/api/me/support/faqs': typeof ApiMeSupportFaqsRoute
   '/api/public/payments/$gateway': typeof ApiPublicPaymentsGatewayRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/admin/accounts/': typeof ApiAdminAccountsIndexRoute
@@ -1279,11 +1421,24 @@ export interface FileRoutesById {
   '/api/admin/content/media/$id': typeof ApiAdminContentMediaIdRoute
   '/api/admin/notifications/$id/action': typeof ApiAdminNotificationsIdActionRoute
   '/api/admin/referrals/tree/$telegramId': typeof ApiAdminReferralsTreeTelegramIdRoute
+  '/api/admin/support/categories/$key': typeof ApiAdminSupportCategoriesKeyRoute
+  '/api/admin/support/faqs/$id': typeof ApiAdminSupportFaqsIdRouteWithChildren
+  '/api/admin/support/tickets/$id': typeof ApiAdminSupportTicketsIdRouteWithChildren
   '/api/me/notifications/media/$id': typeof ApiMeNotificationsMediaIdRoute
-  '/api/me/support/tickets/$id': typeof ApiMeSupportTicketsIdRoute
+  '/api/me/support/files/$id': typeof ApiMeSupportFilesIdRoute
+  '/api/me/support/tickets/$id': typeof ApiMeSupportTicketsIdRouteWithChildren
   '/api/me/tasks/$id/account': typeof ApiMeTasksIdAccountRoute
+  '/api/admin/support/categories/': typeof ApiAdminSupportCategoriesIndexRoute
+  '/api/admin/support/faqs/': typeof ApiAdminSupportFaqsIndexRoute
+  '/api/admin/support/tickets/': typeof ApiAdminSupportTicketsIndexRoute
   '/api/me/support/tickets/': typeof ApiMeSupportTicketsIndexRoute
   '/api/admin/appearance/themes/$id/action': typeof ApiAdminAppearanceThemesIdActionRoute
+  '/api/admin/support/faqs/$id/duplicate': typeof ApiAdminSupportFaqsIdDuplicateRoute
+  '/api/admin/support/tickets/$id/notes': typeof ApiAdminSupportTicketsIdNotesRoute
+  '/api/admin/support/tickets/$id/reply': typeof ApiAdminSupportTicketsIdReplyRoute
+  '/api/me/support/tickets/$id/close': typeof ApiMeSupportTicketsIdCloseRoute
+  '/api/me/support/tickets/$id/messages': typeof ApiMeSupportTicketsIdMessagesRoute
+  '/api/me/support/tickets/$id/reopen': typeof ApiMeSupportTicketsIdReopenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1375,6 +1530,8 @@ export interface FileRouteTypes {
     | '/api/admin/referrals/export'
     | '/api/admin/referrals/rewards'
     | '/api/admin/referrals/settings'
+    | '/api/admin/support/reports'
+    | '/api/admin/support/settings'
     | '/api/admin/telegram/webhook'
     | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
@@ -1391,7 +1548,8 @@ export interface FileRouteTypes {
     | '/api/me/notifications/preferences'
     | '/api/me/notifications/read'
     | '/api/me/notifications/unread'
-    | '/api/me/support/categories'
+    | '/api/me/support/config'
+    | '/api/me/support/faqs'
     | '/api/public/payments/$gateway'
     | '/api/public/telegram/webhook'
     | '/api/admin/accounts/'
@@ -1420,11 +1578,24 @@ export interface FileRouteTypes {
     | '/api/admin/content/media/$id'
     | '/api/admin/notifications/$id/action'
     | '/api/admin/referrals/tree/$telegramId'
+    | '/api/admin/support/categories/$key'
+    | '/api/admin/support/faqs/$id'
+    | '/api/admin/support/tickets/$id'
     | '/api/me/notifications/media/$id'
+    | '/api/me/support/files/$id'
     | '/api/me/support/tickets/$id'
     | '/api/me/tasks/$id/account'
+    | '/api/admin/support/categories/'
+    | '/api/admin/support/faqs/'
+    | '/api/admin/support/tickets/'
     | '/api/me/support/tickets/'
     | '/api/admin/appearance/themes/$id/action'
+    | '/api/admin/support/faqs/$id/duplicate'
+    | '/api/admin/support/tickets/$id/notes'
+    | '/api/admin/support/tickets/$id/reply'
+    | '/api/me/support/tickets/$id/close'
+    | '/api/me/support/tickets/$id/messages'
+    | '/api/me/support/tickets/$id/reopen'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1514,6 +1685,8 @@ export interface FileRouteTypes {
     | '/api/admin/referrals/export'
     | '/api/admin/referrals/rewards'
     | '/api/admin/referrals/settings'
+    | '/api/admin/support/reports'
+    | '/api/admin/support/settings'
     | '/api/admin/telegram/webhook'
     | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
@@ -1530,7 +1703,8 @@ export interface FileRouteTypes {
     | '/api/me/notifications/preferences'
     | '/api/me/notifications/read'
     | '/api/me/notifications/unread'
-    | '/api/me/support/categories'
+    | '/api/me/support/config'
+    | '/api/me/support/faqs'
     | '/api/public/payments/$gateway'
     | '/api/public/telegram/webhook'
     | '/api/admin/accounts'
@@ -1559,11 +1733,24 @@ export interface FileRouteTypes {
     | '/api/admin/content/media/$id'
     | '/api/admin/notifications/$id/action'
     | '/api/admin/referrals/tree/$telegramId'
+    | '/api/admin/support/categories/$key'
+    | '/api/admin/support/faqs/$id'
+    | '/api/admin/support/tickets/$id'
     | '/api/me/notifications/media/$id'
+    | '/api/me/support/files/$id'
     | '/api/me/support/tickets/$id'
     | '/api/me/tasks/$id/account'
+    | '/api/admin/support/categories'
+    | '/api/admin/support/faqs'
+    | '/api/admin/support/tickets'
     | '/api/me/support/tickets'
     | '/api/admin/appearance/themes/$id/action'
+    | '/api/admin/support/faqs/$id/duplicate'
+    | '/api/admin/support/tickets/$id/notes'
+    | '/api/admin/support/tickets/$id/reply'
+    | '/api/me/support/tickets/$id/close'
+    | '/api/me/support/tickets/$id/messages'
+    | '/api/me/support/tickets/$id/reopen'
   id:
     | '__root__'
     | '/'
@@ -1653,6 +1840,8 @@ export interface FileRouteTypes {
     | '/api/admin/referrals/export'
     | '/api/admin/referrals/rewards'
     | '/api/admin/referrals/settings'
+    | '/api/admin/support/reports'
+    | '/api/admin/support/settings'
     | '/api/admin/telegram/webhook'
     | '/api/admin/users/$id'
     | '/api/admin/wallet/adjust'
@@ -1669,7 +1858,8 @@ export interface FileRouteTypes {
     | '/api/me/notifications/preferences'
     | '/api/me/notifications/read'
     | '/api/me/notifications/unread'
-    | '/api/me/support/categories'
+    | '/api/me/support/config'
+    | '/api/me/support/faqs'
     | '/api/public/payments/$gateway'
     | '/api/public/telegram/webhook'
     | '/api/admin/accounts/'
@@ -1698,11 +1888,24 @@ export interface FileRouteTypes {
     | '/api/admin/content/media/$id'
     | '/api/admin/notifications/$id/action'
     | '/api/admin/referrals/tree/$telegramId'
+    | '/api/admin/support/categories/$key'
+    | '/api/admin/support/faqs/$id'
+    | '/api/admin/support/tickets/$id'
     | '/api/me/notifications/media/$id'
+    | '/api/me/support/files/$id'
     | '/api/me/support/tickets/$id'
     | '/api/me/tasks/$id/account'
+    | '/api/admin/support/categories/'
+    | '/api/admin/support/faqs/'
+    | '/api/admin/support/tickets/'
     | '/api/me/support/tickets/'
     | '/api/admin/appearance/themes/$id/action'
+    | '/api/admin/support/faqs/$id/duplicate'
+    | '/api/admin/support/tickets/$id/notes'
+    | '/api/admin/support/tickets/$id/reply'
+    | '/api/me/support/tickets/$id/close'
+    | '/api/me/support/tickets/$id/messages'
+    | '/api/me/support/tickets/$id/reopen'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1792,6 +1995,8 @@ export interface RootRouteChildren {
   ApiAdminReferralsExportRoute: typeof ApiAdminReferralsExportRoute
   ApiAdminReferralsRewardsRoute: typeof ApiAdminReferralsRewardsRoute
   ApiAdminReferralsSettingsRoute: typeof ApiAdminReferralsSettingsRoute
+  ApiAdminSupportReportsRoute: typeof ApiAdminSupportReportsRoute
+  ApiAdminSupportSettingsRoute: typeof ApiAdminSupportSettingsRoute
   ApiAdminTelegramWebhookRoute: typeof ApiAdminTelegramWebhookRoute
   ApiAdminUsersIdRoute: typeof ApiAdminUsersIdRoute
   ApiAdminWalletAdjustRoute: typeof ApiAdminWalletAdjustRoute
@@ -1808,7 +2013,8 @@ export interface RootRouteChildren {
   ApiMeNotificationsPreferencesRoute: typeof ApiMeNotificationsPreferencesRoute
   ApiMeNotificationsReadRoute: typeof ApiMeNotificationsReadRoute
   ApiMeNotificationsUnreadRoute: typeof ApiMeNotificationsUnreadRoute
-  ApiMeSupportCategoriesRoute: typeof ApiMeSupportCategoriesRoute
+  ApiMeSupportConfigRoute: typeof ApiMeSupportConfigRoute
+  ApiMeSupportFaqsRoute: typeof ApiMeSupportFaqsRoute
   ApiPublicPaymentsGatewayRoute: typeof ApiPublicPaymentsGatewayRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
   ApiAdminAccountsIndexRoute: typeof ApiAdminAccountsIndexRoute
@@ -1829,9 +2035,16 @@ export interface RootRouteChildren {
   ApiMeGroupsIndexRoute: typeof ApiMeGroupsIndexRoute
   ApiMeNotificationsIndexRoute: typeof ApiMeNotificationsIndexRoute
   ApiAdminReferralsTreeTelegramIdRoute: typeof ApiAdminReferralsTreeTelegramIdRoute
+  ApiAdminSupportCategoriesKeyRoute: typeof ApiAdminSupportCategoriesKeyRoute
+  ApiAdminSupportFaqsIdRoute: typeof ApiAdminSupportFaqsIdRouteWithChildren
+  ApiAdminSupportTicketsIdRoute: typeof ApiAdminSupportTicketsIdRouteWithChildren
   ApiMeNotificationsMediaIdRoute: typeof ApiMeNotificationsMediaIdRoute
-  ApiMeSupportTicketsIdRoute: typeof ApiMeSupportTicketsIdRoute
+  ApiMeSupportFilesIdRoute: typeof ApiMeSupportFilesIdRoute
+  ApiMeSupportTicketsIdRoute: typeof ApiMeSupportTicketsIdRouteWithChildren
   ApiMeTasksIdAccountRoute: typeof ApiMeTasksIdAccountRoute
+  ApiAdminSupportCategoriesIndexRoute: typeof ApiAdminSupportCategoriesIndexRoute
+  ApiAdminSupportFaqsIndexRoute: typeof ApiAdminSupportFaqsIndexRoute
+  ApiAdminSupportTicketsIndexRoute: typeof ApiAdminSupportTicketsIndexRoute
   ApiMeSupportTicketsIndexRoute: typeof ApiMeSupportTicketsIndexRoute
 }
 
@@ -2523,6 +2736,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminReferralsSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/support/reports': {
+      id: '/api/admin/support/reports'
+      path: '/api/admin/support/reports'
+      fullPath: '/api/admin/support/reports'
+      preLoaderRoute: typeof ApiAdminSupportReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/support/settings': {
+      id: '/api/admin/support/settings'
+      path: '/api/admin/support/settings'
+      fullPath: '/api/admin/support/settings'
+      preLoaderRoute: typeof ApiAdminSupportSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/telegram/webhook': {
       id: '/api/admin/telegram/webhook'
       path: '/api/admin/telegram/webhook'
@@ -2677,11 +2904,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMeNotificationsUnreadRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/me/support/categories': {
-      id: '/api/me/support/categories'
-      path: '/api/me/support/categories'
-      fullPath: '/api/me/support/categories'
-      preLoaderRoute: typeof ApiMeSupportCategoriesRouteImport
+    '/api/me/support/config': {
+      id: '/api/me/support/config'
+      path: '/api/me/support/config'
+      fullPath: '/api/me/support/config'
+      preLoaderRoute: typeof ApiMeSupportConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/me/support/faqs': {
+      id: '/api/me/support/faqs'
+      path: '/api/me/support/faqs'
+      fullPath: '/api/me/support/faqs'
+      preLoaderRoute: typeof ApiMeSupportFaqsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/payments/$gateway': {
@@ -2761,11 +2995,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminReferralsTreeTelegramIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/support/categories/': {
+      id: '/api/admin/support/categories/'
+      path: '/api/admin/support/categories'
+      fullPath: '/api/admin/support/categories/'
+      preLoaderRoute: typeof ApiAdminSupportCategoriesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/support/categories/$key': {
+      id: '/api/admin/support/categories/$key'
+      path: '/api/admin/support/categories/$key'
+      fullPath: '/api/admin/support/categories/$key'
+      preLoaderRoute: typeof ApiAdminSupportCategoriesKeyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/support/faqs/': {
+      id: '/api/admin/support/faqs/'
+      path: '/api/admin/support/faqs'
+      fullPath: '/api/admin/support/faqs/'
+      preLoaderRoute: typeof ApiAdminSupportFaqsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/support/faqs/$id': {
+      id: '/api/admin/support/faqs/$id'
+      path: '/api/admin/support/faqs/$id'
+      fullPath: '/api/admin/support/faqs/$id'
+      preLoaderRoute: typeof ApiAdminSupportFaqsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/support/tickets/': {
+      id: '/api/admin/support/tickets/'
+      path: '/api/admin/support/tickets'
+      fullPath: '/api/admin/support/tickets/'
+      preLoaderRoute: typeof ApiAdminSupportTicketsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/support/tickets/$id': {
+      id: '/api/admin/support/tickets/$id'
+      path: '/api/admin/support/tickets/$id'
+      fullPath: '/api/admin/support/tickets/$id'
+      preLoaderRoute: typeof ApiAdminSupportTicketsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/me/notifications/media/$id': {
       id: '/api/me/notifications/media/$id'
       path: '/api/me/notifications/media/$id'
       fullPath: '/api/me/notifications/media/$id'
       preLoaderRoute: typeof ApiMeNotificationsMediaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/me/support/files/$id': {
+      id: '/api/me/support/files/$id'
+      path: '/api/me/support/files/$id'
+      fullPath: '/api/me/support/files/$id'
+      preLoaderRoute: typeof ApiMeSupportFilesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/me/support/tickets/': {
@@ -2795,6 +3078,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/admin/appearance/themes/$id/action'
       preLoaderRoute: typeof ApiAdminAppearanceThemesIdActionRouteImport
       parentRoute: typeof ApiAdminAppearanceThemesIdRoute
+    }
+    '/api/admin/support/faqs/$id/duplicate': {
+      id: '/api/admin/support/faqs/$id/duplicate'
+      path: '/duplicate'
+      fullPath: '/api/admin/support/faqs/$id/duplicate'
+      preLoaderRoute: typeof ApiAdminSupportFaqsIdDuplicateRouteImport
+      parentRoute: typeof ApiAdminSupportFaqsIdRoute
+    }
+    '/api/admin/support/tickets/$id/notes': {
+      id: '/api/admin/support/tickets/$id/notes'
+      path: '/notes'
+      fullPath: '/api/admin/support/tickets/$id/notes'
+      preLoaderRoute: typeof ApiAdminSupportTicketsIdNotesRouteImport
+      parentRoute: typeof ApiAdminSupportTicketsIdRoute
+    }
+    '/api/admin/support/tickets/$id/reply': {
+      id: '/api/admin/support/tickets/$id/reply'
+      path: '/reply'
+      fullPath: '/api/admin/support/tickets/$id/reply'
+      preLoaderRoute: typeof ApiAdminSupportTicketsIdReplyRouteImport
+      parentRoute: typeof ApiAdminSupportTicketsIdRoute
+    }
+    '/api/me/support/tickets/$id/close': {
+      id: '/api/me/support/tickets/$id/close'
+      path: '/close'
+      fullPath: '/api/me/support/tickets/$id/close'
+      preLoaderRoute: typeof ApiMeSupportTicketsIdCloseRouteImport
+      parentRoute: typeof ApiMeSupportTicketsIdRoute
+    }
+    '/api/me/support/tickets/$id/messages': {
+      id: '/api/me/support/tickets/$id/messages'
+      path: '/messages'
+      fullPath: '/api/me/support/tickets/$id/messages'
+      preLoaderRoute: typeof ApiMeSupportTicketsIdMessagesRouteImport
+      parentRoute: typeof ApiMeSupportTicketsIdRoute
+    }
+    '/api/me/support/tickets/$id/reopen': {
+      id: '/api/me/support/tickets/$id/reopen'
+      path: '/reopen'
+      fullPath: '/api/me/support/tickets/$id/reopen'
+      preLoaderRoute: typeof ApiMeSupportTicketsIdReopenRouteImport
+      parentRoute: typeof ApiMeSupportTicketsIdRoute
     }
   }
 }
@@ -2917,6 +3242,52 @@ const ApiAdminNotificationsIdRouteWithChildren =
     ApiAdminNotificationsIdRouteChildren,
   )
 
+interface ApiAdminSupportFaqsIdRouteChildren {
+  ApiAdminSupportFaqsIdDuplicateRoute: typeof ApiAdminSupportFaqsIdDuplicateRoute
+}
+
+const ApiAdminSupportFaqsIdRouteChildren: ApiAdminSupportFaqsIdRouteChildren = {
+  ApiAdminSupportFaqsIdDuplicateRoute: ApiAdminSupportFaqsIdDuplicateRoute,
+}
+
+const ApiAdminSupportFaqsIdRouteWithChildren =
+  ApiAdminSupportFaqsIdRoute._addFileChildren(
+    ApiAdminSupportFaqsIdRouteChildren,
+  )
+
+interface ApiAdminSupportTicketsIdRouteChildren {
+  ApiAdminSupportTicketsIdNotesRoute: typeof ApiAdminSupportTicketsIdNotesRoute
+  ApiAdminSupportTicketsIdReplyRoute: typeof ApiAdminSupportTicketsIdReplyRoute
+}
+
+const ApiAdminSupportTicketsIdRouteChildren: ApiAdminSupportTicketsIdRouteChildren =
+  {
+    ApiAdminSupportTicketsIdNotesRoute: ApiAdminSupportTicketsIdNotesRoute,
+    ApiAdminSupportTicketsIdReplyRoute: ApiAdminSupportTicketsIdReplyRoute,
+  }
+
+const ApiAdminSupportTicketsIdRouteWithChildren =
+  ApiAdminSupportTicketsIdRoute._addFileChildren(
+    ApiAdminSupportTicketsIdRouteChildren,
+  )
+
+interface ApiMeSupportTicketsIdRouteChildren {
+  ApiMeSupportTicketsIdCloseRoute: typeof ApiMeSupportTicketsIdCloseRoute
+  ApiMeSupportTicketsIdMessagesRoute: typeof ApiMeSupportTicketsIdMessagesRoute
+  ApiMeSupportTicketsIdReopenRoute: typeof ApiMeSupportTicketsIdReopenRoute
+}
+
+const ApiMeSupportTicketsIdRouteChildren: ApiMeSupportTicketsIdRouteChildren = {
+  ApiMeSupportTicketsIdCloseRoute: ApiMeSupportTicketsIdCloseRoute,
+  ApiMeSupportTicketsIdMessagesRoute: ApiMeSupportTicketsIdMessagesRoute,
+  ApiMeSupportTicketsIdReopenRoute: ApiMeSupportTicketsIdReopenRoute,
+}
+
+const ApiMeSupportTicketsIdRouteWithChildren =
+  ApiMeSupportTicketsIdRoute._addFileChildren(
+    ApiMeSupportTicketsIdRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountsRoute: AccountsRoute,
@@ -3006,6 +3377,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminReferralsExportRoute: ApiAdminReferralsExportRoute,
   ApiAdminReferralsRewardsRoute: ApiAdminReferralsRewardsRoute,
   ApiAdminReferralsSettingsRoute: ApiAdminReferralsSettingsRoute,
+  ApiAdminSupportReportsRoute: ApiAdminSupportReportsRoute,
+  ApiAdminSupportSettingsRoute: ApiAdminSupportSettingsRoute,
   ApiAdminTelegramWebhookRoute: ApiAdminTelegramWebhookRoute,
   ApiAdminUsersIdRoute: ApiAdminUsersIdRoute,
   ApiAdminWalletAdjustRoute: ApiAdminWalletAdjustRoute,
@@ -3022,7 +3395,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMeNotificationsPreferencesRoute: ApiMeNotificationsPreferencesRoute,
   ApiMeNotificationsReadRoute: ApiMeNotificationsReadRoute,
   ApiMeNotificationsUnreadRoute: ApiMeNotificationsUnreadRoute,
-  ApiMeSupportCategoriesRoute: ApiMeSupportCategoriesRoute,
+  ApiMeSupportConfigRoute: ApiMeSupportConfigRoute,
+  ApiMeSupportFaqsRoute: ApiMeSupportFaqsRoute,
   ApiPublicPaymentsGatewayRoute: ApiPublicPaymentsGatewayRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
   ApiAdminAccountsIndexRoute: ApiAdminAccountsIndexRoute,
@@ -3043,9 +3417,16 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMeGroupsIndexRoute: ApiMeGroupsIndexRoute,
   ApiMeNotificationsIndexRoute: ApiMeNotificationsIndexRoute,
   ApiAdminReferralsTreeTelegramIdRoute: ApiAdminReferralsTreeTelegramIdRoute,
+  ApiAdminSupportCategoriesKeyRoute: ApiAdminSupportCategoriesKeyRoute,
+  ApiAdminSupportFaqsIdRoute: ApiAdminSupportFaqsIdRouteWithChildren,
+  ApiAdminSupportTicketsIdRoute: ApiAdminSupportTicketsIdRouteWithChildren,
   ApiMeNotificationsMediaIdRoute: ApiMeNotificationsMediaIdRoute,
-  ApiMeSupportTicketsIdRoute: ApiMeSupportTicketsIdRoute,
+  ApiMeSupportFilesIdRoute: ApiMeSupportFilesIdRoute,
+  ApiMeSupportTicketsIdRoute: ApiMeSupportTicketsIdRouteWithChildren,
   ApiMeTasksIdAccountRoute: ApiMeTasksIdAccountRoute,
+  ApiAdminSupportCategoriesIndexRoute: ApiAdminSupportCategoriesIndexRoute,
+  ApiAdminSupportFaqsIndexRoute: ApiAdminSupportFaqsIndexRoute,
+  ApiAdminSupportTicketsIndexRoute: ApiAdminSupportTicketsIndexRoute,
   ApiMeSupportTicketsIndexRoute: ApiMeSupportTicketsIndexRoute,
 }
 export const routeTree = rootRouteImport

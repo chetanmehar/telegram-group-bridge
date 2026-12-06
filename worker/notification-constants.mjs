@@ -18,5 +18,10 @@ export const AUTO_EVENTS = {
  maintenance_started:{label:'Maintenance Started',type:'Maintenance',title:'Maintenance started',message:'{{message}}'},
  maintenance_completed:{label:'Maintenance Completed',type:'Maintenance',title:'Maintenance completed',message:'Maintenance is over. All features are available again.'},
  support_reply:{label:'Support Ticket Reply',type:'Support',title:'Support replied to your ticket',message:'{{message}}'},
+ support_ticket_created:{label:'Support Ticket Created',type:'Support',title:'Ticket {{ticket}} created',message:'We received your ticket "{{subject}}". We will reply soon.'},
+ support_status_changed:{label:'Support Ticket Status Changed',type:'Support',title:'Ticket {{ticket}} updated',message:'Your ticket status is now {{status}}.'},
+ support_resolved:{label:'Support Ticket Resolved',type:'Support',title:'Ticket {{ticket}} resolved',message:'Your ticket "{{subject}}" was marked resolved. Reply if you still need help.'},
+ support_reopened:{label:'Support Ticket Reopened',type:'Support',title:'Ticket {{ticket}} reopened',message:'Your ticket "{{subject}}" is open again.'},
+ support_closed:{label:'Support Ticket Closed',type:'Support',title:'Ticket {{ticket}} closed',message:'Your ticket "{{subject}}" was closed.'},
 };
 export const AUTO_EVENT_KEYS = Object.keys(AUTO_EVENTS);
