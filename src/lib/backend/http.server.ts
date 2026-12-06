@@ -15,7 +15,13 @@ export function api(fn: (ctx: Ctx) => Promise<unknown>) {
       if (out instanceof Response) return out;
       return Response.json({ ok: true, data: out }, { headers: { "cache-control": "no-store" } });
     } catch (e) {
-      return errorResponse(e);
+      const res = errorResponse(e);
+      if (res.status >= 500 && res.status !== 503) {
+        // Step 16: best-effort API error log; never delays or changes the response on failure.
+        const url = new URL(ctx.request.url);
+        void Promise.all([import("./mongo.server"), import("./logs.server")]).then(([m, l]) => m.withDb(db => l.recordApiError(db, { method: ctx.request.method, route: url.pathname, status: res.status, message: e instanceof Error ? e.message : "error" }))).catch(() => {});
+      }
+      return res;
     }
   };
 }

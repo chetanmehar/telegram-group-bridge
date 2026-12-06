@@ -36,7 +36,7 @@ export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; 
   telegram_account_jobs: [{ key: { account_id: 1, status: 1 } }, { key: { actor_id: 1, created_at: -1 } }],
   forwarding_tasks: [{ key: { ownerTelegramId: 1, status: 1 } }, { key: { schemaVersion: 1, status: 1, nextAttemptAt: 1, lockedUntil: 1 } }, { key: { ownerTelegramId: 1, idempotencyKey: 1 }, unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } } }],
   forwarding_queue: [{ key: { taskId: 1, targetChatId: 1, sourceMessageKey: 1 }, unique: true }, { key: { taskId: 1, status: 1, sequence: 1 } }, { key: { status: 1, leaseUntil: 1, nextAttemptAt: 1 } }, { key: { ownerTelegramId: 1, sentAt: -1 } }],
-  forwarding_logs: [{ key: { taskId: 1, createdAt: -1 } }, { key: { ownerTelegramId: 1, createdAt: -1 } }],
+  forwarding_logs: [{ key: { taskId: 1, createdAt: -1 } }, { key: { ownerTelegramId: 1, createdAt: -1 } }, { key: { createdAt: -1 } }, { key: { status: 1, createdAt: -1 } }, { key: { dedupe_key: 1 }, unique: true, sparse: true }],
   forwarding_settings: [{ key: { key: 1 }, unique: true }],
   worker_health: [{ key: { kind: 1, lastSeenAt: -1 } }],
   scheduled_tasks: [{ key: { status: 1, enabled: 1, next_run_at: 1 } }, { key: { user_id: 1, status: 1 } }, { key: { created_by: 1, idempotency_key: 1 }, unique: true, partialFilterExpression: { idempotency_key: { $type: "string" } } }, { key: { status: 1, lock_until: 1 } }],
@@ -81,6 +81,9 @@ export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; 
   faqs: [{ key: { order: 1 } }],
   activity_logs: [{ key: { createdAt: -1 } }, { key: { telegramId: 1, createdAt: -1 } }],
   system_logs: [{ key: { createdAt: -1 } }],
+  system_error_logs: [{ key: { created_at: -1 } }, { key: { fingerprint: 1, minute: 1 }, unique: true }],
+  report_exports: [{ key: { created_at: -1 } }],
+  logs_settings: [{ key: { key: 1 }, unique: true }],
   api_integrations: [{ key: { key: 1 }, unique: true }],
   webhooks: [{ key: { name: 1 } }],
   backups: [{ key: { createdAt: -1 } }],
@@ -138,6 +141,7 @@ export async function ensureCollections(db: Db) {
     if (name === 'telegram_account_jobs') await db.collection(name).createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 });
     // Step 15 expiry policies: logs/attempts/rate buckets carry their own expires_at; sessions linger 2 days past expiry for replay checks.
     if (['security_logs', 'login_attempts', 'rate_limits'].includes(name)) await db.collection(name).createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 });
+    if (['system_error_logs', 'report_exports'].includes(name)) await db.collection(name).createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 });
     if (name === 'security_sessions') await db.collection(name).createIndex({ expires_at: 1 }, { expireAfterSeconds: 172800 });
     if (name === 'forwarding_tasks') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['ownerTelegramId', 'status'], properties: { ownerTelegramId: { bsonType: ['int','long','double'], minimum: 1 }, status: { enum: ['draft','scheduled','queued','running','paused','stopped','cancelled','completed','failed'] }, schemaVersion: { bsonType: ['int','long','double'] } } } } });
     if (name === 'forwarding_queue') await db.command({ collMod: name, validator: { $jsonSchema: { bsonType: 'object', required: ['taskId','ownerTelegramId','targetChatId','sourceMessageKey','status'], properties: { taskId: { bsonType: 'string' }, targetChatId: { bsonType: 'string', pattern: '^-' }, status: { enum: ['queued','retry','claimed','sending','sent','failed','skipped','unknown','cancelled'] } } } } });

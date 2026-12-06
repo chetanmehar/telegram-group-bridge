@@ -1,75 +1,93 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { BarChart3, FileSpreadsheet, FileText, FileDown, RotateCcw, Search, Users, Send, Wallet, Terminal } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { BarChart3, FileDown, RotateCcw, Search, Users, Send, Terminal, ShieldCheck, CalendarClock, Megaphone, Archive } from "lucide-react";
 import { AdminShell } from "@/components/AdminShell";
-import { demoLogs, filterLogs, logsCsv, logColumns, logRow, logTypes, type LogFilter, type LogEntry } from "@/lib/logs-demo";
+import { apiFetch, ApiError } from "@/lib/api-client";
 import { downloadFile } from "@/lib/admin-demo";
+import { LOG_KINDS, LOG_KIND_LABELS, type LogKind } from "@/lib/backend/logs";
 
 export const Route = createFileRoute("/admin_/logs")({ head: () => ({ meta: [
-  { title: "Logs & Reports Manager — Yonic Forward Pro Admin" }, { name: "description", content: "Owner view of activity, forwarding, payment, login and error logs with growth, revenue and usage reports." },
-  { property: "og:title", content: "Logs & Reports Manager — Yonic Forward Pro Admin" }, { property: "og:description", content: "Activity logs and performance reports for the Mini App." },
-  { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  { title: "Logs & Reports Manager — Yonic Forward Pro Admin" }, { name: "description", content: "Owner view of activity, forwarding, broadcast, scheduler, security, error and transaction logs with CSV reports." },
+  { property: "og:title", content: "Logs & Reports Manager — Yonic Forward Pro Admin" }, { property: "og:description", content: "Owner-only logs and reports from the live database." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
 ] }), component: LogsPage });
 
-const blank: LogFilter = { type: "All", status: "All", query: "", from: "", to: "" };
+type Filter = { q: string; type: string; status: string; outcome: "" | "success" | "failure"; from: string; to: string; dir: "desc" | "asc" };
+type ListRes = { kind: LogKind; columns: string[]; rows: Record<string, unknown>[]; total: number; page: number; size: number; pages: number };
+type Summary = { activities: number; userActions: number; forwardingLogs: number; successfulMessages: number; failedMessages: number; broadcasts: number; scheduledTasks: number; schedulerRuns: number; logins: number; securityEvents: number; apiErrors: number; workerErrors: number;
+  scheduler: Record<string, number>; broadcastTotals: { recipients: number; delivered: number; failed: number; pending: number; cancelled: number; deliveryPercent: number }; retention: Record<string, number> };
+const blank: Filter = { q: "", type: "", status: "", outcome: "", from: "", to: "", dir: "desc" };
 const field = "w-full min-w-0 rounded-md border border-border bg-input p-2 text-sm outline-hidden focus:border-primary";
-const statusColor: Record<string, string> = { Success: "bg-success text-black", Pending: "bg-gold text-black", Failed: "bg-destructive", Info: "bg-primary", Warning: "bg-gold text-black" };
-const growth = [["25 Nov", 1200], ["26 Nov", 3100], ["27 Nov", 4800], ["28 Nov", 7400], ["29 Nov", 8900], ["30 Nov", 10100], ["01 Dec", 12460]] as const;
-const revenue = [["25 Nov", 52], ["26 Nov", 68], ["27 Nov", 75], ["28 Nov", 98], ["29 Nov", 102], ["30 Nov", 118], ["01 Dec", 124]] as const;
-const reports = [["User Growth", "+8,940 new users this month"], ["Plan & Subscription", "Pro 41% · Basic 33% · Ultra 12% · Free 14%"], ["Revenue", "₹6,48,720 this month"], ["Forwarding Analytics", "4,87,320 forwards · 96.2% delivered"], ["Groups & Accounts", "1,284 groups · 312 accounts in use"]] as const;
+const errText = (e: unknown) => e instanceof ApiError && e.status === 401 ? "Sign in as the Owner inside Telegram to view logs." : e instanceof ApiError && e.status === 403 ? "Only the Owner can view Logs & Reports." : e instanceof Error ? e.message : "Something went wrong";
+const fmt = (v: unknown) => v === null || v === undefined || v === "" ? "—" : typeof v === "object" ? JSON.stringify(v) : typeof v === "boolean" ? (v ? "yes" : "no") : /^\d{4}-\d{2}-\d{2}T/.test(String(v)) ? new Date(String(v)).toLocaleString() : String(v);
+const qs = (kind: LogKind, f: Filter, page: number) => new URLSearchParams({ kind, page: String(page), size: "25", ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)) }).toString();
 const Box = ({ title, icon, children, right }: { title: string; icon: ReactNode; children: ReactNode; right?: ReactNode }) => <section className="glass min-w-0 rounded-xl p-3"><div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><h2 className="flex min-w-0 items-center gap-2 font-bold">{icon}<span className="truncate">{title}</span></h2>{right}</div>{children}</section>;
+const STATUS_HINT: Partial<Record<LogKind, string[]>> = { forwarding: ["sent", "failed", "retry", "unknown"], broadcasts: ["Draft", "Queued", "Scheduled", "Running", "Paused", "Completed", "Cancelled"], scheduler: ["success", "failed", "retry_scheduled", "recovered"], security: ["info", "warning", "critical"], transactions: ["success", "failed", "pending"], worker_errors: ["error"] };
 
 function LogsPage() {
-  const [draft, setDraft] = useState(blank); const [filter, setFilter] = useState(blank);
-  const [auto, setAuto] = useState(true); const [tick, setTick] = useState(new Date());
-  const [userView, setUserView] = useState<string | null>(null); const [notice, setNotice] = useState("");
-  useEffect(() => { if (!auto) return; const t = setInterval(() => setTick(new Date()), 10000); return () => clearInterval(t); }, [auto]);
-  const rows = useMemo(() => filterLogs(demoLogs, filter), [filter]);
-  const userRows = userView ? demoLogs.filter(l => l.userId === userView) : [];
-  const csv = () => { downloadFile(new Blob([logsCsv(rows)], { type: "text/csv;charset=utf-8" }), "yonic-logs.csv"); setNotice(`CSV downloaded (${rows.length} rows)`); };
-  const excel = async () => { const Excel = await import("exceljs"); const wb = new Excel.Workbook(); const ws = wb.addWorksheet("Logs"); ws.addRow(logColumns).font = { bold: true }; rows.forEach((l: LogEntry) => ws.addRow(logRow(l))); ws.columns.forEach(c => { c.width = 20; }); const buf = await wb.xlsx.writeBuffer(); downloadFile(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), "yonic-logs.xlsx"); setNotice(`Excel downloaded (${rows.length} rows)`); };
-  const pdf = () => { setNotice("Print dialog opened — choose “Save as PDF”."); window.print(); };
-  const max = Math.max(...growth.map(g => g[1]));
+  const qc = useQueryClient();
+  const [kind, setKind] = useState<LogKind>("activity");
+  const [draft, setDraft] = useState(blank); const [filter, setFilter] = useState(blank); const [page, setPage] = useState(1);
+  const [auto, setAuto] = useState(true); const [notice, setNotice] = useState(""); const [userView, setUserView] = useState<number | null>(null);
+  const summary = useQuery({ queryKey: ["logs", "summary"], queryFn: () => apiFetch<Summary>("/api/admin/logs/summary"), refetchInterval: auto ? 20000 : false, retry: false });
+  const list = useQuery({ queryKey: ["logs", "list", kind, filter, page], queryFn: () => apiFetch<ListRes>(`/api/admin/logs?${qs(kind, filter, page)}`), refetchInterval: auto ? 10000 : false, retry: false });
+  const userLogs = useQuery({ queryKey: ["logs", "user", userView], queryFn: () => apiFetch<ListRes>(`/api/admin/logs?${qs("activity", { ...blank, q: String(userView) }, 1)}`), enabled: userView !== null, retry: false });
+  const s = summary.data;
+  const [ret, setRet] = useState<Record<string, number> | null>(null);
+  useEffect(() => { if (s && !ret) setRet(s.retention); }, [s, ret]);
+  const saveRet = useMutation({ mutationFn: (v: Record<string, number>) => apiFetch("/api/admin/logs/summary", { method: "PUT", body: JSON.stringify(v) }), onSuccess: () => { setNotice("Retention saved"); void qc.invalidateQueries({ queryKey: ["logs", "summary"] }); }, onError: e => setNotice(errText(e)) });
+  const [exporting, setExporting] = useState<LogKind | null>(null);
+  const exportCsv = async (k: LogKind) => { setExporting(k); try { const blob = await apiFetch<Blob>(`/api/admin/logs/export?${qs(k, k === kind ? filter : blank, 1)}`, { headers: { accept: "application/octet-stream" } }); downloadFile(blob, `yonic-${k}.csv`); setNotice(`${LOG_KIND_LABELS[k]} CSV downloaded`); } catch (e) { setNotice(errText(e)); } finally { setExporting(null); } };
+  const pick = (k: LogKind) => { setKind(k); setPage(1); setDraft(blank); setFilter(blank); };
+  const d = list.data;
+  const tiles: [typeof Users, string, number | undefined][] = [[Terminal, "Total Activities", s?.activities], [Users, "Total User Actions", s?.userActions], [Send, "Forwarding Logs", s?.forwardingLogs], [Send, "Successful Messages", s?.successfulMessages], [Send, "Failed Messages", s?.failedMessages],
+    [Megaphone, "Broadcast History", s?.broadcasts], [CalendarClock, "Scheduled Tasks", s?.scheduledTasks], [Users, "Login Activities", s?.logins], [ShieldCheck, "Security Events", s?.securityEvents], [Terminal, "API Errors", s?.apiErrors]];
 
   return (
     <AdminShell>
       <section className="glass flex flex-wrap items-center gap-4 rounded-xl border-primary p-4"><BarChart3 className="size-14 shrink-0 text-primary" /><div className="min-w-0 flex-1"><h1 className="text-2xl font-extrabold italic">Logs & Reports Manager</h1><p className="text-sm text-muted-foreground">View, track and analyze all activities, logs and performance reports of your Mini App.</p></div></section>
-      <p className="rounded-lg border border-gold/60 p-2 text-xs text-gold">Sample data — real logs appear once the backend is connected.</p>
+      {(summary.isError || list.isError) && <p role="alert" className="rounded-lg border border-destructive p-2 text-sm text-destructive">{errText(summary.error ?? list.error)}</p>}
       {notice && <p role="status" className="rounded-lg border border-primary p-2 text-sm">{notice}</p>}
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">{[[Users, "Total Users", "12,460"], [Send, "Total Forwards", "4,87,320"], [Wallet, "Total Payments", "₹6,48,720"], [Terminal, "System Logs", "26,580"]].map(([I, l, v]) => { const Icon = I as typeof Users; return <div key={l as string} className="glass min-w-0 rounded-xl p-3"><Icon className="size-5 text-primary" /><p className="text-xs text-muted-foreground">{l as string}</p><p className="text-lg font-extrabold">{v as string}</p></div>; })}</div>
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-5">{tiles.map(([Icon, l, v]) => <div key={l} className="glass min-w-0 rounded-xl p-3"><Icon className="size-5 text-primary" /><p className="truncate text-xs text-muted-foreground">{l}</p><p className="text-lg font-extrabold">{v === undefined ? "—" : v.toLocaleString()}</p></div>)}</div>
 
       <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Box title="Activity Logs (Live)" icon={<Terminal className="size-5" />} right={<label className="flex items-center gap-2 text-xs">Auto Refresh<input type="checkbox" role="switch" aria-label="Auto Refresh" checked={auto} onChange={e => setAuto(e.target.checked)} className="size-4 accent-primary" /></label>}>
-          <div className="mb-2 flex flex-wrap gap-1.5">{(["All", ...logTypes] as const).map(t => <button key={t} onClick={() => { setDraft({ ...draft, type: t }); setFilter({ ...filter, type: t }); }} className={`rounded-md px-2.5 py-1 text-xs ${filter.type === t ? "btn-glow" : "glass"}`}>{t === "All" ? "All Logs" : `${t} Logs`}</button>)}</div>
-          <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead className="text-xs text-muted-foreground"><tr><th className="p-1.5">Time</th><th>User</th><th>Action</th><th>Details</th><th>Status</th></tr></thead>
-            <tbody>{rows.map(l => <tr key={l.id} className="border-t border-border"><td className="p-1.5 whitespace-nowrap">{l.at.replace("T", " ")}</td><td>{l.userId === "system" ? l.user : <button className="text-primary underline" onClick={() => setUserView(l.userId)}>{l.user}</button>}</td><td>{l.action}</td><td>{l.details}</td><td><span className={`rounded px-2 py-0.5 text-xs ${statusColor[l.status]}`}>{l.status}</span></td></tr>)}
-              {!rows.length && <tr><td colSpan={5} className="p-3 text-center text-muted-foreground">No logs match these filters</td></tr>}</tbody></table></div>
-          <p className="mt-2 text-xs text-muted-foreground">Showing {rows.length} logs · last refreshed {tick.toLocaleTimeString()}</p>
+        <Box title={`${LOG_KIND_LABELS[kind]} Logs`} icon={<Terminal className="size-5" />} right={<label className="flex items-center gap-2 text-xs">Auto Refresh<input type="checkbox" role="switch" aria-label="Auto Refresh" checked={auto} onChange={e => setAuto(e.target.checked)} className="size-4 accent-primary" /></label>}>
+          <div className="mb-2 flex flex-wrap gap-1.5">{LOG_KINDS.map(k => <button key={k} onClick={() => pick(k)} className={`rounded-md px-2.5 py-1 text-xs ${kind === k ? "btn-glow" : "glass"}`}>{LOG_KIND_LABELS[k]}</button>)}</div>
+          <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-xs"><thead className="text-muted-foreground"><tr>{(d?.columns ?? []).map(c => <th key={c} className="p-1.5 capitalize">{c.replace(/_/g, " ")}</th>)}</tr></thead>
+            <tbody>{d?.rows.map((r, i) => <tr key={i} className="border-t border-border align-top">{d.columns.map(c => <td key={c} className="max-w-[260px] break-words p-1.5">{c === "telegram_id" && typeof r[c] === "number" ? <button className="text-primary underline" onClick={() => setUserView(r[c] as number)}>{String(r[c])}</button> : fmt(r[c])}</td>)}</tr>)}
+              {d && !d.rows.length && <tr><td colSpan={d.columns.length} className="p-3 text-center text-muted-foreground">No logs match these filters</td></tr>}
+              {!d && <tr><td className="p-3 text-center text-muted-foreground">{list.isLoading ? "Loading…" : "—"}</td></tr>}</tbody></table></div>
+          <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-xs text-muted-foreground"><span className="min-w-0">{d ? `${d.total.toLocaleString()} records · page ${d.page} of ${d.pages}` : ""}</span>
+            <span className="flex gap-1"><button disabled={page <= 1} onClick={() => setPage(page - 1)} className="glass rounded-md px-2 py-1 disabled:opacity-40">Previous</button><button disabled={!d || page >= d.pages} onClick={() => setPage(page + 1)} className="glass rounded-md px-2 py-1 disabled:opacity-40">Next</button></span></div>
         </Box>
-        <Box title="Filters & Search" icon={<Search className="size-5" />} right={<button onClick={() => { setDraft(blank); setFilter(blank); }} className="glass flex items-center gap-1 rounded-md px-2 py-1 text-xs"><RotateCcw className="size-3" />Reset</button>}>
-          <div className="grid gap-2 text-sm">
-            <input aria-label="Search by User ID or Username" placeholder="Search by user ID, @username, action…" value={draft.query} onChange={e => setDraft({ ...draft, query: e.target.value })} className={field} />
-            <label>Log Type<select value={draft.type} onChange={e => setDraft({ ...draft, type: e.target.value as LogFilter["type"] })} className={field}><option>All</option>{logTypes.map(t => <option key={t}>{t}</option>)}</select></label>
-            <label>Status<select value={draft.status} onChange={e => setDraft({ ...draft, status: e.target.value as LogFilter["status"] })} className={field}>{["All", "Success", "Pending", "Failed", "Info", "Warning"].map(s => <option key={s}>{s}</option>)}</select></label>
+        <Box title="Filters & Search" icon={<Search className="size-5" />} right={<button onClick={() => { setDraft(blank); setFilter(blank); setPage(1); }} className="glass flex items-center gap-1 rounded-md px-2 py-1 text-xs"><RotateCcw className="size-3" />Reset</button>}>
+          <form className="grid gap-2 text-sm" onSubmit={e => { e.preventDefault(); setFilter(draft); setPage(1); }}>
+            <input aria-label="Search by Telegram ID or Username" placeholder="Telegram ID or @username" value={draft.q} onChange={e => setDraft({ ...draft, q: e.target.value })} className={field} />
+            <input aria-label="Activity type" placeholder="Activity type (e.g. login, group_add)" value={draft.type} onChange={e => setDraft({ ...draft, type: e.target.value })} className={field} />
+            <label>Status<select value={draft.status} onChange={e => setDraft({ ...draft, status: e.target.value })} className={field}><option value="">All</option>{(STATUS_HINT[kind] ?? []).map(x => <option key={x}>{x}</option>)}</select></label>
+            <label>Result<select value={draft.outcome} onChange={e => setDraft({ ...draft, outcome: e.target.value as Filter["outcome"] })} className={field}><option value="">All</option><option value="success">Success</option><option value="failure">Failure</option></select></label>
             <div className="grid grid-cols-2 gap-2"><label>From<input type="date" value={draft.from} onChange={e => setDraft({ ...draft, from: e.target.value })} className={field} /></label><label>To<input type="date" value={draft.to} onChange={e => setDraft({ ...draft, to: e.target.value })} className={field} /></label></div>
-            <button onClick={() => setFilter(draft)} className="btn-glow rounded-md p-2 font-bold">Apply Filter</button>
-          </div>
+            <label>Sort<select value={draft.dir} onChange={e => setDraft({ ...draft, dir: e.target.value as Filter["dir"] })} className={field}><option value="desc">Newest first</option><option value="asc">Oldest first</option></select></label>
+            <button className="btn-glow rounded-md p-2 font-bold">Apply Filter</button>
+          </form>
         </Box>
       </div>
 
-      {userView && <Box title={`Full history: ${userRows[0]?.user ?? userView} (ID ${userView})`} icon={<Users className="size-5" />} right={<button onClick={() => setUserView(null)} className="glass rounded-md px-2 py-1 text-xs">Close</button>}>
-        <ul className="space-y-1 text-sm">{userRows.map(l => <li key={l.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-b border-border py-1"><span className="min-w-0">{l.at.replace("T", " ")} · {l.type} · {l.action} — {l.details}</span><span className={`rounded px-2 text-xs ${statusColor[l.status]}`}>{l.status}</span></li>)}</ul>
+      {userView !== null && <Box title={`Full history: user ${userView}`} icon={<Users className="size-5" />} right={<button onClick={() => setUserView(null)} className="glass rounded-md px-2 py-1 text-xs">Close</button>}>
+        {userLogs.isError ? <p className="text-sm text-destructive">{errText(userLogs.error)}</p> : <ul className="space-y-1 text-sm">{userLogs.data?.rows.map((l, i) => <li key={i} className="border-b border-border py-1">{fmt(l["time"])} · {String(l["action"])}</li>)}{userLogs.data && !userLogs.data.rows.length && <li className="text-muted-foreground">No activity recorded.</li>}</ul>}
       </Box>}
 
       <div className="grid gap-3 lg:grid-cols-2">
-        <Box title="User Growth Report" icon={<Users className="size-5" />}><div className="flex h-40 items-end gap-2">{growth.map(([d, v]) => <div key={d} className="flex flex-1 flex-col items-center gap-1"><div className="w-full rounded-t bg-primary" style={{ height: `${(v / max) * 120}px` }} title={`${v}`} /><span className="text-[10px] text-muted-foreground">{d}</span></div>)}</div></Box>
-        <Box title="Revenue Report (Last 7 Days)" icon={<Wallet className="size-5" />}><div className="flex h-40 items-end gap-2">{revenue.map(([d, v]) => <div key={d} className="flex flex-1 flex-col items-center gap-1"><span className="text-[10px]">₹{v}K</span><div className="w-full rounded-t bg-success" style={{ height: `${(v / 124) * 100}px` }} /><span className="text-[10px] text-muted-foreground">{d}</span></div>)}</div></Box>
-        <Box title="Quick Reports" icon={<BarChart3 className="size-5" />}><ul className="space-y-1 text-sm">{reports.map(([n, v]) => <li key={n} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-b border-border py-1.5"><b className="min-w-0">{n} Report</b><span className="text-right text-muted-foreground">{v}</span></li>)}</ul></Box>
-        <Box title="Export & Download Reports" icon={<FileDown className="size-5" />}><div className="grid gap-2 text-sm">
-          <button onClick={excel} className="flex items-center justify-center gap-2 rounded-md bg-success p-2 font-bold text-black"><FileSpreadsheet className="size-4" />Export as Excel (XLSX)</button>
-          <button onClick={pdf} className="flex items-center justify-center gap-2 rounded-md bg-destructive p-2 font-bold"><FileText className="size-4" />Export as PDF</button>
-          <button onClick={csv} className="btn-glow flex items-center justify-center gap-2 rounded-md p-2 font-bold"><FileDown className="size-4" />Export as CSV</button>
-          <p className="text-xs text-muted-foreground">Exports include the logs currently shown by your filters.</p></div></Box>
+        <Box title="Broadcast Report" icon={<Megaphone className="size-5" />}><ul className="space-y-1 text-sm">{s ? ([["Total recipients", s.broadcastTotals.recipients], ["Successfully delivered", s.broadcastTotals.delivered], ["Failed deliveries", s.broadcastTotals.failed], ["Pending deliveries", s.broadcastTotals.pending], ["Cancelled broadcasts", s.broadcastTotals.cancelled], ["Delivery percentage", `${s.broadcastTotals.deliveryPercent}%`]] as const).map(([n, v]) => <li key={n} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-b border-border py-1.5"><b className="min-w-0">{n}</b><span>{typeof v === "number" ? v.toLocaleString() : v}</span></li>) : <li className="text-muted-foreground">—</li>}</ul>
+          <p className="mt-2 text-xs text-muted-foreground">Start and completion times per broadcast are in the Broadcasts logs tab.</p></Box>
+        <Box title="Scheduler Report" icon={<CalendarClock className="size-5" />}><ul className="space-y-1 text-sm">{s ? (["pending", "running", "completed", "failed", "paused", "cancelled"] as const).map(k => <li key={k} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-b border-border py-1.5"><b className="min-w-0 capitalize">{k}</b><span>{(s.scheduler[k] ?? 0).toLocaleString()}</span></li>) : <li className="text-muted-foreground">—</li>}
+          {s && <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 py-1.5"><b>Execution history entries</b><span>{s.schedulerRuns.toLocaleString()}</span></li>}</ul></Box>
+        <Box title="Log Retention (days)" icon={<Archive className="size-5" />}>{!ret ? <p className="text-sm text-muted-foreground">—</p> : <form className="grid gap-2 text-sm" onSubmit={e => { e.preventDefault(); saveRet.mutate(ret); }}>
+          {Object.entries(ret).map(([k, v]) => <label key={k} className="grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-2"><span className="min-w-0 truncate">{k.replace(/_/g, " ")}</span><input type="number" min={7} max={730} value={v} onChange={e => setRet({ ...ret, [k]: Number(e.target.value) })} className={field} /></label>)}
+          <button disabled={saveRet.isPending} className="btn-glow rounded-md p-2 font-bold">Save Retention</button><p className="text-xs text-muted-foreground">7–730 days. The background worker removes older entries hourly; money records are never deleted.</p></form>}</Box>
+        <Box title="Export & Download Reports" icon={<FileDown className="size-5" />}><div className="grid grid-cols-2 gap-2 text-sm">
+          {(["activity", "forwarding", "broadcasts", "scheduler", "security", "transactions"] as const).map(k => <button key={k} disabled={exporting !== null} onClick={() => void exportCsv(k)} className="btn-glow flex items-center justify-center gap-1 rounded-md p-2 text-xs font-bold"><FileDown className="size-4 shrink-0" />{exporting === k ? "Preparing…" : `${LOG_KIND_LABELS[k]} CSV`}</button>)}</div>
+          <p className="mt-2 text-xs text-muted-foreground">Exports use your current filters for the open tab (up to 10,000 rows). Tokens, secrets, sessions and credentials are removed.</p></Box>
       </div>
     </AdminShell>
   );
