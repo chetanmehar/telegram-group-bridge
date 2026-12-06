@@ -22,7 +22,7 @@ export function api(fn: (ctx: Ctx) => Promise<unknown>) {
 
 export function errorResponse(e: unknown): Response {
   const h = { "cache-control": "no-store" };
-  if (e instanceof HttpError) return Response.json({ ok: false, error: e.message, details: e.details }, { status: e.status, headers: h });
+  if (e instanceof HttpError) return Response.json({ ok: false, error: e.message, details: e.details }, { status: e.status, headers: e.status === 429 ? { ...h, "retry-after": "60" } : h });
   if (e instanceof ZodError) return Response.json({ ok: false, error: "Invalid input", details: e.issues.map((i) => ({ path: i.path.join("."), message: i.message })) }, { status: 400, headers: h });
   if (e instanceof AuthError) return Response.json({ ok: false, error: e.message }, { status: 401, headers: h });
   const code = (e as { code?: unknown })?.code;
@@ -48,7 +48,11 @@ export async function getSession(request: Request): Promise<(SessionPayload & { 
   }
   if (!token) return null;
   const s = await verifySession(token, secret);
-  return { ...s, isOwner: isOwnerId(s.tgId, process.env["OWNER_TELEGRAM_ID"]) };
+  const isOwner = isOwnerId(s.tgId, process.env["OWNER_TELEGRAM_ID"]);
+  // Signature alone is not enough: the session must exist in MongoDB, be unrevoked/unexpired, match its device and stay under the rate limit.
+  const [{ withDb }, { checkSession }, { clientIp }] = await Promise.all([import("./mongo.server"), import("./security.server"), import("./security")]);
+  await withDb(db => checkSession(db, { sid: s.sid, tgId: s.tgId, isOwner, ua: request.headers.get("user-agent") ?? "", ip: clientIp(request.headers) }));
+  return { ...s, isOwner };
 }
 
 export async function requireUser(request: Request) {
@@ -69,5 +73,6 @@ export async function requireActiveUser(db: import("mongodb").Db, s: { tgId: num
   if (!user) throw new HttpError(404, "User not found");
   if (user["account_status"] === "banned") throw new HttpError(403, "This account is banned");
   if (user["account_status"] === "inactive") throw new HttpError(403, "This account is deactivated");
+  if (user["account_status"] === "disabled") throw new HttpError(403, "This account is permanently disabled");
   return user;
 }

@@ -35,4 +35,4 @@ The Mini App polls the published theme every 30 seconds (and on focus); colors, 
 - Browser at 485×1839 and 1280×1800: page renders, no horizontal overflow, no runtime errors; without Owner sign-in the page shows an alert and Save/Publish stay disabled. Mini App home looks unchanged.
 
 ## Pending live tests (credentials missing)
-`MONGO_URI` and `TELEGRAM_BOT_TOKEN` are not configured here and the Owner cannot sign in from this preview, so these were **not** run live: real MongoDB CRUD, logo upload to GridFS, publish → open Mini App sync, restore on Atlas. Run them after deploying to Koyeb with those variables set and opening `/admin/appearance` from Telegram as Owner 8366177400.
+`MONGO_URI` and `TELEGRAM_BOT_TOKEN` are not configured here and the Owner cannot sign in from this preview, so these were **not** run live: real MongoDB CRUD, logo upload to GridFS, publish → open Mini App sync, restore on Atlas. Run them after deploying to Koyeb with those variables set and opening `/admin/appearance` from Telegram as Owner 1000000001.

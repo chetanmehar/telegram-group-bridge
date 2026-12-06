@@ -28,7 +28,7 @@ export function audienceFilter(n,now=new Date(),expiredIds=[]){
   case 'New Users':extra.registration_date={$gte:week};break;
   case 'Expired Subscription Users':extra.telegram_id={$in:expiredIds.map(Number)};break;
  }
- return{$and:[{telegram_id:{$gt:0},account_status:{$ne:'banned'}},extra]};
+ return{$and:[{telegram_id:{$gt:0},account_status:{$nin:['banned','disabled']}},extra]};
 }
 export function prefsAllow(user,type,channel,settings){
  if(!settings.allowUserPreferences)return true;
@@ -56,7 +56,7 @@ export async function autoNotify(db,{event,userId,vars={},key,now=new Date()}){
  const s=await loadNotificationSettings(db);
  if(!s.enabled||!s.automatic||s.events[event]===false||s.types[def.type]===false)return{skipped:'disabled'};
  const user=await db.collection('users').findOne({telegram_id:Number(userId)});
- if(!user||user.account_status==='banned')return{skipped:'user'};
+ if(!user||user.account_status==='banned'||user.account_status==='disabled')return{skipped:'user'};
  if(!prefsAllow(user,def.type,'inapp',s))return{skipped:'preferences'};
  const tpl=await db.collection('notification_templates').findOne({event});
  if(tpl&&tpl.active===false)return{skipped:'template'};

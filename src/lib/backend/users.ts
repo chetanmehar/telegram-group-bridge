@@ -47,7 +47,7 @@ export const listUsersQuery = z.object({
 
 /** Status shown to the Owner: banned and deactivated are stored; otherwise inactive after 7 days with no activity. */
 export function effectiveStatus(u: { account_status?: string; last_active?: Date | string | null }, now = new Date()): AccountStatus {
-  if (u.account_status === "banned") return "banned";
+  if (u.account_status === "banned" || u.account_status === "disabled") return "banned";
   if (u.account_status === "inactive") return "inactive";
   if (!u.last_active) return "inactive";
   return (now.getTime() - new Date(u.last_active).getTime()) / 86400000 > INACTIVE_AFTER_DAYS ? "inactive" : "active";
@@ -62,7 +62,7 @@ export function effectiveLimits(u: { forwarding_limits?: Partial<ForwardingLimit
 /** Which protected Mini App operations a user may perform. */
 export function canUseProtected(u: { account_status?: string } | null | undefined): { ok: true } | { ok: false; reason: "banned" | "inactive" | "missing" } {
   if (!u) return { ok: false, reason: "missing" };
-  if (u.account_status === "banned") return { ok: false, reason: "banned" };
+  if (u.account_status === "banned" || u.account_status === "disabled") return { ok: false, reason: "banned" };
   if (u.account_status === "inactive") return { ok: false, reason: "inactive" };
   return { ok: true };
 }

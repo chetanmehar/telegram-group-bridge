@@ -13,6 +13,6 @@ describe('forwarding safety and task rules',()=>{
  it('resumes paused tasks and stops queued tasks',()=>{expect(nextTaskStatus('paused','resume')).toBe('queued');expect(nextTaskStatus('queued','stop')).toBe('stopped');});
  it('never resumes stopped or cancelled tasks',()=>{expect(()=>nextTaskStatus('stopped','resume')).toThrow();expect(()=>nextTaskStatus('cancelled','retry')).toThrow();});
  it('respects actual provider waits and the slowest configured interval',()=>{expect(effectiveDelayMs(5,safeForwardingDefaults,3000,10,45000,1000,2000)).toBe(45000);expect(effectiveDelayMs(5,safeForwardingDefaults,15000,0,0,1000,2000)).toBe(16000);});
- it('scopes histories to the signed-in user unless verified Owner',()=>{expect(forwardScope({tgId:123,isOwner:false})).toEqual({ownerTelegramId:123});expect(forwardScope({tgId:8366177400,isOwner:true})).toEqual({});});
+ it('scopes histories to the signed-in user unless verified Owner',()=>{expect(forwardScope({tgId:123,isOwner:false})).toEqual({ownerTelegramId:123});expect(forwardScope({tgId:1000000001,isOwner:true})).toEqual({});});
  it('counts provider acknowledgements, not processing as delivery',()=>{const t=publicTask({_id:id,ownerTelegramId:123,status:'running',session:'private'},{sent:3,failed:1,unknown:2,queued:4});expect(t.sent).toBe(3);expect(t.unknown).toBe(2);expect(t.progress).toBe(40);expect(JSON.stringify(t)).not.toContain('private');});
 });

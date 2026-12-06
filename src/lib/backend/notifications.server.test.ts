@@ -7,7 +7,7 @@ import { audienceFilter, autoNotify, nextRun, prefsAllow, mergeSettings, toInsta
 import { notificationEngine } from "../../../worker/notification-engine.mjs";
 import { notificationAction, savePrefs, getPrefs } from "./notifications.server";
 
-const OWNER = 8366177400;
+const OWNER = 1000000001;
 process.env["OWNER_TELEGRAM_ID"] = String(OWNER);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = any;

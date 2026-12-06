@@ -2,7 +2,7 @@ import { Temporal } from '@js-temporal/polyfill';
 export const BROADCAST_INTERVAL_MS = 1000; // Deliberately conservative, shared across worker instances.
 export const MAX_ATTEMPTS = 4;
 export function botEligible(user) {
- return Boolean(user && Number.isSafeInteger(user.telegram_id) && user.telegram_id > 0 && user.botContactAllowed === true && user.bot_contact_verified_at && user.botBlocked !== true && user.account_status !== 'banned');
+ return Boolean(user && Number.isSafeInteger(user.telegram_id) && user.telegram_id > 0 && user.botContactAllowed === true && user.bot_contact_verified_at && user.botBlocked !== true && user.account_status !== 'banned' && user.account_status !== 'disabled');
 }
 export function recoverRecipient(status) { return status === 'sending' ? 'unknown' : status === 'claimed' ? 'pending' : status; }
 export function deliveryOutcome(result, attempts) {
@@ -30,7 +30,7 @@ export function nextOccurrence(iso, timezone, repeat, now) {
  return date.toInstant().toString();
 }
 
-export function broadcastEligibleFilter(){return{telegram_id:{$gt:0},botContactAllowed:true,bot_contact_verified_at:{$type:'date'},botBlocked:{$ne:true},account_status:{$ne:'banned'}};}
+export function broadcastEligibleFilter(){return{telegram_id:{$gt:0},botContactAllowed:true,bot_contact_verified_at:{$type:'date'},botBlocked:{$ne:true},account_status:{$nin:['banned','disabled']}};}
 export function broadcastAudienceFilter(draft,now=new Date()){
  const extra={},activeSince=new Date(now.getTime()-7*86400000);
  switch(draft.audience){

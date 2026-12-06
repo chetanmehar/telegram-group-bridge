@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { ObjectId, type Db } from 'mongodb';
 import { getAccount, listAccounts, updateAccount, actOnAccount, accountJob, assignTaskAccount, createAccount, bulkAccounts } from './accounts.server';
-const id = 'a'.repeat(24), actor = { tgId: 123, isOwner: false }, owner = { tgId: 8366177400, isOwner: true };
+const id = 'a'.repeat(24), actor = { tgId: 123, isOwner: false }, owner = { tgId: 1000000001, isOwner: true };
 // Contract doubles only: no real Telegram connection or MongoDB certification is implied.
 function database(overrides: Record<string, unknown> = {}, missing = false) {
  const account = { _id: new ObjectId(id), user_id: 123, telegram_user_id: 456, label: 'Test contract', enabled: true, forwarding_enabled: true, account_status: 'active', connection_status: 'connected', last_checked_at: new Date(), updated_at: new Date(), ...overrides };

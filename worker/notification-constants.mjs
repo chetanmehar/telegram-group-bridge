@@ -22,6 +22,13 @@ export const AUTO_EVENTS = {
  support_status_changed:{label:'Support Ticket Status Changed',type:'Support',title:'Ticket {{ticket}} updated',message:'Your ticket status is now {{status}}.'},
  support_resolved:{label:'Support Ticket Resolved',type:'Support',title:'Ticket {{ticket}} resolved',message:'Your ticket "{{subject}}" was marked resolved. Reply if you still need help.'},
  support_reopened:{label:'Support Ticket Reopened',type:'Support',title:'Ticket {{ticket}} reopened',message:'Your ticket "{{subject}}" is open again.'},
+ security_owner_login:{label:'Security: New Owner Login',type:'Important',title:'New Owner login',message:'The Owner account signed in from {{device}} ({{ip}}). If this was not you, revoke the session in Security.'},
+ security_failed_logins:{label:'Security: Failed Login Attempts',type:'Important',title:'Failed sign-in attempts',message:'{{count}} failed sign-in attempts from {{ip}}. That address is blocked temporarily.'},
+ security_suspicious:{label:'Security: Suspicious Activity',type:'Important',title:'Suspicious activity',message:'{{detail}}'},
+ security_user_blocked:{label:'Security: User Blocked',type:'Important',title:'User blocked',message:'User {{user}} was blocked: {{reason}}'},
+ security_changed:{label:'Security: Account Security Change',type:'Important',title:'Security change',message:'{{change}}'},
+ security_session_revoked:{label:'Security: Session Revoked',type:'Important',title:'Session revoked',message:'{{detail}}'},
+ security_unusual_api:{label:'Security: Unusual API Activity',type:'Important',title:'Unusual API activity',message:'{{detail}}'},
  support_closed:{label:'Support Ticket Closed',type:'Support',title:'Ticket {{ticket}} closed',message:'Your ticket "{{subject}}" was closed.'},
 };
 export const AUTO_EVENT_KEYS = Object.keys(AUTO_EVENTS);

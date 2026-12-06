@@ -4,7 +4,7 @@ import { buildChain, defaultReferralSettings as d, depositRewards, parseStartCod
 const b = (telegramId: number, level: 1 | 2 | 3, extra: Partial<Beneficiary> = {}): Beneficiary => ({ telegramId, level, active: true, plan: "pro", earnedLast30: 0, ...extra });
 describe("referral links", () => {
   it("generates a unique code and link per Telegram ID", () => {
-    expect(referralCodeFor(8366177400)).not.toBe(referralCodeFor(8366177401));
+    expect(referralCodeFor(1000000001)).not.toBe(referralCodeFor(8366177401));
     expect(referralLink("AdsFarming_bot", referralCodeFor(35))).toBe("https://t.me/AdsFarming_bot?start=YFZ");
   });
   it("parses start params and /start messages, rejecting junk", () => {

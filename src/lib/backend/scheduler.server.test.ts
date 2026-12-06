@@ -6,7 +6,7 @@ import * as sch from "./scheduler.server";
 import { firstRun, nextOccurrence, localToDate, retryDelayMs } from "../../../worker/scheduler-core.mjs";
 import { schedulerEngine } from "../../../worker/scheduler-engine.mjs";
 
-const OWNER = 8366177400;
+const OWNER = 1000000001;
 process.env["OWNER_TELEGRAM_ID"] = String(OWNER);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = any;

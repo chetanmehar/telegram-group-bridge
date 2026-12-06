@@ -120,7 +120,7 @@ function WalletManager() {
         </section>
         <section className="glass h-fit space-y-2 rounded-xl p-3">
           <h2 className="text-lg font-bold">User Balance Control</h2>
-          <label className="block text-xs">User Telegram ID<input className={inputC} inputMode="numeric" list="wallet-users" value={user} onChange={e => setUser(e.target.value.replace(/\D/g, ""))} placeholder="e.g. 8366177400" /></label>
+          <label className="block text-xs">User Telegram ID<input className={inputC} inputMode="numeric" list="wallet-users" value={user} onChange={e => setUser(e.target.value.replace(/\D/g, ""))} placeholder="e.g. 1000000001" /></label>
           <datalist id="wallet-users">{wallets.map(x => <option key={x.telegramId} value={x.telegramId}>{x.username ?? ""}</option>)}</datalist>
           <p className="text-sm">Current balance: <b>{sel ? inr(sel.balance) : user ? "No wallet yet (₹0)" : "—"}</b></p>
           <label className="block text-xs">Amount (₹) *<input type="number" className={inputC} value={amt} onChange={e => setAmt(e.target.value)} placeholder="0" /></label>

@@ -5,7 +5,7 @@ import { defaultAppearance, lightAppearance } from "./appearance";
 import { appearanceAction, applyThemeToDraft, brandingAsset, createTheme, deleteTheme, duplicateTheme, getAdminAppearance, publishedAppearance, saveDraft, updateTheme } from "./appearance.server";
 import { readOnlyCollections } from "./schemas";
 import { indexSpecs } from "./mongo.server";
-const owner = 8366177400;
+const owner = 1000000001;
 function fixture() {
   const rows: Record<string, Record<string, any>[]> = {};
   const match = (d: any, f: any) => new Query(f).test(d);

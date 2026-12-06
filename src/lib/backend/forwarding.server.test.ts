@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { ObjectId,type Db } from 'mongodb';
 import { createForwardTask, controlForwardTask, deleteForwardTask, getForwardTask, listForwardTasks, saveForwardSettings } from './forwarding.server';
 import { safeForwardingDefaults } from './forwarding';
-const id='a'.repeat(24),target='b'.repeat(24),accountId='c'.repeat(24),actor={tgId:123,isOwner:false},owner={tgId:8366177400,isOwner:true};
+const id='a'.repeat(24),target='b'.repeat(24),accountId='c'.repeat(24),actor={tgId:123,isOwner:false},owner={tgId:1000000001,isOwner:true};
 // Isolated driver contracts: never production sample rows or live Telegram tests.
 function database(options:{task?:Record<string,unknown>|null;accountOwner?:number;settings?:Record<string,unknown>;unknown?:number;count?:number}={}){
  const calls:{name:string;op:string;args:unknown[]}[]=[];

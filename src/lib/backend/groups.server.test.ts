@@ -5,7 +5,7 @@ import { verifyTelegramGroup } from "./group-telegram.server";
 
 vi.mock("./billing.server", () => ({ processExpiries: vi.fn() }));
 vi.mock("./group-telegram.server", async original => ({ ...await original<typeof import("./group-telegram.server")>(), verifyTelegramGroup: vi.fn() }));
-const actor = { tgId: 123, isOwner: false }; const owner = { tgId: 8366177400, isOwner: true }; const id = "a".repeat(24);
+const actor = { tgId: 123, isOwner: false }; const owner = { tgId: 1000000001, isOwner: true }; const id = "a".repeat(24);
 const evidence = { telegram_chat_id: "-1001234567890", group_name: "Unit fixture", username: null, group_type: "supergroup" as const, member_count: 42,
   bot_permissions: { member: true, administrator: true, can_send: true, can_read: true }, connection_status: "verified" as const };
 // Driver contract doubles are confined to this test file; these are not live MongoDB tests.

@@ -7,7 +7,7 @@ import { botEligible,deliveryOutcome,recoverRecipient,scheduleInstant,localSched
 // Test-only driver/provider contracts. These never certify live Telegram delivery.
 function fixture(options={}){
  let time=Date.parse('2026-12-02T08:00:00Z'),calls=0;
- const id='a'.repeat(24),owner=8366177400;
+ const id='a'.repeat(24),owner=1000000001;
  const broadcast={_id:new ObjectId(id),schema_version:1,owner_id:owner,title:'Worker contract',message_content:'Text',message_type:'Text',target_audience:'All Eligible Bot Users',status:'Queued',revision:1,prepared:false,preparing_cursor:0,recipient_count:1,repeat:'None',timezone:'UTC',format:'Plain',audience_filter:{botContactAllowed:true},recipient_snapshot_at:new Date(time),next_attempt_at:new Date(time),created_at:new Date(time),updated_at:new Date(time),...options.broadcast};
  const rows={broadcasts:[broadcast],broadcast_recipients:[],users:[{telegram_id:123,account_status:'active',botContactAllowed:true,bot_contact_verified_at:new Date(time),registration_date:new Date(time),...options.user}],broadcast_logs:[],broadcast_runtime:[],worker_health:[],...options.rows};
  const match=(d,f)=>new Query(f).test(d);

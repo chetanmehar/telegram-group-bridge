@@ -5,7 +5,7 @@ import { blankBroadcast } from './broadcasts';
 import { controlBroadcast,deleteBroadcast,getBroadcast,saveBroadcast,previewAudience,reports,saveTemplate,deleteTemplate } from './broadcasts.server';
 import { writableCollection } from './crud.server';
 import { indexSpecs } from './mongo.server';
-const owner=8366177400,id='a'.repeat(24),now=new Date();
+const owner=1000000001,id='a'.repeat(24),now=new Date();
 function fixture(){
  const rows:Record<string,Record<string,any>[]>={users:[{_id:new ObjectId(),telegram_id:123,username:'recipient',botContactAllowed:true,bot_contact_verified_at:now,registration_date:now,account_status:'active'}],broadcasts:[],broadcast_recipients:[],broadcast_logs:[],activity_logs:[],message_templates:[]};
  const calls:{collection:string;op:string;args:any[]}[]=[];

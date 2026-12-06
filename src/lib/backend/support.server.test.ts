@@ -17,7 +17,7 @@ vi.mock("mongodb", async (orig) => {
 const sup = await import("./support.server");
 const { sniffFile } = await import("./support");
 
-const OWNER = 8366177400;
+const OWNER = 1000000001;
 process.env["OWNER_TELEGRAM_ID"] = String(OWNER);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = any;

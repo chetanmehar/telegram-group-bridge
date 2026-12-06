@@ -84,6 +84,12 @@ export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; 
   api_integrations: [{ key: { key: 1 }, unique: true }],
   webhooks: [{ key: { name: 1 } }],
   backups: [{ key: { createdAt: -1 } }],
+  security_sessions: [{ key: { tg_id: 1, revoked_at: 1, expires_at: -1 } }, { key: { init_hash: 1 } }, { key: { revoked_at: 1, last_seen_at: -1 } }],
+  security_logs: [{ key: { created_at: -1 } }, { key: { user_id: 1, created_at: -1 } }, { key: { event: 1, created_at: -1 } }],
+  login_attempts: [{ key: { kind: 1, ip: 1, created_at: -1 } }, { key: { kind: 1, ip: 1 }, unique: true, partialFilterExpression: { kind: "block" } }],
+  blocked_users: [{ key: { user_id: 1, active: 1 } }, { key: { active: 1, created_at: -1 } }],
+  security_settings: [{ key: { key: 1 }, unique: true }],
+  rate_limits: [],
 };
 
 export async function ensureCollections(db: Db) {
@@ -130,6 +136,9 @@ export async function ensureCollections(db: Db) {
     if (name === 'rewards') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['key', 'telegramId', 'type', 'amount', 'status', 'createdAt'], properties: { key: { bsonType: 'string' }, telegramId: { bsonType: ['int', 'long', 'double'], minimum: 1 }, type: { enum: ['signup', 'deposit_commission', 'first_deposit', 'milestone'] }, amount: { bsonType: ['int', 'long', 'double'], minimum: 0 }, status: { enum: ['pending', 'approved', 'rejected', 'expired'] } } } } });
     if (name === 'referrals') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['referrerTelegramId', 'referredTelegramId', 'level', 'status'], properties: { referrerTelegramId: { bsonType: ['int', 'long', 'double'], minimum: 1 }, referredTelegramId: { bsonType: ['int', 'long', 'double'], minimum: 1 }, level: { enum: [1, 2, 3] }, status: { enum: ['active', 'inactive'] } } } } });
     if (name === 'telegram_account_jobs') await db.collection(name).createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 });
+    // Step 15 expiry policies: logs/attempts/rate buckets carry their own expires_at; sessions linger 2 days past expiry for replay checks.
+    if (['security_logs', 'login_attempts', 'rate_limits'].includes(name)) await db.collection(name).createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 });
+    if (name === 'security_sessions') await db.collection(name).createIndex({ expires_at: 1 }, { expireAfterSeconds: 172800 });
     if (name === 'forwarding_tasks') await db.command({ collMod: name, validationLevel: 'moderate', validator: { $jsonSchema: { bsonType: 'object', required: ['ownerTelegramId', 'status'], properties: { ownerTelegramId: { bsonType: ['int','long','double'], minimum: 1 }, status: { enum: ['draft','scheduled','queued','running','paused','stopped','cancelled','completed','failed'] }, schemaVersion: { bsonType: ['int','long','double'] } } } } });
     if (name === 'forwarding_queue') await db.command({ collMod: name, validator: { $jsonSchema: { bsonType: 'object', required: ['taskId','ownerTelegramId','targetChatId','sourceMessageKey','status'], properties: { taskId: { bsonType: 'string' }, targetChatId: { bsonType: 'string', pattern: '^-' }, status: { enum: ['queued','retry','claimed','sending','sent','failed','skipped','unknown','cancelled'] } } } } });
     if (specs.length) await db.collection(name).createIndexes(specs.map((s) => ({ key: s.key, ...(s.unique ? { unique: true } : {}), ...(s.sparse ? { sparse: true } : {}), ...(s.partialFilterExpression ? { partialFilterExpression: s.partialFilterExpression } : {}) })));

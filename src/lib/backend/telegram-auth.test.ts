@@ -22,7 +22,7 @@ describe("Telegram initData", () => {
     expect(r.user.id).toBe(42);
   });
   it("rejects a forged user id", async () => {
-    const data = (await makeInitData(TOKEN, { id: 42 }, now)).replace(encodeURIComponent('"id":42'), encodeURIComponent('"id":8366177400'));
+    const data = (await makeInitData(TOKEN, { id: 42 }, now)).replace(encodeURIComponent('"id":42'), encodeURIComponent('"id":1000000001'));
     await expect(verifyInitData(data, TOKEN, 86400, now)).rejects.toThrow("signature");
   });
   it("rejects data signed with another bot token", async () => {
@@ -41,8 +41,8 @@ describe("sessions and owner", () => {
     await expect(verifySession(t, "secret", now + 61)).rejects.toThrow("expired");
   });
   it("only the configured owner id is owner", () => {
-    expect(isOwnerId(8366177400, "8366177400")).toBe(true);
-    expect(isOwnerId(1, "8366177400")).toBe(false);
+    expect(isOwnerId(1000000001, "1000000001")).toBe(true);
+    expect(isOwnerId(1, "1000000001")).toBe(false);
     expect(isOwnerId(1, undefined)).toBe(false);
   });
 });

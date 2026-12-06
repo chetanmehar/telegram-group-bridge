@@ -109,6 +109,8 @@ import { Route as ApiAdminReferralsRewardsRouteImport } from './routes/api/admin
 import { Route as ApiAdminReferralsSettingsRouteImport } from './routes/api/admin/referrals/settings'
 import { Route as ApiAdminSchedulerLogsRouteImport } from './routes/api/admin/scheduler/logs'
 import { Route as ApiAdminSchedulerSourcesRouteImport } from './routes/api/admin/scheduler/sources'
+import { Route as ApiAdminSecurityIndexRouteImport } from './routes/api/admin/security/index'
+import { Route as ApiAdminSecurityUsersRouteImport } from './routes/api/admin/security/users'
 import { Route as ApiAdminSupportReportsRouteImport } from './routes/api/admin/support/reports'
 import { Route as ApiAdminSupportSettingsRouteImport } from './routes/api/admin/support/settings'
 import { Route as ApiAdminTelegramWebhookRouteImport } from './routes/api/admin/telegram/webhook'
@@ -699,6 +701,16 @@ const ApiAdminSchedulerSourcesRoute =
     path: '/api/admin/scheduler/sources',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAdminSecurityIndexRoute = ApiAdminSecurityIndexRouteImport.update({
+  id: '/api/admin/security/',
+  path: '/api/admin/security/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminSecurityUsersRoute = ApiAdminSecurityUsersRouteImport.update({
+  id: '/api/admin/security/users',
+  path: '/api/admin/security/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminSupportReportsRoute = ApiAdminSupportReportsRouteImport.update({
   id: '/api/admin/support/reports',
   path: '/api/admin/support/reports',
@@ -1166,6 +1178,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/referrals/settings': typeof ApiAdminReferralsSettingsRoute
   '/api/admin/scheduler/logs': typeof ApiAdminSchedulerLogsRoute
   '/api/admin/scheduler/sources': typeof ApiAdminSchedulerSourcesRoute
+  '/api/admin/security/users': typeof ApiAdminSecurityUsersRoute
   '/api/admin/support/reports': typeof ApiAdminSupportReportsRoute
   '/api/admin/support/settings': typeof ApiAdminSupportSettingsRoute
   '/api/admin/telegram/webhook': typeof ApiAdminTelegramWebhookRoute
@@ -1200,6 +1213,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/notifications/': typeof ApiAdminNotificationsIndexRoute
   '/api/admin/plans/': typeof ApiAdminPlansIndexRoute
   '/api/admin/referrals/': typeof ApiAdminReferralsIndexRoute
+  '/api/admin/security/': typeof ApiAdminSecurityIndexRoute
   '/api/admin/users/': typeof ApiAdminUsersIndexRoute
   '/api/admin/wallet/': typeof ApiAdminWalletIndexRoute
   '/api/me/accounts/': typeof ApiMeAccountsIndexRoute
@@ -1336,6 +1350,7 @@ export interface FileRoutesByTo {
   '/api/admin/referrals/settings': typeof ApiAdminReferralsSettingsRoute
   '/api/admin/scheduler/logs': typeof ApiAdminSchedulerLogsRoute
   '/api/admin/scheduler/sources': typeof ApiAdminSchedulerSourcesRoute
+  '/api/admin/security/users': typeof ApiAdminSecurityUsersRoute
   '/api/admin/support/reports': typeof ApiAdminSupportReportsRoute
   '/api/admin/support/settings': typeof ApiAdminSupportSettingsRoute
   '/api/admin/telegram/webhook': typeof ApiAdminTelegramWebhookRoute
@@ -1370,6 +1385,7 @@ export interface FileRoutesByTo {
   '/api/admin/notifications': typeof ApiAdminNotificationsIndexRoute
   '/api/admin/plans': typeof ApiAdminPlansIndexRoute
   '/api/admin/referrals': typeof ApiAdminReferralsIndexRoute
+  '/api/admin/security': typeof ApiAdminSecurityIndexRoute
   '/api/admin/users': typeof ApiAdminUsersIndexRoute
   '/api/admin/wallet': typeof ApiAdminWalletIndexRoute
   '/api/me/accounts': typeof ApiMeAccountsIndexRoute
@@ -1507,6 +1523,7 @@ export interface FileRoutesById {
   '/api/admin/referrals/settings': typeof ApiAdminReferralsSettingsRoute
   '/api/admin/scheduler/logs': typeof ApiAdminSchedulerLogsRoute
   '/api/admin/scheduler/sources': typeof ApiAdminSchedulerSourcesRoute
+  '/api/admin/security/users': typeof ApiAdminSecurityUsersRoute
   '/api/admin/support/reports': typeof ApiAdminSupportReportsRoute
   '/api/admin/support/settings': typeof ApiAdminSupportSettingsRoute
   '/api/admin/telegram/webhook': typeof ApiAdminTelegramWebhookRoute
@@ -1541,6 +1558,7 @@ export interface FileRoutesById {
   '/api/admin/notifications/': typeof ApiAdminNotificationsIndexRoute
   '/api/admin/plans/': typeof ApiAdminPlansIndexRoute
   '/api/admin/referrals/': typeof ApiAdminReferralsIndexRoute
+  '/api/admin/security/': typeof ApiAdminSecurityIndexRoute
   '/api/admin/users/': typeof ApiAdminUsersIndexRoute
   '/api/admin/wallet/': typeof ApiAdminWalletIndexRoute
   '/api/me/accounts/': typeof ApiMeAccountsIndexRoute
@@ -1679,6 +1697,7 @@ export interface FileRouteTypes {
     | '/api/admin/referrals/settings'
     | '/api/admin/scheduler/logs'
     | '/api/admin/scheduler/sources'
+    | '/api/admin/security/users'
     | '/api/admin/support/reports'
     | '/api/admin/support/settings'
     | '/api/admin/telegram/webhook'
@@ -1713,6 +1732,7 @@ export interface FileRouteTypes {
     | '/api/admin/notifications/'
     | '/api/admin/plans/'
     | '/api/admin/referrals/'
+    | '/api/admin/security/'
     | '/api/admin/users/'
     | '/api/admin/wallet/'
     | '/api/me/accounts/'
@@ -1849,6 +1869,7 @@ export interface FileRouteTypes {
     | '/api/admin/referrals/settings'
     | '/api/admin/scheduler/logs'
     | '/api/admin/scheduler/sources'
+    | '/api/admin/security/users'
     | '/api/admin/support/reports'
     | '/api/admin/support/settings'
     | '/api/admin/telegram/webhook'
@@ -1883,6 +1904,7 @@ export interface FileRouteTypes {
     | '/api/admin/notifications'
     | '/api/admin/plans'
     | '/api/admin/referrals'
+    | '/api/admin/security'
     | '/api/admin/users'
     | '/api/admin/wallet'
     | '/api/me/accounts'
@@ -2019,6 +2041,7 @@ export interface FileRouteTypes {
     | '/api/admin/referrals/settings'
     | '/api/admin/scheduler/logs'
     | '/api/admin/scheduler/sources'
+    | '/api/admin/security/users'
     | '/api/admin/support/reports'
     | '/api/admin/support/settings'
     | '/api/admin/telegram/webhook'
@@ -2053,6 +2076,7 @@ export interface FileRouteTypes {
     | '/api/admin/notifications/'
     | '/api/admin/plans/'
     | '/api/admin/referrals/'
+    | '/api/admin/security/'
     | '/api/admin/users/'
     | '/api/admin/wallet/'
     | '/api/me/accounts/'
@@ -2189,6 +2213,7 @@ export interface RootRouteChildren {
   ApiAdminReferralsSettingsRoute: typeof ApiAdminReferralsSettingsRoute
   ApiAdminSchedulerLogsRoute: typeof ApiAdminSchedulerLogsRoute
   ApiAdminSchedulerSourcesRoute: typeof ApiAdminSchedulerSourcesRoute
+  ApiAdminSecurityUsersRoute: typeof ApiAdminSecurityUsersRoute
   ApiAdminSupportReportsRoute: typeof ApiAdminSupportReportsRoute
   ApiAdminSupportSettingsRoute: typeof ApiAdminSupportSettingsRoute
   ApiAdminTelegramWebhookRoute: typeof ApiAdminTelegramWebhookRoute
@@ -2223,6 +2248,7 @@ export interface RootRouteChildren {
   ApiAdminNotificationsIndexRoute: typeof ApiAdminNotificationsIndexRoute
   ApiAdminPlansIndexRoute: typeof ApiAdminPlansIndexRoute
   ApiAdminReferralsIndexRoute: typeof ApiAdminReferralsIndexRoute
+  ApiAdminSecurityIndexRoute: typeof ApiAdminSecurityIndexRoute
   ApiAdminUsersIndexRoute: typeof ApiAdminUsersIndexRoute
   ApiAdminWalletIndexRoute: typeof ApiAdminWalletIndexRoute
   ApiMeAccountsIndexRoute: typeof ApiMeAccountsIndexRoute
@@ -2949,6 +2975,20 @@ declare module '@tanstack/react-router' {
       path: '/api/admin/scheduler/sources'
       fullPath: '/api/admin/scheduler/sources'
       preLoaderRoute: typeof ApiAdminSchedulerSourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/security/': {
+      id: '/api/admin/security/'
+      path: '/api/admin/security'
+      fullPath: '/api/admin/security/'
+      preLoaderRoute: typeof ApiAdminSecurityIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/security/users': {
+      id: '/api/admin/security/users'
+      path: '/api/admin/security/users'
+      fullPath: '/api/admin/security/users'
+      preLoaderRoute: typeof ApiAdminSecurityUsersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/admin/support/reports': {
@@ -3721,6 +3761,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminReferralsSettingsRoute: ApiAdminReferralsSettingsRoute,
   ApiAdminSchedulerLogsRoute: ApiAdminSchedulerLogsRoute,
   ApiAdminSchedulerSourcesRoute: ApiAdminSchedulerSourcesRoute,
+  ApiAdminSecurityUsersRoute: ApiAdminSecurityUsersRoute,
   ApiAdminSupportReportsRoute: ApiAdminSupportReportsRoute,
   ApiAdminSupportSettingsRoute: ApiAdminSupportSettingsRoute,
   ApiAdminTelegramWebhookRoute: ApiAdminTelegramWebhookRoute,
@@ -3755,6 +3796,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminNotificationsIndexRoute: ApiAdminNotificationsIndexRoute,
   ApiAdminPlansIndexRoute: ApiAdminPlansIndexRoute,
   ApiAdminReferralsIndexRoute: ApiAdminReferralsIndexRoute,
+  ApiAdminSecurityIndexRoute: ApiAdminSecurityIndexRoute,
   ApiAdminUsersIndexRoute: ApiAdminUsersIndexRoute,
   ApiAdminWalletIndexRoute: ApiAdminWalletIndexRoute,
   ApiMeAccountsIndexRoute: ApiMeAccountsIndexRoute,

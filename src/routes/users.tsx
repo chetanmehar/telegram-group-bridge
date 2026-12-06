@@ -6,7 +6,7 @@ import { Users, UserRound, Crown, ShieldCheck, Ban, Search, Plus, Pencil, Eye, D
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { AppMenu } from "@/components/AppMenu";
-import { roleNames, permissionNames, roleDraft, downloadFile, type RoleName, type Permission } from "@/lib/admin-demo";
+import { downloadFile } from "@/lib/admin-demo";
 import { apiFetch, ApiError } from "@/lib/api-client";
 import type { UserAction } from "@/lib/backend/users";
 
@@ -17,15 +17,15 @@ type ListResp = { items: Row[]; total: number; stats: { total: number; active: n
 type Doc = Record<string, unknown> & { _id?: string };
 type Detail = { user: Row; wallet: { balance: number; held: number }; payments: Doc[]; withdrawals: Doc[]; transactions: Doc[]; forwarding: Doc[]; referrals: Doc[]; activity: Doc[] };
 const planCodes = ["free", "basic", "pro", "ultra"] as const;
-type Tab = "all" | "active" | "inactive" | "premium" | "banned" | "roles" | "activity" | "export";
-const searchSchema = z.object({ q: z.string().max(100).catch(""), tab: z.enum(["all", "active", "inactive", "premium", "banned", "roles", "activity", "export"]).catch("all"), plan: z.enum(["All", ...planCodes]).catch("All") });
+type Tab = "all" | "active" | "inactive" | "premium" | "banned" | "activity" | "export";
+const searchSchema = z.object({ q: z.string().max(100).catch(""), tab: z.enum(["all", "active", "inactive", "premium", "banned", "activity", "export"]).catch("all"), plan: z.enum(["All", ...planCodes]).catch("All") });
 export const Route = createFileRoute("/users")({
   validateSearch: (input: Record<string, unknown>): { q?: string; tab?: Tab; plan?: "All" | typeof planCodes[number] } => searchSchema.parse(input),
   head: () => ({ meta: [
     { title: "User Management & Permissions — Yonic Forward Pro" },
-    { name: "description", content: "Yonic Forward Pro admin user management preview, profiles, wallet adjustments and permission drafts." },
+    { name: "description", content: "Yonic Forward Pro admin user management preview, profiles, wallet adjustments and security actions." },
     { property: "og:title", content: "User Management & Permissions — Yonic Forward Pro" },
-    { property: "og:description", content: "Admin user profiles, subscription controls, activity and role permission drafts." },
+    { property: "og:description", content: "Admin user profiles, subscription controls and activity." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: UsersPage,
@@ -72,8 +72,6 @@ function UsersPage() {
   const [selected, setSelected] = useState<number[]>([]);
   const [dialog, setDialog] = useState<{ action: Action; ids: number[] } | null>(null);
   const [notice, setNotice] = useState("");
-  const [role, setRole] = useState<RoleName>("Owner");
-  const [drafts, setDrafts] = useState<Record<RoleName, Permission[]>>({ Owner: roleDraft("Owner"), "Super Admin": roleDraft("Super Admin"), Manager: roleDraft("Manager"), Support: roleDraft("Support"), Moderator: roleDraft("Moderator") });
   const [preparedExcel, setPreparedExcel] = useState<Blob | null>(null);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -150,10 +148,10 @@ function UsersPage() {
         { label: "New Today", value: stats?.newToday, icon: CalendarPlus, style: "stat-gold" }, { label: "New This Month", value: stats?.newMonth, icon: CalendarDays, style: "stat-blue" },
       ].map(({label,value,icon:Icon,style}) => <div key={label} className={`flex min-h-20 min-w-0 items-center gap-2 rounded-lg border p-3 ${style}`}><Icon className="size-7 shrink-0"/><div className="min-w-0"><p className="text-xs">{label}</p><p className="break-words text-lg font-black">{value ?? "—"}</p></div></div>)}</div>
       <nav className="flex flex-wrap gap-2" aria-label="User views">{([
-        ["all", "All Users", Users], ["active", "Active Users", Check], ["inactive", "Inactive Users", Activity], ["premium", "Premium Users", Crown], ["banned", "Banned Users", Ban], ["roles", "Admins & Roles", ShieldCheck], ["activity", "User Activity", Activity], ["export", "Import / Export", Download],
+        ["all", "All Users", Users], ["active", "Active Users", Check], ["inactive", "Inactive Users", Activity], ["premium", "Premium Users", Crown], ["banned", "Banned Users", Ban], ["activity", "User Activity", Activity], ["export", "Import / Export", Download],
       ] as const).map(([key,label,Icon]) => <Button key={key} size="sm" variant="outline" onClick={() => switchTab(key)} className={tab === key ? "btn-glow" : "glass"}><Icon/>{label}</Button>)}</nav>
       {notice && <p role="status" className="rounded-md border border-gold/50 bg-card p-3 text-sm text-gold">{notice}</p>}
-      {!["roles", "activity", "export"].includes(tab) && <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,1fr)]">
+      {!["activity", "export"].includes(tab) && <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,1fr)]">
         <Panel title={`All Users (${list.data ? (tab === "premium" ? filtered.length : list.data.total) : 0})`} icon={<Users className="size-5"/>} extra={<Button size="sm" className="btn-glow" onClick={() => open("add")}><Plus/>Add User</Button>}>
           <div className="mb-3 flex flex-wrap gap-2"><label className="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-input/40 px-2"><Search className="size-4 shrink-0"/><input aria-label="Search User" maxLength={100} className="w-full min-w-0 bg-transparent py-2 text-xs outline-hidden" placeholder="Telegram ID, Username, Name…" value={q} onChange={e => { setPreparedExcel(null); void navigate({ search: prev => ({...prev, q:e.target.value}) }); }}/></label><select aria-label="Filter by plan" className={`${inputClass} w-auto`} value={plan} onChange={e => { setPreparedExcel(null); void navigate({ search: prev => ({ ...prev, plan: z.enum(["All", ...planCodes]).parse(e.target.value) }) }); }}><option value="All">All Plans</option>{planCodes.map(p => <option key={p} value={p}>{p[0]?.toUpperCase() + p.slice(1)}</option>)}</select></div>
           <div className="overflow-x-auto"><table className="w-full min-w-[650px] text-left text-xs"><thead><tr className="border-b border-border text-muted-foreground"><th className="p-2"><input aria-label="Select all users" type="checkbox" checked={filtered.length > 0 && filtered.every(u => selected.includes(u.telegram_id))} onChange={e => setSelected(e.target.checked ? filtered.map(u=>u.telegram_id) : [])}/></th><th className="py-2">User Info</th><th>Plan</th><th>Balance</th><th>Forwards</th><th>Limits</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead><tbody>{filtered.map(u => <tr key={u.telegram_id} className={`border-b border-border/60 ${focus?.telegram_id === u.telegram_id ? "bg-primary/10" : ""}`}><td className="p-2"><input type="checkbox" aria-label={`Select ${label(u)}`} checked={selected.includes(u.telegram_id)} onChange={e => setSelected(prev => e.target.checked ? [...prev,u.telegram_id] : prev.filter(id => id !== u.telegram_id))}/></td><td className="py-3 pr-2"><Button variant="ghost" className="h-auto justify-start gap-2 p-0" onClick={() => setFocusId(u.telegram_id)}><span className="grid size-8 shrink-0 place-items-center rounded-full border border-accent-foreground bg-accent text-xs">{initials(u)}</span><span className="text-left text-xs"><span className="block">{label(u)}</span><span className="block text-[10px] text-muted-foreground">ID: {u.telegram_id}</span></span></Button></td><td><span className={`rounded-md border px-2 py-1 ${badge(u.subscription_id)}`}>{planName(u)}</span></td><td className="pr-2 font-semibold text-success">{money(u.wallet_balance)}</td><td>{u.forwarding_used.toLocaleString()}</td><td><span className="block">{u.forwarding_limits.daily.toLocaleString()}/d</span><span className="text-muted-foreground">{u.forwarding_limits.groups} Groups</span></td><td className="text-[10px]">{day(u.registration_date)}</td><td><span className={`rounded-md px-2 py-1 ${u.status === "banned" ? "bg-destructive/20 text-destructive" : u.status === "inactive" ? "bg-gold/20 text-gold" : "bg-success/20 text-success"}`}>{u.status === "banned" ? "Banned" : u.account_status === "inactive" ? "Deactivated" : u.status === "inactive" ? "Inactive" : "Active"}</span></td><td><div className="flex gap-1"><Button title="Edit user" aria-label={`Edit ${label(u)}`} variant="outline" size="icon" className="size-7" onClick={()=>open("edit",[u.telegram_id])}><Pencil/></Button><Button title="User details" aria-label={`View ${label(u)}`} variant="outline" size="icon" className="size-7" onClick={()=>setFocusId(u.telegram_id)}><Eye/></Button><Button title={u.status === "banned" ? "Unban user" : "Ban user"} aria-label={`${u.status === "banned" ? "Unban" : "Ban"} ${label(u)}`} disabled={run.isPending} variant="outline" size="icon" className="size-7 text-destructive" onClick={()=>toggleBan([u.telegram_id],u.status !== "banned")}><Ban/></Button></div></td></tr>)}</tbody></table></div>
@@ -175,9 +173,7 @@ function UsersPage() {
           <HistoryList title="Referral History" rows={d.referrals} render={x => `Level ${String(x["level"] ?? "?")} · ${String(x["referrerTelegramId"] ?? "")} → ${String(x["referredTelegramId"] ?? "")}`}/>
           <HistoryList title="Activity Log" rows={d.activity} render={x => String(x["action"] ?? "")}/>
         </div>}</Panel>}
-      <div className={`grid gap-4 ${tab === "roles" ? "lg:grid-cols-2" : "lg:grid-cols-3"}`}>
-        {tab !== "export" && <><Panel title="Admin Roles & Permissions" icon={<ShieldCheck className="size-5"/>}>{roleNames.map(r=><Button key={r} variant="outline" className={`mb-2 h-auto w-full justify-start whitespace-normal py-2 text-left ${role===r ? "btn-glow":"glass"}`} onClick={()=>setRole(r)}><Crown className={r==="Owner"?"text-gold":""}/><span className="flex-1">{r}<span className="block text-[10px] text-muted-foreground">{r==="Owner" ? "Full Access (All Permissions)" : `${drafts[r].length} delegated permissions`}</span></span>{r==="Owner"?<LockKeyhole/>:<Pencil/>}</Button>)}</Panel>
-        <Panel title={`Role Permissions (${role})`} icon={<KeyRound className="size-5"/>}><p className="mb-3 text-xs text-gold">Only the verified Owner has admin access · role drafts grant nothing</p><div className="space-y-3">{permissionNames.map(p=><label key={p} className="flex items-center gap-2 text-xs"><input type="checkbox" checked={drafts[role].includes(p)} disabled={role==="Owner"} onChange={e=>setDrafts(prev=>({...prev,[role]:e.target.checked?[...prev[role],p]:prev[role].filter(x=>x!==p)}))}/>{p}</label>)}</div><Button className="btn-glow mt-4 w-full" disabled={role==="Owner"} onClick={()=>setNotice(`${role} draft kept on this screen only — no admin access is granted`)}><Check/>Save Permission Draft</Button></Panel></>}
+      <div className="grid gap-4">
         <Panel title={tab==="export" ? "Import / Export Users" : "Bulk Actions"} icon={<Download className="size-5"/>}>
           <div className="grid grid-cols-2 gap-2"><Button variant="outline" size="sm" disabled={busy} onClick={()=>fileRef.current?.click()}><Upload/>Import Users</Button><Button variant="outline" size="sm" disabled={!exportRows.length} onClick={()=>downloadFile(new Blob([csvRows(exportRows)],{type:"text/csv;charset=utf-8"}),"users.csv")}><Download/>Export CSV</Button><Button variant="outline" size="sm" disabled={busy || !exportRows.length} className="col-span-2" onClick={()=>preparedExcel?downloadFile(preparedExcel,"users.xlsx"):void prepareExcel()}><Download/>{busy?"Preparing…":preparedExcel?"Download Excel":"Prepare Excel"}</Button></div>
           <input ref={fileRef} type="file" accept=".csv,.xlsx" hidden onChange={e=>{const file=e.target.files?.[0];if(file)void importUsers(file);e.target.value="";}}/>
