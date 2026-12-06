@@ -1,6 +1,6 @@
 import { PageContent } from "@/components/MiniAppContent";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Headphones, Crown, Bell, User, Plus, List, HelpCircle, BookOpen, Send, Users, Mail, MessageCircle, Ticket, Paperclip, Rocket, Settings, ArrowLeftRight, Layers, CreditCard, PlayCircle, ChevronDown, Activity, Search, X, RotateCcw, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { AppMenu } from "@/components/AppMenu";
@@ -31,7 +31,8 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : "Something wen
 
 function SupportPage() {
   const [tab, setTab] = useState("Support");
-  const inTelegram = typeof window !== "undefined" && !!telegramInitData();
+  const [inTelegram, setInTelegram] = useState(false);
+  useEffect(() => { setInTelegram(!!telegramInitData()); }, []);
   const qc = useQueryClient();
   const cfgQ = useQuery({ queryKey: ["support", "config"], queryFn: supportConfig, enabled: inTelegram, refetchInterval: 30000, retry: false });
   const [filter, setFilter] = useState("all");

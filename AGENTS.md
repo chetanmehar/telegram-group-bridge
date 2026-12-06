@@ -61,4 +61,4 @@ use the editor.
 
 - Koyeb: build:koyeb → node-middleware output served by server/express.mjs; preview stays cloudflare. Telegram sending only in worker/worker.mjs (Koyeb Worker). Why: Koyeb hosting + always-on FloodWait backoff.
 - Browser code imports notification constants from worker/notification-constants.mjs, never notification-core.mjs. Why: core imports mongodb, which crashes the browser bundle.
-- Support uses Mongo support_* collections via /api/me/support (session-scoped; ownership in every query, internal notes filtered) with per-user idempotency keys and counter-based ticket IDs; the in-memory support-store is being replaced task by task. Why: users must never see others' tickets and retries must not duplicate.
+- Support uses Mongo support_* collections via /api/me/support (session-scoped; ownership in every query, internal notes filtered) with per-user idempotency keys, counter-based ticket IDs, status-guarded transitions, GridFS support_files and Support notices via autoNotify keyed per event; the in-memory support-store is removed. Why: users must never see others' tickets and retries must not duplicate.
