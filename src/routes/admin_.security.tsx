@@ -66,7 +66,7 @@ function SecurityPage() {
         <Box title="Emergency Lockdown" icon={<Siren className="size-5 text-destructive" />}>
           <p className="text-sm">Closes the Mini App and pauses every active scheduled task.</p>
           {!confirmLock ? <button onClick={() => setConfirmLock(true)} className="mt-2 w-full rounded-md bg-destructive p-2 text-sm font-bold text-destructive-foreground">Emergency Lockdown</button>
-            : <div className="mt-2 flex gap-2"><button onClick={() => { try { const n = emergencyLockdown(); setNotice(`Lockdown active: Mini App closed, ${n} task(s) paused`); } catch (err) { setNotice(err instanceof Error ? err.message : "Lockdown failed"); } setConfirmLock(false); }} className="flex-1 rounded-md bg-destructive p-2 text-sm font-bold text-destructive-foreground">Confirm Lockdown</button><button onClick={() => setConfirmLock(false)} className="flex-1 rounded-md border border-border p-2 text-sm">Cancel</button></div>}
+            : <div className="mt-2 flex gap-2"><button onClick={() => { try { emergencyLockdown(); setNotice("Lockdown active: Mini App closed; scheduled runs are skipped while maintenance is on"); } catch (err) { setNotice(err instanceof Error ? err.message : "Lockdown failed"); } setConfirmLock(false); }} className="flex-1 rounded-md bg-destructive p-2 text-sm font-bold text-destructive-foreground">Confirm Lockdown</button><button onClick={() => setConfirmLock(false)} className="flex-1 rounded-md border border-border p-2 text-sm">Cancel</button></div>}
           <p className="mt-2 text-xs text-muted-foreground">To end it, switch Maintenance off and resume tasks in Scheduler.</p>
         </Box>
         <Box title="Backup & Restore" icon={<HardDriveDownload className="size-5" />}>

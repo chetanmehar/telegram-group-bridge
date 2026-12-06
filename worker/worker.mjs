@@ -5,6 +5,7 @@ import { accountJobRunner } from './account-runtime.mjs';
 import { forwardingEngine } from './forwarding-engine.mjs';
 import { broadcastEngine, telegramBroadcastSender } from './broadcast-engine.mjs';
 import { notificationEngine, telegramNotificationSender } from './notification-engine.mjs';
+import { schedulerEngine } from './scheduler-engine.mjs';
 const MONGO_URI=process.env.MONGO_URI,BOT_TOKEN=process.env.TELEGRAM_BOT_TOKEN;
 const tick=Math.max(1000,Number(process.env.WORKER_TICK_MS??5000));
 if(!MONGO_URI||!BOT_TOKEN){console.error('Worker not started: MONGO_URI and TELEGRAM_BOT_TOKEN must be set in Koyeb environment variables.');process.exit(1);}
@@ -22,6 +23,8 @@ const broadcastTimer=setInterval(()=>{if(broadcastBusy||stopping)return;broadcas
 const notifications=notificationEngine(db,{workerId,send:telegramNotificationSender(BOT_TOKEN),stopping:()=>stopping});
 let notifyBusy=false,notifyBeat=0;
 const notifyTimer=setInterval(()=>{if(notifyBusy||stopping)return;notifyBusy=true;void appGates().then(async g=>{if(g.notifications)await notifications.tick();if(Date.now()-notifyBeat>15000){notifyBeat=Date.now();await notifications.heartbeat();}}).catch(async()=>{await db.collection('notification_logs').insertOne({event:'worker_error',message:'Notification operation failed; leases will be recovered',created_at:new Date()}).catch(()=>{});}).finally(()=>{notifyBusy=false;});},1200);
+let schedBusy=false,schedBeat=0;const scheduler=schedulerEngine(db,{workerId,stopping:()=>stopping});
+const schedTimer=setInterval(()=>{if(schedBusy||stopping)return;schedBusy=true;void scheduler.tick().then(async()=>{if(Date.now()-schedBeat>15000){schedBeat=Date.now();await scheduler.heartbeat();}}).catch(async()=>{await db.collection('system_logs').insertOne({level:'error',source:'scheduler-worker',message:'Scheduler operation failed; leases will be recovered',createdAt:new Date()}).catch(()=>{});}).finally(()=>{schedBusy=false;});},2000);
 let tickBusy=false;
 const timer=setInterval(()=>{if(tickBusy||stopping)return;tickBusy=true;void Promise.all([accounts.tick(),heartbeat()]).catch(()=>{}).finally(()=>{tickBusy=false;});},1500);
 async function heartbeat(status=stopping?'stopping':'running'){await db.collection('worker_health').updateOne({_id:workerId},{$set:{kind:'forwarding',status,lastSeenAt:new Date(),telegramVerifiedAt,currentTask}},{upsert:true});}
@@ -34,4 +37,4 @@ try {
   try{await engine.recover();if(!(await appGates()).forwarding){await sleep(tick);continue;}const task=await engine.claimTask();if(task){currentTask=String(task._id);await engine.process(task);currentTask=null;}else await sleep(tick);}
   catch{await db.collection('system_logs').insertOne({level:'error',source:'worker',message:'Forwarding worker operation failed; pending claims will be recovered',createdAt:new Date()}).catch(()=>{});await sleep(tick);}
  }
-}finally{clearInterval(timer);clearInterval(broadcastTimer);clearInterval(notifyTimer);while(broadcastBusy||tickBusy||notifyBusy)await sleep(100);await notifications.heartbeat('stopped').catch(()=>{});await broadcasts.heartbeat('stopped').catch(()=>{});await heartbeat('stopping').catch(()=>{});await accounts.close();await heartbeat('stopped').catch(()=>{});await client.close();}
+}finally{clearInterval(timer);clearInterval(broadcastTimer);clearInterval(notifyTimer);clearInterval(schedTimer);while(broadcastBusy||tickBusy||notifyBusy||schedBusy)await sleep(100);await notifications.heartbeat('stopped').catch(()=>{});await scheduler.heartbeat('stopped').catch(()=>{});await broadcasts.heartbeat('stopped').catch(()=>{});await heartbeat('stopping').catch(()=>{});await accounts.close();await heartbeat('stopped').catch(()=>{});await client.close();}
