@@ -99,10 +99,10 @@ function AccountsPage() {
           {rows.map((a) => (
             <div key={a.id} className="glass flex items-center gap-2 rounded-xl p-2.5">
               <div className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-foreground"><Send className="size-5 text-primary-foreground" /></div>
-              <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{a.name}</p><p className="break-all text-xs text-muted-foreground">{a.phone}</p></div>
-              <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${a.status === "Active" ? "border-success text-success" : a.status === "Paused" ? "border-gold text-gold" : "border-destructive text-destructive"}`}>● {a.status}</span>
-              <span className={`flex w-20 items-center gap-0.5 text-xs font-semibold ${a.speed ? "text-gold" : "text-muted-foreground"}`}><Zap className="size-4" fill="currentColor" />{a.speed.toLocaleString()} sent</span>
-              <Signal className="size-4 shrink-0" />
+              <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{a.name}</p><p className="truncate text-xs text-muted-foreground">{a.phone}</p><p className="text-xs text-muted-foreground sm:hidden">{a.speed.toLocaleString()} sent</p></div>
+              <span className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold ${a.status === "Active" ? "border-success text-success" : a.status === "Paused" ? "border-gold text-gold" : "border-destructive text-destructive"}`}>● {a.status}</span>
+              <span className={`hidden shrink-0 whitespace-nowrap items-center gap-0.5 text-xs sm:flex font-semibold ${a.speed ? "text-gold" : "text-muted-foreground"}`}><Zap className="size-4" fill="currentColor" />{a.speed.toLocaleString()} sent</span>
+              <Signal className="hidden size-4 shrink-0 sm:block" />
               <Button aria-label={`Toggle ${a.name}`} onClick={() => toggle(a.id)} className={`relative h-6 w-11 min-w-0 shrink-0 rounded-full p-0 ${a.status === "Active" ? "bg-success" : "bg-muted"}`}>
                 <span className={`absolute top-0.5 size-5 rounded-full bg-primary-foreground transition-all ${a.status === "Active" ? "left-5" : "left-0.5"}`} />
               </Button>

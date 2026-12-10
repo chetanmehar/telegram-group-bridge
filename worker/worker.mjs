@@ -12,6 +12,7 @@ import { backupEngine } from './backup-engine.mjs';
 const MONGO_URI=process.env.MONGO_URI,BOT_TOKEN=process.env.TELEGRAM_BOT_TOKEN;
 const tick=Math.max(1000,Number(process.env.WORKER_TICK_MS??5000));
 if(!MONGO_URI||!BOT_TOKEN){console.error('Worker not started: MONGO_URI and TELEGRAM_BOT_TOKEN must be set in Koyeb environment variables.');process.exit(1);}
+{const miss=['TELEGRAM_API_ID','TELEGRAM_API_HASH','ACCOUNT_SESSION_KEY'].filter(k=>!process.env[k]);console.log(miss.length?`Worker started. Telegram account login is OFF: missing ${miss.join(', ')}`:'Worker started. Telegram account login is ready.');}
 const workerId=`${os.hostname()}-${process.pid}`,client=new MongoClient(MONGO_URI,{retryWrites:true,maxPoolSize:10});
 await client.connect();const fromUri=client.options.dbName,db=client.db(process.env.MONGO_DB_NAME??(fromUri&&fromUri!=='test'?fromUri:'yonic'));
 let stopping=false,restorePaused=false,telegramVerifiedAt=null,currentTask=null;
