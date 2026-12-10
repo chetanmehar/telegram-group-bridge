@@ -9,7 +9,7 @@ export async function withDb<T>(fn: (db: Db) => Promise<T>): Promise<T> {
   try {
     await client.connect();
   } catch (e) {
-    console.error("MongoDB connect failed:", e instanceof Error ? e.message : e);
+    console.error("MongoDB connection failed");
     await client.close().catch(() => {});
     throw new HttpError(503, "Database connection failed");
   }
@@ -86,7 +86,11 @@ export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; 
   logs_settings: [{ key: { key: 1 }, unique: true }],
   api_integrations: [{ key: { key: 1 }, unique: true }],
   webhooks: [{ key: { name: 1 } }],
-  backups: [{ key: { createdAt: -1 } }],
+  backups: [{ key: { created_at: -1 } }, { key: { status: 1, completed_at: -1 } }],
+  backup_jobs: [{ key: { dedupe_key: 1 }, unique: true }, { key: { status: 1, next_attempt_at: 1, lease_until: 1 } }],
+  backup_settings: [{ key: { key: 1 }, unique: true }],
+  backup_runtime: [{ key: { key: 1 }, unique: true }],
+  restore_history: [{ key: { created_at: -1 } }, { key: { backup_id: 1, status: 1 } }],
   security_sessions: [{ key: { tg_id: 1, revoked_at: 1, expires_at: -1 } }, { key: { init_hash: 1 } }, { key: { revoked_at: 1, last_seen_at: -1 } }],
   security_logs: [{ key: { created_at: -1 } }, { key: { user_id: 1, created_at: -1 } }, { key: { event: 1, created_at: -1 } }],
   login_attempts: [{ key: { kind: 1, ip: 1, created_at: -1 } }, { key: { kind: 1, ip: 1 }, unique: true, partialFilterExpression: { kind: "block" } }],

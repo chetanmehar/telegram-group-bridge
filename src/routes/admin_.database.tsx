@@ -1,77 +1,509 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
-import { Database, HardDriveDownload, History, Upload, Download, Trash2, Pencil, Plus, Activity, Gauge, Sparkles, AlertTriangle, RotateCcw } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  Database,
+  HardDriveDownload,
+  History,
+  Download,
+  Trash2,
+  Activity,
+  AlertTriangle,
+  RotateCcw,
+  RefreshCw,
+  ShieldCheck,
+  Save,
+} from "lucide-react";
 import { AdminShell } from "@/components/AdminShell";
-import { initialDb, upsertRecord, deleteRecord, cleanCache, makeBackup, restore, importDb, dbSizeKb, type Backup, type Rec } from "@/lib/db-demo";
-import { downloadFile } from "@/lib/admin-demo";
-
-export const Route = createFileRoute("/admin_/database")({ head: () => ({ meta: [
-  { title: "Database & Backup Manager — Yonic Forward Pro Admin" }, { name: "description", content: "Owner preview of database collections, records, backups, restore and health." },
-  { property: "og:title", content: "Database & Backup Manager — Yonic Forward Pro Admin" }, { property: "og:description", content: "Manage collections, backups and restore safely." },
-  { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
-] }), component: DatabasePage });
-
-const Box = ({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) => <section className="glass min-w-0 rounded-xl p-3"><h2 className="mb-2 flex items-center gap-2 font-bold">{icon}{title}</h2>{children}</section>;
-const field = "w-full min-w-0 rounded-md border border-border bg-input p-2 text-sm outline-hidden focus:border-primary";
-const fmt = (t: number) => new Date(t).toLocaleString();
-
+import { Button } from "@/components/ui/button";
+import { apiFetch } from "@/lib/api-client";
+import type { DatabaseDashboard, BackupSettings, RestorePreview } from "@/lib/database";
+export const Route = createFileRoute("/admin_/database")({
+  head: () => ({
+    meta: [
+      { title: "Database & Backup Manager — Yonic Forward Pro Admin" },
+      {
+        name: "description",
+        content: "Owner-only MongoDB health, encrypted backups and verified restoration.",
+      },
+      { property: "og:title", content: "Database & Backup Manager — Yonic Forward Pro Admin" },
+      {
+        property: "og:description",
+        content: "Inspect MongoDB collections and manage encrypted backups safely.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: DatabasePage,
+});
+const Box = ({
+  title,
+  icon,
+  children,
+}: {
+  title: string;
+  icon: ReactNode;
+  children: ReactNode;
+}) => (
+  <section className="glass min-w-0 rounded-xl p-3">
+    <h2 className="mb-2 flex items-center gap-2 font-bold">
+      {icon}
+      {title}
+    </h2>
+    {children}
+  </section>
+);
+const field =
+  "w-full min-w-0 rounded-md border border-border bg-input p-2 text-sm outline-hidden focus:border-primary";
+const fmt = (v?: string | null) => (v ? new Date(v).toLocaleString() : "Unavailable");
+function Settings({
+  initial,
+  disabled,
+  onSave,
+}: {
+  initial: BackupSettings;
+  disabled: boolean;
+  onSave: (s: BackupSettings) => void;
+}) {
+  const [s, set] = useState(initial);
+  return (
+    <div className="grid gap-2 text-sm">
+      <label className="flex justify-between gap-2">
+        Automatic Backup
+        <input
+          type="checkbox"
+          role="switch"
+          checked={s.enabled}
+          disabled={disabled}
+          onChange={(e) => set({ ...s, enabled: e.target.checked })}
+        />
+      </label>
+      <label>
+        Frequency
+        <select
+          className={field}
+          value={s.frequency}
+          onChange={(e) => set({ ...s, frequency: e.target.value as BackupSettings["frequency"] })}
+        >
+          {["Daily", "Weekly", "Monthly"].map((v) => (
+            <option key={v}>{v}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Retention Days
+        <input
+          className={field}
+          type="number"
+          min={7}
+          max={365}
+          value={s.retentionDays}
+          onChange={(e) => set({ ...s, retentionDays: Number(e.target.value) })}
+        />
+      </label>
+      <label>
+        Backup Time
+        <input
+          className={field}
+          type="time"
+          value={s.time}
+          onChange={(e) => set({ ...s, time: e.target.value })}
+        />
+      </label>
+      <label>
+        Timezone
+        <input
+          className={field}
+          value={s.timezone}
+          onChange={(e) => set({ ...s, timezone: e.target.value })}
+        />
+      </label>
+      <p>Storage Provider: S3-compatible</p>
+      <p>Encryption: AES-256-GCM · Required</p>
+      <label className="flex justify-between gap-2">
+        Backup Notifications
+        <input
+          type="checkbox"
+          checked={s.notifications}
+          onChange={(e) => set({ ...s, notifications: e.target.checked })}
+        />
+      </label>
+      <Button disabled={disabled} className="btn-glow" onClick={() => onSave(s)}>
+        <Save />
+        Save Settings
+      </Button>
+    </div>
+  );
+}
 function DatabasePage() {
-  const [db, setDb] = useState(initialDb); const [col, setCol] = useState("users");
-  const [lastChange, setLastChange] = useState(() => Date.now());
-  const [backups, setBackups] = useState<Backup[]>(() => [makeBackup(initialDb, "Daily", Date.now() - 86400000), makeBackup(initialDb, "Weekly", Date.now() - 4 * 86400000)]);
-  const [schedule, setSchedule] = useState({ Daily: true, Weekly: true, Monthly: false });
-  const [edit, setEdit] = useState<string | null>(null); const [notice, setNotice] = useState("");
-  const [confirmId, setConfirmId] = useState<string | null>(null);
-  const change = (fn: () => typeof db, ok: string) => { try { setDb(fn()); setLastChange(Date.now()); setNotice(ok); setEdit(null); } catch (e) { setNotice(e instanceof Error ? e.message : "Something went wrong"); } };
-  const rows = db[col] ?? [];
-  const keys = Array.from(new Set(rows.flatMap(r => Object.keys(r)))).slice(0, 6);
-  const backupNow = () => { const b = makeBackup(db, "Manual", Date.now()); setBackups([b, ...backups]); setNotice("Backup created"); };
-  const doRestore = (b: Backup) => { try { setDb(restore(db, b, backups, lastChange)); setLastChange(Date.now()); setConfirmId(null); setNotice(`Restored backup from ${fmt(b.at)}`); } catch (e) { setNotice(e instanceof Error ? e.message : "Restore failed"); } };
-  const exportJson = (d: object, name: string) => downloadFile(new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }), name);
-  const total = Object.values(db).reduce((n, r) => n + r.length, 0);
-
+  const qc = useQueryClient(),
+    q = useQuery({
+      queryKey: ["owner-database"],
+      queryFn: () => apiFetch<DatabaseDashboard>("/api/admin/database"),
+      retry: false,
+      refetchInterval: 15000,
+    });
+  const data = q.data;
+  const [col, setCol] = useState(""),
+    [search, setSearch] = useState(""),
+    [notice, setNotice] = useState(""),
+    [busy, setBusy] = useState(false),
+    [selected, setSelected] = useState<{ id: string; action: "restore" | "delete" } | null>(null),
+    [confirmation, setConfirmation] = useState(""),
+    [preview, setPreview] = useState<RestorePreview | null>(null),
+    [link, setLink] = useState<{ url: string; until: number } | null>(null);
+  const collection = data?.collections.find((c) => c.name === col) ?? data?.collections[0];
+  async function action(body: Record<string, unknown>) {
+    setBusy(true);
+    setNotice("");
+    setLink(null);
+    try {
+      const result = await apiFetch<Record<string, unknown>>("/api/admin/database", {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+      if (body["action"] === "verify") {
+        setPreview(result as unknown as RestorePreview);
+        setNotice("Integrity verified. Review the restoration details.");
+      } else if (body["action"] === "download") {
+        setLink({
+          url: String(result["url"]),
+          until: Date.now() + Number(result["expiresIn"]) * 1000,
+        });
+        setNotice("Encrypted download link expires in 60 seconds.");
+      } else {
+        setNotice(`${String(result["status"] ?? "Saved")}.`);
+        setSelected(null);
+        setPreview(null);
+        setConfirmation("");
+      }
+      await qc.invalidateQueries({ queryKey: ["owner-database"] });
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Operation failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function save(s: BackupSettings) {
+    setBusy(true);
+    try {
+      await apiFetch("/api/admin/database", { method: "PUT", body: JSON.stringify(s) });
+      setNotice("Backup settings saved.");
+      await qc.invalidateQueries({ queryKey: ["owner-database"] });
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Settings could not be saved");
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <AdminShell>
-      <section className="glass flex flex-wrap items-center gap-4 rounded-xl border-primary p-4"><Database className="size-14 shrink-0 text-success" /><div className="min-w-0 flex-1"><h1 className="text-2xl font-extrabold italic">Database & Backup Manager</h1><p className="text-sm text-muted-foreground">Manage, back up and safely restore your Mini App data.</p></div></section>
-      <p className="flex items-start gap-2 rounded-lg border border-gold/60 p-2 text-xs text-gold"><AlertTriangle className="size-4 shrink-0" />MongoDB: Not connected. This page works on sample data that resets on refresh.</p>
-      {notice && <p role="status" className="rounded-lg border border-primary p-2 text-sm">{notice}</p>}
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">{[["Connection", "Not connected"], ["Collections", String(Object.keys(db).length)], ["Records", String(total)], ["Storage used", `${dbSizeKb(db)} KB`]].map(([l, v]) => <div key={l} className="glass rounded-xl p-3"><p className="text-xs text-muted-foreground">{l}</p><p className="text-lg font-extrabold">{v}</p></div>)}</div>
-
-      <div className="grid gap-3 xl:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
-        <Box title="Collections" icon={<Database className="size-5" />}><ul className="space-y-1">{Object.entries(db).map(([n, r]) => <li key={n}><button onClick={() => { setCol(n); setEdit(null); }} className={`flex w-full justify-between rounded-md px-2 py-1.5 text-sm ${col === n ? "btn-glow" : "glass"}`}><span>{n}</span><span>{r.length}</span></button></li>)}</ul></Box>
-        <Box title={`Records: ${col}`} icon={<Pencil className="size-5" />}>
-          <div className="mb-2 flex flex-wrap gap-2 text-sm">
-            <button onClick={() => setEdit(JSON.stringify({ _id: `${col[0]}${Date.now() % 10000}`, ...Object.fromEntries(keys.filter(k => k !== "_id").map(k => [k, ""])) }, null, 2))} className="btn-glow flex items-center gap-1 rounded-md px-3 py-1.5"><Plus className="size-4" />Add Record</button>
-            <button onClick={() => exportJson(db, "yonic-database-export.json")} className="glass flex items-center gap-1 rounded-md px-3 py-1.5"><Download className="size-4" />Export Data</button>
-            <label className="glass flex cursor-pointer items-center gap-1 rounded-md px-3 py-1.5"><Upload className="size-4" />Import Data<input type="file" accept="application/json" className="hidden" onChange={async e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) { const t = await f.text(); change(() => ({ ...db, ...importDb(t) }), "Data imported"); } }} /></label>
+      <section className="glass flex flex-wrap items-center gap-4 rounded-xl border-primary p-4">
+        <Database className="size-14 shrink-0 text-success" />
+        <div className="min-w-0 flex-1">
+          <h1 className="text-2xl font-extrabold italic">Database & Backup Manager</h1>
+          <p className="text-sm text-muted-foreground">
+            Manage, back up and safely restore your Mini App data.
+          </p>
+        </div>
+      </section>
+      {q.error && (
+        <p
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-gold/60 p-2 text-xs text-gold"
+        >
+          <AlertTriangle className="size-4 shrink-0" />
+          {q.error.message}
+        </p>
+      )}
+      {q.isPending && <p role="status">Checking database access…</p>}
+      {data && !data.storageConfigured && (
+        <p className="rounded-lg border border-gold/60 p-2 text-xs text-gold">
+          S3 storage and backup encryption are not configured. Backup actions are unavailable.
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="break-words rounded-lg border border-primary p-2 text-sm">
+          {notice}
+        </p>
+      )}
+      {link && Date.now() < link.until && (
+        <Button asChild className="btn-glow">
+          <a href={link.url} rel="noreferrer" download>
+            <Download />
+            Download Encrypted Backup
+          </a>
+        </Button>
+      )}
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        {[
+          ["Connection", data?.connection ?? "Unavailable"],
+          ["Collections", data?.totalCollections ?? "—"],
+          ["Documents", data?.totalDocuments ?? "—"],
+          [
+            "Storage used",
+            data?.storageBytes != null
+              ? `${(data.storageBytes / 1048576).toFixed(2)} MiB`
+              : "Unavailable",
+          ],
+          ["Database", data?.database ?? "Unavailable"],
+          ["Last Backup", fmt(data?.lastBackup)],
+          ["Backup Status", data?.backupStatus ?? "Unavailable"],
+          ["Database Health", data?.health ?? "Unavailable"],
+        ].map(([l, v]) => (
+          <div key={l} className="glass min-w-0 rounded-xl p-3">
+            <p className="text-xs text-muted-foreground">{l}</p>
+            <p className="break-words text-lg font-extrabold">{v}</p>
           </div>
-          {edit !== null && <div className="mb-2 grid gap-2"><textarea aria-label="Record JSON" rows={6} value={edit} onChange={e => setEdit(e.target.value)} className={`${field} font-mono`} /><div className="flex gap-2"><button onClick={() => change(() => { let r: Rec; try { r = JSON.parse(edit); } catch { throw new Error("Record is not valid JSON"); } return upsertRecord(db, col, r); }, "Record saved")} className="btn-glow rounded-md px-3 py-1.5 text-sm">Save Record</button><button onClick={() => setEdit(null)} className="glass rounded-md px-3 py-1.5 text-sm">Cancel</button></div></div>}
-          <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-left text-sm"><thead className="text-xs text-muted-foreground"><tr>{keys.map(k => <th key={k} className="p-1.5">{k}</th>)}<th /></tr></thead>
-            <tbody>{rows.map(r => <tr key={r["_id"]} className="border-t border-border">{keys.map(k => <td key={k} className="p-1.5">{r[k]}</td>)}<td className="whitespace-nowrap text-right"><button aria-label={`Edit ${r["_id"]}`} onClick={() => setEdit(JSON.stringify(r, null, 2))}><Pencil className="size-4" /></button> <button aria-label={`Delete ${r["_id"]}`} onClick={() => change(() => deleteRecord(db, col, r["_id"]!), "Record deleted")}><Trash2 className="size-4 text-destructive" /></button></td></tr>)}
-              {!rows.length && <tr><td className="p-3 text-muted-foreground">No records</td></tr>}</tbody></table></div>
+        ))}
+      </div>
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
+        <Box title="Collections" icon={<Database className="size-5" />}>
+          <input
+            aria-label="Search collections"
+            className={`${field} mb-2`}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search collections"
+          />
+          <ul className="max-h-96 space-y-1 overflow-y-auto">
+            {data?.collections
+              .filter((c) => c.name.toLowerCase().includes(search.toLowerCase()))
+              .map((c) => (
+                <li key={c.name}>
+                  <Button
+                    variant="ghost"
+                    onClick={() => setCol(c.name)}
+                    className={`h-auto w-full justify-between gap-2 whitespace-normal px-2 py-1.5 ${collection?.name === c.name ? "btn-glow" : "glass"}`}
+                  >
+                    <span className="min-w-0 break-all text-left">{c.name}</span>
+                    <span>{c.count}</span>
+                  </Button>
+                </li>
+              ))}
+          </ul>
+        </Box>
+        <Box
+          title={`Collection: ${collection?.name ?? "Unavailable"}`}
+          icon={<Database className="size-5" />}
+        >
+          {collection ? (
+            <>
+              <p className="mb-2 text-sm">
+                Documents: {collection.count} · Validator:{" "}
+                {collection.validator ? "Present" : "None"}
+              </p>
+              <h3 className="font-bold">Indexes</h3>
+              <ul className="space-y-2 text-sm">
+                {collection.indexes.map((i, n) => (
+                  <li key={i.name ?? n} className="break-all border-b border-border py-2">
+                    <p>
+                      {i.name} {i.unique ? "· Unique" : ""}
+                    </p>
+                    <code>{JSON.stringify(i.key)}</code>
+                    {i.expireAfterSeconds !== null && <p>Expiry: {i.expireAfterSeconds} seconds</p>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">Collection details unavailable.</p>
+          )}
         </Box>
       </div>
-
       <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
         <Box title="Backups" icon={<HardDriveDownload className="size-5" />}>
-          <button onClick={backupNow} className="btn-glow mb-2 w-full rounded-md p-2 font-bold">Create Manual Backup</button>
-          {(["Daily", "Weekly", "Monthly"] as const).map(k => <label key={k} className="flex justify-between border-b border-border py-1.5 text-sm">Automatic {k} Backup<input type="checkbox" role="switch" aria-label={`Automatic ${k} Backup`} checked={schedule[k]} onChange={e => setSchedule({ ...schedule, [k]: e.target.checked })} className="size-4 accent-primary" /></label>)}
-          <p className="mt-2 text-xs text-gold">Schedule is a draft — automatic backups start once the database is connected.</p>
+          <Button
+            disabled={!data?.storageConfigured || busy}
+            className="btn-glow mb-3 w-full"
+            onClick={() => void action({ action: "create", idempotencyKey: crypto.randomUUID() })}
+          >
+            <HardDriveDownload />
+            Create Manual Backup
+          </Button>
+          {data && (
+            <Settings
+              key={JSON.stringify(data.settings)}
+              initial={data.settings}
+              disabled={busy}
+              onSave={(s) => void save(s)}
+            />
+          )}
+          <p className="mt-2 text-xs text-muted-foreground">Next Backup: {fmt(data?.nextRun)}</p>
         </Box>
         <Box title="Backup History & Restore" icon={<History className="size-5" />}>
-          <p className="mb-2 text-xs text-muted-foreground">Restore needs a backup of the current data first, so nothing is lost by mistake.</p>
-          <ul className="space-y-2 text-sm">{backups.map(b => <li key={b.id} className="border-b border-border pb-2"><div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"><span className="min-w-0">{b.kind} · {fmt(b.at)}</span><span className="flex gap-2"><button aria-label={`Download backup ${fmt(b.at)}`} onClick={() => exportJson(b.data, `yonic-backup-${b.at}.json`)}><Download className="size-4" /></button><button aria-label={`Restore backup ${fmt(b.at)}`} onClick={() => setConfirmId(b.id)}><RotateCcw className="size-4 text-gold" /></button></span></div>
-            {confirmId === b.id && <div className="mt-2 grid gap-2 rounded-md border border-gold p-2 text-xs"><span>Current data will be replaced.</span><div className="flex flex-wrap gap-2"><button onClick={backupNow} className="glass rounded-md px-2 py-1">Backup current data</button><button onClick={() => doRestore(b)} className="rounded-md bg-destructive px-2 py-1">Restore now</button><button onClick={() => setConfirmId(null)} className="glass rounded-md px-2 py-1">Cancel</button></div></div>}</li>)}</ul>
+          <ul className="max-h-[600px] space-y-3 overflow-y-auto text-sm">
+            {data?.backups.map((b) => (
+              <li key={b._id} className="border-b border-border pb-3">
+                <p>
+                  {b.kind ?? "Backup"} · {fmt(b.created_at)}
+                </p>
+                <p>
+                  {b.status}
+                  {b.bytes != null ? ` · ${(b.bytes / 1048576).toFixed(2)} MiB` : ""}
+                </p>
+                {b.error && <p className="text-gold">{b.error}</p>}
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {[
+                    { a: "download", label: "Prepare download", icon: <Download /> },
+                    { a: "verify", label: "Verify integrity", icon: <ShieldCheck /> },
+                  ].map((v) => (
+                    <Button
+                      key={v.a}
+                      size="icon"
+                      variant="ghost"
+                      title={v.label}
+                      aria-label={`${v.label} ${b._id}`}
+                      disabled={busy || b.status !== "Completed"}
+                      onClick={() => void action({ action: v.a, id: b._id })}
+                    >
+                      {v.icon}
+                    </Button>
+                  ))}
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Restore ${b._id}`}
+                    title="Preview restore"
+                    disabled={busy || b.status !== "Completed"}
+                    onClick={() => {
+                      setSelected({ id: b._id, action: "restore" });
+                      setConfirmation("");
+                      void action({ action: "verify", id: b._id });
+                    }}
+                  >
+                    <RotateCcw className="text-gold" />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Delete ${b._id}`}
+                    title="Delete backup"
+                    disabled={busy || b.status !== "Completed"}
+                    onClick={() => {
+                      setSelected({ id: b._id, action: "delete" });
+                      setPreview(null);
+                      setConfirmation("");
+                    }}
+                  >
+                    <Trash2 className="text-destructive" />
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {data && !data.backups.length && <p>No backups yet.</p>}
+          {preview && (
+            <div className="mt-2 grid gap-2 border border-gold p-2 text-xs">
+              <p>Integrity verified · {preview.database}</p>
+              <p>
+                {preview.collections.length} collections ·{" "}
+                {preview.collections.reduce((n, c) => n + c.count, 0)} documents
+              </p>
+              <p>{preview.warning}</p>
+              <p>Preserved: {preview.excluded.join(", ")}</p>
+            </div>
+          )}
+          {selected && (
+            <div className="mt-2 grid gap-2 rounded-md border border-gold p-2 text-xs">
+              <p>
+                {selected.action === "restore"
+                  ? "Current application data will be replaced in one transaction after a verified safety backup. Unscheduled maintenance must be enabled."
+                  : "This backup file will be permanently deleted."}
+              </p>
+              <label>
+                Type {selected.action.toUpperCase()} {selected.id}
+                <input
+                  aria-label="Operation confirmation"
+                  className={field}
+                  value={confirmation}
+                  onChange={(e) => setConfirmation(e.target.value)}
+                />
+              </label>
+              <Button
+                variant="destructive"
+                disabled={
+                  busy ||
+                  confirmation !== `${selected.action.toUpperCase()} ${selected.id}` ||
+                  (selected.action === "restore" && preview?.backup_id !== selected.id)
+                }
+                onClick={() =>
+                  void action({
+                    action: selected.action,
+                    id: selected.id,
+                    confirmation,
+                    idempotencyKey: crypto.randomUUID(),
+                  })
+                }
+              >
+                Confirm {selected.action}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setSelected(null);
+                  setPreview(null);
+                }}
+              >
+                Cancel
+              </Button>
+            </div>
+          )}
         </Box>
-        <Box title="Health & Optimization" icon={<Activity className="size-5" />}>
-          <ul className="mb-2 space-y-1 text-sm"><li>Health: <span className="text-success">Sample data OK</span></li><li>Cache / junk entries: {db["cache"]?.length ?? 0}</li><li>Largest collection: {Object.entries(db).sort((a, b) => b[1].length - a[1].length)[0]?.[0]}</li></ul>
-          <div className="grid gap-2 text-sm">
-            <button onClick={() => change(() => cleanCache(db), "Cache & junk data cleaned")} className="glass flex items-center justify-center gap-2 rounded-md p-2"><Sparkles className="size-4" />Clean Cache & Junk Data</button>
-            <button onClick={() => setNotice(`Health check: ${Object.keys(db).length} collections, ${total} records, no problems found in sample data.`)} className="glass flex items-center justify-center gap-2 rounded-md p-2"><Activity className="size-4" />Run Health Check</button>
-            <button disabled className="flex items-center justify-center gap-2 rounded-md border border-border p-2 opacity-50"><Gauge className="size-4" />Optimize Database (needs connection)</button>
-          </div>
+        <Box title="Health & Monitoring" icon={<Activity className="size-5" />}>
+          <ul className="mb-3 space-y-2 break-words text-sm">
+            <li>Connectivity: {data?.connection ?? "Unavailable"}</li>
+            <li>Response Time: {data ? `${data.responseMs} ms` : "Unavailable"}</li>
+            <li>Connection Pool: {data?.poolHealth ?? "Unavailable"}</li>
+            <li>Recorded API Errors: {data?.failedOperations ?? "Unavailable"}</li>
+            <li>Backup Failures: {data?.backupFailures ?? "Unavailable"}</li>
+            <li>Last Database Error: {data?.lastDatabaseError ?? "No recorded reading"}</li>
+            {data?.storageError && <li className="text-gold">{data.storageError}</li>}
+          </ul>
+          <Button
+            variant="outline"
+            className="w-full"
+            disabled={q.isFetching}
+            onClick={() => void q.refetch()}
+          >
+            <RefreshCw />
+            Run Health Check
+          </Button>
+          <h3 className="mt-4 font-bold">Backup Jobs</h3>
+          <ul className="space-y-2 text-xs">
+            {data?.jobs.map((j) => (
+              <li key={j._id} className="border-b border-border py-2">
+                {j.kind} · {j.status} · Attempt {j.attempts}
+                {j.error && <p className="text-gold">{j.error}</p>}
+                {j.status === "Failed" && j.kind === "Backup" && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() => void action({ action: "retry", id: j._id })}
+                  >
+                    <RotateCcw />
+                    Retry
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
         </Box>
       </div>
+      <Box title="Restore History" icon={<History className="size-5" />}>
+        <ul className="space-y-2 text-sm">
+          {data?.restores.map((r) => (
+            <li key={r._id} className="break-all border-b border-border py-2">
+              {fmt(r.created_at)} · {r.status}
+              <p>Backup: {r.backup_id}</p>
+              {r.safety_backup_id && <p>Safety Backup: {r.safety_backup_id}</p>}
+            </li>
+          ))}
+        </ul>
+        {data && !data.restores.length && <p className="text-sm">No restorations recorded.</p>}
+      </Box>
     </AdminShell>
   );
 }

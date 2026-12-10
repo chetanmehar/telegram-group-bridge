@@ -4,6 +4,8 @@ export const PRIORITIES = ['Low','Normal','High','Urgent'];
 export const AUDIENCES = ['All Eligible Users','Selected Users','Active Users','Inactive Users','Free Plan Users','Basic Plan Users','Pro Plan Users','Premium Plan Users','New Users','Expired Subscription Users'];
 export const REPEATS = ['None','Daily','Weekly','Monthly'];
 export const AUTO_EVENTS = {
+ backup_completed:{label:'Backup Completed',type:'Important',title:'Backup operation completed',message:'{{kind}} completed and was verified. Review Database & Backup for details.'},
+ backup_failed:{label:'Backup Failed',type:'Important',title:'Backup operation failed',message:'{{kind}} failed. Review Database & Backup before retrying.'},
  welcome:{label:'Welcome to YONIC FORWARD PRO',type:'General',title:'Welcome to YONIC FORWARD PRO',message:'Hi {{name}}, your account is ready. Connect an account and add groups to start forwarding.'},
  subscription_activated:{label:'Subscription Activated',type:'Subscription',title:'Subscription activated',message:'Your {{plan}} plan is active until {{ends_at}}.'},
  subscription_expiring:{label:'Subscription Expiring Soon',type:'Subscription',title:'Subscription expiring soon',message:'Your {{plan}} plan expires on {{ends_at}}. Renew to keep your limits.'},

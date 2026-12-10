@@ -85,6 +85,7 @@ import { Route as ApiAdminContentIdRouteImport } from './routes/api/admin/conten
 import { Route as ApiAdminContentCategoriesRouteImport } from './routes/api/admin/content/categories'
 import { Route as ApiAdminContentMediaRouteImport } from './routes/api/admin/content/media'
 import { Route as ApiAdminContentPreviewRouteImport } from './routes/api/admin/content/preview'
+import { Route as ApiAdminDatabaseIndexRouteImport } from './routes/api/admin/database/index'
 import { Route as ApiAdminForwardingIndexRouteImport } from './routes/api/admin/forwarding/index'
 import { Route as ApiAdminForwardingIdRouteImport } from './routes/api/admin/forwarding/$id'
 import { Route as ApiAdminForwardingSettingsRouteImport } from './routes/api/admin/forwarding/settings'
@@ -573,6 +574,11 @@ const ApiAdminContentMediaRoute = ApiAdminContentMediaRouteImport.update({
 const ApiAdminContentPreviewRoute = ApiAdminContentPreviewRouteImport.update({
   id: '/api/admin/content/preview',
   path: '/api/admin/content/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminDatabaseIndexRoute = ApiAdminDatabaseIndexRouteImport.update({
+  id: '/api/admin/database/',
+  path: '/api/admin/database/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAdminForwardingIndexRoute = ApiAdminForwardingIndexRouteImport.update({
@@ -1234,6 +1240,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/appearance/': typeof ApiAdminAppearanceIndexRoute
   '/api/admin/broadcasts/': typeof ApiAdminBroadcastsIndexRoute
   '/api/admin/content/': typeof ApiAdminContentIndexRoute
+  '/api/admin/database/': typeof ApiAdminDatabaseIndexRoute
   '/api/admin/forwarding/': typeof ApiAdminForwardingIndexRoute
   '/api/admin/gateways/': typeof ApiAdminGatewaysIndexRoute
   '/api/admin/groups/': typeof ApiAdminGroupsIndexRoute
@@ -1410,6 +1417,7 @@ export interface FileRoutesByTo {
   '/api/admin/appearance': typeof ApiAdminAppearanceIndexRoute
   '/api/admin/broadcasts': typeof ApiAdminBroadcastsIndexRoute
   '/api/admin/content': typeof ApiAdminContentIndexRoute
+  '/api/admin/database': typeof ApiAdminDatabaseIndexRoute
   '/api/admin/forwarding': typeof ApiAdminForwardingIndexRoute
   '/api/admin/gateways': typeof ApiAdminGatewaysIndexRoute
   '/api/admin/groups': typeof ApiAdminGroupsIndexRoute
@@ -1587,6 +1595,7 @@ export interface FileRoutesById {
   '/api/admin/appearance/': typeof ApiAdminAppearanceIndexRoute
   '/api/admin/broadcasts/': typeof ApiAdminBroadcastsIndexRoute
   '/api/admin/content/': typeof ApiAdminContentIndexRoute
+  '/api/admin/database/': typeof ApiAdminDatabaseIndexRoute
   '/api/admin/forwarding/': typeof ApiAdminForwardingIndexRoute
   '/api/admin/gateways/': typeof ApiAdminGatewaysIndexRoute
   '/api/admin/groups/': typeof ApiAdminGroupsIndexRoute
@@ -1765,6 +1774,7 @@ export interface FileRouteTypes {
     | '/api/admin/appearance/'
     | '/api/admin/broadcasts/'
     | '/api/admin/content/'
+    | '/api/admin/database/'
     | '/api/admin/forwarding/'
     | '/api/admin/gateways/'
     | '/api/admin/groups/'
@@ -1941,6 +1951,7 @@ export interface FileRouteTypes {
     | '/api/admin/appearance'
     | '/api/admin/broadcasts'
     | '/api/admin/content'
+    | '/api/admin/database'
     | '/api/admin/forwarding'
     | '/api/admin/gateways'
     | '/api/admin/groups'
@@ -2117,6 +2128,7 @@ export interface FileRouteTypes {
     | '/api/admin/appearance/'
     | '/api/admin/broadcasts/'
     | '/api/admin/content/'
+    | '/api/admin/database/'
     | '/api/admin/forwarding/'
     | '/api/admin/gateways/'
     | '/api/admin/groups/'
@@ -2293,6 +2305,7 @@ export interface RootRouteChildren {
   ApiAdminAppearanceIndexRoute: typeof ApiAdminAppearanceIndexRoute
   ApiAdminBroadcastsIndexRoute: typeof ApiAdminBroadcastsIndexRoute
   ApiAdminContentIndexRoute: typeof ApiAdminContentIndexRoute
+  ApiAdminDatabaseIndexRoute: typeof ApiAdminDatabaseIndexRoute
   ApiAdminForwardingIndexRoute: typeof ApiAdminForwardingIndexRoute
   ApiAdminGatewaysIndexRoute: typeof ApiAdminGatewaysIndexRoute
   ApiAdminGroupsIndexRoute: typeof ApiAdminGroupsIndexRoute
@@ -2859,6 +2872,13 @@ declare module '@tanstack/react-router' {
       path: '/api/admin/content/preview'
       fullPath: '/api/admin/content/preview'
       preLoaderRoute: typeof ApiAdminContentPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/database/': {
+      id: '/api/admin/database/'
+      path: '/api/admin/database'
+      fullPath: '/api/admin/database/'
+      preLoaderRoute: typeof ApiAdminDatabaseIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/admin/forwarding/': {
@@ -3873,6 +3893,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminAppearanceIndexRoute: ApiAdminAppearanceIndexRoute,
   ApiAdminBroadcastsIndexRoute: ApiAdminBroadcastsIndexRoute,
   ApiAdminContentIndexRoute: ApiAdminContentIndexRoute,
+  ApiAdminDatabaseIndexRoute: ApiAdminDatabaseIndexRoute,
   ApiAdminForwardingIndexRoute: ApiAdminForwardingIndexRoute,
   ApiAdminGatewaysIndexRoute: ApiAdminGatewaysIndexRoute,
   ApiAdminGroupsIndexRoute: ApiAdminGroupsIndexRoute,

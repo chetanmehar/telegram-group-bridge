@@ -17,6 +17,9 @@
 8. [x] Step 9 Content (MongoDB, live tests pending credentials)
 9. [x] Step 10 App Settings · 11 Theme
 20. [x] Step 12 Notifications: [x] 1 tests · [x] 2 Owner tabs · [x] 3 · [x] 4 · [x] 5 (live tests wait on item 1)
-9. [ ] Step 13 Support · 14 Scheduler (persistent worker) · 15 Security · 16 Logs · 17 Backups · 18 Integrations
+9. [x] Steps 13 Support · 14 Scheduler · 15 Security · 16 Logs
+23. [ ] Step 17 database dashboard, collection inspection, encrypted S3 backups, schedules, safe restore, health, tests and report
+24. [ ] Step 17 live acceptance (blocked by MongoDB, S3 credentials and deployed Koyeb worker)
+25. [ ] Step 18 Integrations (not started)
 10. [ ] Step 19 Mini App sync for all pages · 20 audit · 21 full test pass
 11. [x] Step 22 Koyeb: Express server, Dockerfiles, worker, DEPLOYMENT.md (built + run locally; not yet deployed)

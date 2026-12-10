@@ -2,6 +2,6 @@
 FROM node:22-slim
 WORKDIR /app
 ENV NODE_ENV=production
-RUN npm init -y >/dev/null && npm install --no-audit --no-fund mongodb@^7 teleproto@1.234.0 @js-temporal/polyfill@0.5.1
+RUN npm init -y >/dev/null && npm install --no-audit --no-fund mongodb@^7 teleproto@1.234.0 @js-temporal/polyfill@0.5.1 aws4fetch@1.0.20
 COPY worker ./worker
 CMD ["node", "worker/worker.mjs"]
