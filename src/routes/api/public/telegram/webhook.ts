@@ -4,6 +4,10 @@ import { creditPayment } from "@/lib/backend/billing.server";
 import { attributeNewUser } from "@/lib/backend/referrals.server";
 import { verifiedContact } from "@/lib/backend/bot-contact";
 import { parseStartCode, referralCodeFor } from "@/lib/backend/referrals";
+import { parseOwnerCommand, OWNER_HELP } from "@/lib/backend/owner-commands";
+import { applyUserAction } from "@/lib/backend/users.server";
+import { isOwnerId } from "@/lib/backend/telegram-auth";
+import { HttpError } from "@/lib/backend/http.server";
 import { asObjectId, safeEqual, telegramApi } from "@/lib/backend/payments.server";
 
 // Telegram Bot webhook. Verified by the secret token Telegram sends back on every update (set via /api/admin/telegram/webhook).
@@ -11,7 +15,7 @@ import { asObjectId, safeEqual, telegramApi } from "@/lib/backend/payments.serve
 type Update = {
   update_id?: number;
   pre_checkout_query?: { id: string; from: { id: number }; currency: string; total_amount: number; invoice_payload: string };
-  message?: { text?: string; from?: { id: number; username?: string; first_name?: string; last_name?: string; is_bot?: boolean }; successful_payment?: { currency: string; total_amount: number; invoice_payload: string; telegram_payment_charge_id: string } };
+  message?: { text?: string; chat?: { id: number; type?: string }; from?: { id: number; username?: string; first_name?: string; last_name?: string; is_bot?: boolean }; successful_payment?: { currency: string; total_amount: number; invoice_payload: string; telegram_payment_charge_id: string } };
 };
 export const Route = createFileRoute("/api/public/telegram/webhook")({
   server: { handlers: { POST: async ({ request }) => {
@@ -62,6 +66,20 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
             await telegramApi("sendMessage", { chat_id: fromId, text: "Welcome to Yonic Forward Pro! Tap the button below to open the app.",
               reply_markup: { inline_keyboard: [[{ text: "Open App", web_app: { url: appUrl } }]] } });
           } catch (e) { console.error("Welcome reply failed:", e instanceof Error ? e.message : e); }
+        }
+        // Owner-only bot commands, private chat only. Anyone else gets no reply.
+        const cmd = fromId && u.message?.chat?.type === "private" && isOwnerId(fromId, process.env["OWNER_TELEGRAM_ID"]) ? parseOwnerCommand(text) : null;
+        if (fromId && cmd) {
+          let reply = OWNER_HELP;
+          if (cmd.kind === "error") reply = `❌ ${cmd.message}\n\n${OWNER_HELP}`;
+          if (cmd.kind === "setplan") {
+            try {
+              const expires = new Date(Date.now() + cmd.days * 86400000);
+              await applyUserAction(db, fromId, cmd.telegramId, { action: "plan", subscription_id: cmd.plan, expires_at: expires });
+              reply = `✅ Plan ${cmd.plan} given to ${cmd.telegramId} for ${cmd.days} days (until ${expires.toISOString().slice(0, 10)}).`;
+            } catch (e) { reply = `❌ ${e instanceof HttpError ? e.message : "Could not change the plan"}`; if (!(e instanceof HttpError)) console.error("setplan failed:", e); }
+          }
+          try { await telegramApi("sendMessage", { chat_id: fromId, text: reply }); } catch (e) { console.error("Owner reply failed:", e instanceof Error ? e.message : e); }
         }
         const sp = u.message?.successful_payment;
         if (sp) {
