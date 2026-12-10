@@ -4,7 +4,7 @@ import { safeAutoNotify } from "../../../worker/notification-core.mjs";
 import { ObjectId, type Db, type Document } from "mongodb";
 import { HttpError } from "./http.server";
 import { logActivity } from "./mongo.server";
-import { defaultGateways, defaultWithdrawalRules, gatewayInput, isExpired, planInput, subscriptionPeriod, withdrawalQuote, withdrawalRulesSchema, type GatewayInput, type PlanInput, type WithdrawalRules } from "./billing";
+import { defaultGateways, defaultWithdrawalRules, featureKeys, gatewayInput, isExpired, planInput, subscriptionPeriod, withdrawalQuote, withdrawalRulesSchema, type GatewayInput, type PlanInput, type WithdrawalRules } from "./billing";
 
 const isDup = (e: unknown) => (e as { code?: unknown })?.code === 11000;
 const toId = (d: Document) => ({ ...d, _id: String(d["_id"]) });
@@ -363,3 +363,20 @@ export async function myWallet(db: Db, telegramId: number) {
 }
 
 export { isExpired };
+
+/* Default plans (Owner-chosen prices/limits; edit later in Plans). Inserted only when the code is missing — never overwrites edits. */
+const U = 100000000;
+export const DEFAULT_PLANS: PlanInput[] = [
+  { code: "free", name: "Free", description: "", price: 0, currency: "INR", durationDays: 3650, limits: { dailyMessages: 100, monthlyMessages: 3000, accounts: 1, groups: 10, forwardingTasks: 1, scheduledTasks: 1 }, features: [], sortOrder: 0, badge: "", tier: "free", active: true },
+  { code: "basic", name: "Basic", description: "", price: 199, currency: "INR", durationDays: 30, limits: { dailyMessages: 1000, monthlyMessages: 30000, accounts: 5, groups: 1000, forwardingTasks: 10, scheduledTasks: 10 }, features: ["Multi Account Support", "Scheduler / Auto Forward"], sortOrder: 1, badge: "", tier: "basic", active: true },
+  { code: "pro", name: "Pro", description: "", price: 499, currency: "INR", durationDays: 30, limits: { dailyMessages: 10000, monthlyMessages: 300000, accounts: 50, groups: U, forwardingTasks: 50, scheduledTasks: 50 }, features: ["High Speed Forwarding", "Multi Account Support", "Scheduler / Auto Forward", "Parallel Sending", "Priority Support"], sortOrder: 2, badge: "Most Popular", tier: "pro", active: true },
+  { code: "ultra", name: "Ultra", description: "", price: 999, currency: "INR", durationDays: 30, limits: { dailyMessages: U, monthlyMessages: U, accounts: U, groups: U, forwardingTasks: U, scheduledTasks: U }, features: [...featureKeys], sortOrder: 3, badge: "", tier: "premium", active: true },
+];
+export async function seedDefaultPlans(db: Db) {
+  const now = new Date(); const added: string[] = [];
+  for (const p of DEFAULT_PLANS) {
+    const r = await db.collection("plans").updateOne({ code: p.code }, { $setOnInsert: { ...p, createdAt: now, updatedAt: now } }, { upsert: true });
+    if (r.upsertedCount) added.push(p.code);
+  }
+  return added;
+}
