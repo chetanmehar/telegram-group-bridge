@@ -1,5 +1,7 @@
 # Step 17 — Database & Backup Manager
 
+Historical implementation report. Storage details below are superseded by `MONGODB-BACKUP-REPORT.md`: the current app uses MongoDB-only encrypted backup files, no external storage dependency or credentials.
+
 ## Status
 Implementation delivered, existing Mini App/Admin colors, navigation and shell preserved. Step 18 not started. **Live MongoDB, S3, Telegram and Koyeb acceptance remains blocked by credentials and deployment.** This is a bounded application snapshot/restore manager, not an unlimited Atlas cluster disaster-recovery service.
 

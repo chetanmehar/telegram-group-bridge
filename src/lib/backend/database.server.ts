@@ -4,15 +4,16 @@ import { HttpError } from "./http.server";
 import {
   DEFAULT_BACKUP_SETTINGS,
   validateSettings,
+  storedBackupSettings,
   nextBackupAt,
   encryptionKey,
 } from "../../../worker/backup-core.mjs";
-import { backupStorage, storageConfig } from "../../../worker/backup-storage.mjs";
+import { backupStorage } from "../../../worker/backup-storage.mjs";
 import { auditBackup, previewRestore } from "../../../worker/backup-engine.mjs";
+import { checksum, decryptSnapshot } from "../../../worker/backup-core.mjs";
 const idSchema = z.string().regex(/^[a-f0-9]{24}$/);
 function configured() {
   try {
-    storageConfig();
     encryptionKey();
     return true;
   } catch {
@@ -116,7 +117,7 @@ export async function databaseDashboard(db: Db) {
       status: h["status"],
       created_at: h["created_at"],
     })),
-    settings: validateSettings(settings?.["values"] ?? DEFAULT_BACKUP_SETTINGS),
+    settings: storedBackupSettings(settings?.["values"] ?? DEFAULT_BACKUP_SETTINGS),
     nextRun: settings?.["next_run_at"] ?? null,
     storageConfigured: configured(),
   };
@@ -131,7 +132,7 @@ export async function saveBackupSettings(db: Db, actor: number, input: unknown) 
   if (values.enabled && !configured())
     throw new HttpError(
       503,
-      "Configure S3 storage and backup encryption before enabling automatic backups",
+      "Configure backup encryption before enabling automatic backups",
     );
   await db
     .collection("backup_settings")
@@ -161,7 +162,7 @@ const requestSchema = z
 export async function databaseAction(db: Db, actor: number, input: unknown) {
   const d = requestSchema.parse(input);
   if (!configured())
-    throw new HttpError(503, "S3 backup storage and encryption are not configured");
+    throw new HttpError(503, "Backup encryption is not configured");
   if (d.action === "create") {
     if (!d.idempotencyKey) throw new HttpError(400, "Idempotency key required");
     const id = new ObjectId();
@@ -206,11 +207,20 @@ export async function databaseAction(db: Db, actor: number, input: unknown) {
   }
   const b = await db.collection("backups").findOne({ _id: oid, status: "Completed" });
   if (!b) throw new HttpError(404, "Completed backup not found");
-  const storage = backupStorage(),
+  const storage = backupStorage(db),
     key = encryptionKey();
   if (d.action === "download") {
+    const bytes = await storage.get(String(b["object_key"]));
+    if (checksum(bytes) !== b["sha256"]) throw new HttpError(409, "Backup integrity mismatch");
+    const snapshot = decryptSnapshot(bytes, key);
+    if (snapshot.database !== db.databaseName) throw new HttpError(409, "Backup database mismatch");
     await auditBackup(db, actor, "download", d.id);
-    return storage.downloadLink(String(b["object_key"]));
+    return new Response(new Uint8Array(bytes), { headers: {
+      "content-type": "application/octet-stream",
+      "content-disposition": `attachment; filename="yonic-backup-${d.id}.ybk"`,
+      "cache-control": "private, no-store",
+      "x-content-type-options": "nosniff",
+    } });
   }
   if (d.action === "verify") {
     const p = await previewRestore(db, d.id, storage, key);

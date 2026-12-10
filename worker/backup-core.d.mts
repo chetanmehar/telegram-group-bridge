@@ -5,7 +5,7 @@ export interface BackupSettings {
   retentionDays: number;
   time: string;
   timezone: string;
-  provider: "S3-compatible";
+  provider: "MongoDB Atlas";
   encryption: true;
   notifications: boolean;
 }
@@ -22,6 +22,7 @@ export function restorableCollection(name: string): boolean;
 export function redact<T>(value: T): T;
 export function safeDocument(name: string, doc: Document): Document;
 export function validateSettings(value: unknown): BackupSettings;
+export function storedBackupSettings(value: unknown): BackupSettings;
 export function nextBackupAt(settings: BackupSettings, now?: Date): Date;
 export function encryptionKey(env?: Record<string, string | undefined>): Buffer;
 export function encryptSnapshot(snapshot: Snapshot, key: Buffer): Buffer;

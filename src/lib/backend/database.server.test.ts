@@ -1,11 +1,13 @@
-// MongoDB and object storage stand-ins: these tests do not certify a live Atlas or S3 deployment.
+// MongoDB stand-ins: these tests do not certify a live Atlas deployment.
 import { beforeEach, describe, it, expect, vi } from "vitest";
-import { BSON, ObjectId, type Db, type Document } from "mongodb";
+import { Binary, BSON, ObjectId, type Db, type Document } from "mongodb";
 import { Query } from "mingo";
 import { randomBytes } from "node:crypto";
 import {
   DEFAULT_BACKUP_SETTINGS,
   validateSettings,
+  storedBackupSettings,
+  includedCollection,
   nextBackupAt,
   redact,
   safeDocument,
@@ -24,7 +26,6 @@ import {
   backupEngine,
 } from "../../../worker/backup-engine.mjs";
 import {
-  storageConfig,
   backupStorage,
   type BackupStorage,
 } from "../../../worker/backup-storage.mjs";
@@ -133,6 +134,10 @@ function fakeDb(): Db {
         async deleteMany(f: Document) {
           rows[name] = (rows[name] ?? []).filter((d) => !match(d, f));
         },
+        async deleteOne(f: Document) {
+          const index = (rows[name] ?? []).findIndex((d) => match(d, f));
+          if (index >= 0) rows[name]?.splice(index, 1);
+        },
       };
     },
   } as unknown as Db;
@@ -151,7 +156,6 @@ function memoryStorage() {
     remove: vi.fn(async (k) => {
       objects.delete(k);
     }),
-    downloadLink: async () => ({ url: "https://storage.example/download", expiresIn: 60 }),
   };
   return { storage, objects };
 }
@@ -184,10 +188,6 @@ beforeEach(() => {
 });
 function config() {
   vi.stubEnv("BACKUP_ENCRYPTION_KEY", key.toString("base64"));
-  vi.stubEnv("BACKUP_S3_ENDPOINT", "https://storage.example");
-  vi.stubEnv("BACKUP_S3_BUCKET", "backups-test");
-  vi.stubEnv("BACKUP_S3_ACCESS_KEY_ID", "testing-access");
-  vi.stubEnv("BACKUP_S3_SECRET_ACCESS_KEY", "testing-secret");
 }
 describe("encryption and credential-free snapshots", () => {
   it("encrypts backup data and preserves BSON identity/dates after decryption", () => {
@@ -206,18 +206,9 @@ describe("encryption and credential-free snapshots", () => {
     expect(() => decryptSnapshot(bad, key)).toThrow();
     expect(() => decryptSnapshot(bytes, randomBytes(32))).toThrow();
   });
-  it("rejects unconfigured encryption and unsafe storage endpoints", () => {
+  it("rejects unconfigured or malformed encryption keys", () => {
     expect(() => encryptionKey({})).toThrow();
     expect(() => encryptionKey({ BACKUP_ENCRYPTION_KEY: "abc" })).toThrow();
-    expect(() => storageConfig({})).toThrow();
-    expect(() =>
-      storageConfig({
-        BACKUP_S3_ENDPOINT: "http://host",
-        BACKUP_S3_BUCKET: "bucket",
-        BACKUP_S3_ACCESS_KEY_ID: "a",
-        BACKUP_S3_SECRET_ACCESS_KEY: "b",
-      }),
-    ).toThrow();
   });
   it("removes nested credentials, token strings and session material", () => {
     expect(
@@ -309,7 +300,7 @@ describe("database inspection and storage", () => {
     objects.set(`yonic-backups/${id}.ybk`, Buffer.from("corrupted"));
     await expect(previewRestore(db, String(id), storage, key)).rejects.toThrow("integrity");
   });
-  it("requires secure storage configuration before queuing backup work", async () => {
+  it("requires encryption before queuing backup work", async () => {
     await expect(
       databaseAction(db, owner, { action: "create", idempotencyKey: crypto.randomUUID() }),
     ).rejects.toMatchObject({ status: 503 });
@@ -323,9 +314,77 @@ describe("database inspection and storage", () => {
   });
   it("validates storage key paths for downloads", async () => {
     config();
-    await expect(backupStorage().downloadLink("../secrets")).rejects.toThrow(
-      "Invalid backup object",
+    await expect(backupStorage(db).get("../secrets")).rejects.toThrow(
+      "Invalid backup file",
     );
+  });
+  it("stores encrypted bytes in MongoDB without external calls or storage credentials", async () => {
+    config();
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const storage = backupStorage(db), id = new ObjectId();
+    await createStoredBackup(db, id, owner, "Manual", storage, key);
+    expect(rows["backup_files"]?.[0]?.["data"]).toBeInstanceOf(Binary);
+    expect(rows["backups"]?.[0]?.["storage_provider"]).toBe("MongoDB Atlas");
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(includedCollection("backup_files")).toBe(false);
+    const snapshot = await captureSnapshot(db);
+    expect(snapshot.collections.some(c => c.name === "backup_files")).toBe(false);
+    await storage.remove(`yonic-backups/${id}.ybk`);
+    await expect(storage.get(`yonic-backups/${id}.ybk`)).rejects.toThrow("not available");
+    fetchSpy.mockRestore();
+  });
+  it("rejects oversized MongoDB backup files without writing them", async () => {
+    await expect(backupStorage(db).put(`yonic-backups/${new ObjectId()}.ybk`, Buffer.alloc(12 * 1024 * 1024 + 33))).rejects.toThrow("safe limit");
+    expect(rows["backup_files"]).toHaveLength(0);
+  });
+  it("returns only validated encrypted download bytes with private attachment headers", async () => {
+    config();
+    const id = new ObjectId(), storage = backupStorage(db);
+    await createStoredBackup(db, id, owner, "Manual", storage, key);
+    const response = await databaseAction(db, owner, { action: "download", id: String(id) });
+    expect(response).toBeInstanceOf(Response);
+    if (!(response instanceof Response)) throw new Error("Missing binary response");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("content-disposition")).toContain("attachment;");
+    const bytes = Buffer.from(await response.arrayBuffer());
+    expect(decryptSnapshot(bytes, key).database).toBe("yonic");
+  });
+  it("refuses corrupted or missing downloads instead of producing an external link", async () => {
+    config();
+    const id = new ObjectId(), storage = backupStorage(db);
+    await createStoredBackup(db, id, owner, "Manual", storage, key);
+    const file = rows["backup_files"]?.[0];
+    if (!file) throw new Error("Missing file");
+    file["data"] = new Binary(Buffer.alloc(Number(file["bytes"])));
+    await expect(databaseAction(db, owner, { action: "download", id: String(id) })).rejects.toThrow("integrity");
+    rows["backup_files"] = [];
+    await expect(databaseAction(db, owner, { action: "download", id: String(id) })).rejects.toThrow("not available");
+  });
+  it("restores MongoDB snapshots without overwriting stored or safety backup bytes", async () => {
+    config();
+    rows["activity_logs"] = [];
+    const id = new ObjectId(), storage = backupStorage(db);
+    await createStoredBackup(db, id, owner, "Manual", storage, key);
+    const original = await storage.get(`yonic-backups/${id}.ybk`);
+    const wallet = rows["wallets"]?.[0];
+    if (wallet) wallet["balance"] = 90;
+    await restoreVerified(db, String(id), owner, new ObjectId(), storage, key);
+    expect(Number(rows["wallets"]?.[0]?.["balance"])).toBe(20);
+    expect(await storage.get(`yonic-backups/${id}.ybk`)).toEqual(original);
+    expect(rows["backup_files"]).toHaveLength(2);
+    expect(rows["backups"]?.some(b => b["kind"] === "Safety")).toBe(true);
+  });
+  it("normalizes stored legacy provider metadata but rejects external providers in new settings", () => {
+    expect(storedBackupSettings({ ...DEFAULT_BACKUP_SETTINGS, provider: "legacy" }).provider).toBe("MongoDB Atlas");
+    expect(() => validateSettings({ ...DEFAULT_BACKUP_SETTINGS, provider: "external" })).toThrow("Invalid backup settings");
+  });
+  it("runs the default worker storage against MongoDB only", async () => {
+    config();
+    const now = Date.now();
+    rows["backup_jobs"] = [{ _id: new ObjectId(), kind: "Backup", owner_id: owner, status: "Queued", attempts: 0, next_attempt_at: new Date(now), created_at: new Date(now) }];
+    await backupEngine(db, { workerId: "mongo-only", clock: () => now, notify: async () => ({}) }).tick();
+    expect(rows["backup_jobs"]?.[0]?.["status"]).toBe("Completed");
+    expect(rows["backup_files"]).toHaveLength(1);
   });
 });
 describe("schedules, recovery and safe restoration", () => {

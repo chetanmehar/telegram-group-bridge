@@ -2,6 +2,8 @@
 
 Date: 2026-12-10. Project: YONIC FORWARD PRO.
 
+Storage update after this audit: `MONGODB-BACKUP-REPORT.md` supersedes all external-storage/S3 prerequisites below. Current backups persist only in MongoDB; historical test results below remain unchanged.
+
 ## Acceptance statement
 
 Stages 1–5 of the agreed source audit, approved small fixes, regression checks and final report are complete. **Production/live acceptance is not complete.** MongoDB Atlas, Telegram account/bot operations, S3 backups/restores, payments and the deployed Koyeb worker were not exercised against real services. Passing tests below must not be read as live integration certification.

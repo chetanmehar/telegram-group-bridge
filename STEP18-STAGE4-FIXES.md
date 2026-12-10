@@ -2,6 +2,8 @@
 
 Date: 2026-12-10. This is a stage report, not final Step 18 acceptance.
 
+Historical storage prerequisites are superseded by `MONGODB-BACKUP-REPORT.md`; current backups use only MongoDB and no external storage credentials.
+
 ## Delivered without rebuilding Steps 1–17
 
 - Owner Dashboard uses the existing protected `/api/admin/stats` endpoint, now backed by `dashboard.server.ts`. Users, activity, acknowledged forwarding queue entries, verified payments, credited referral rewards and UTC daily chart readings come from MongoDB. Missing readings display unavailable placeholders, not sample counts. Worker readiness requires a recent running heartbeat; payment-provider readiness remains explicitly unverified.

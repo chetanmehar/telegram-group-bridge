@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Database,
@@ -119,7 +119,7 @@ function Settings({
           onChange={(e) => set({ ...s, timezone: e.target.value })}
         />
       </label>
-      <p>Storage Provider: S3-compatible</p>
+      <p>Storage Provider: MongoDB Atlas</p>
       <p>Encryption: AES-256-GCM · Required</p>
       <label className="flex justify-between gap-2">
         Backup Notifications
@@ -154,11 +154,24 @@ function DatabasePage() {
     [preview, setPreview] = useState<RestorePreview | null>(null),
     [link, setLink] = useState<{ url: string; until: number } | null>(null);
   const collection = data?.collections.find((c) => c.name === col) ?? data?.collections[0];
+  useEffect(() => {
+    if (!link) return;
+    const timer = setTimeout(() => setLink(null), Math.max(0, link.until - Date.now()));
+    return () => { clearTimeout(timer); URL.revokeObjectURL(link.url); };
+  }, [link]);
   async function action(body: Record<string, unknown>) {
     setBusy(true);
     setNotice("");
     setLink(null);
     try {
+      if (body["action"] === "download") {
+        const blob = await apiFetch<Blob>("/api/admin/database", {
+          method: "POST", headers: { accept: "application/octet-stream" }, body: JSON.stringify(body),
+        });
+        setLink({ url: URL.createObjectURL(blob), until: Date.now() + 60000 });
+        setNotice("Validated encrypted backup ready. Download within 60 seconds.");
+        return;
+      }
       const result = await apiFetch<Record<string, unknown>>("/api/admin/database", {
         method: "POST",
         body: JSON.stringify(body),
@@ -166,12 +179,6 @@ function DatabasePage() {
       if (body["action"] === "verify") {
         setPreview(result as unknown as RestorePreview);
         setNotice("Integrity verified. Review the restoration details.");
-      } else if (body["action"] === "download") {
-        setLink({
-          url: String(result["url"]),
-          until: Date.now() + Number(result["expiresIn"]) * 1000,
-        });
-        setNotice("Encrypted download link expires in 60 seconds.");
       } else {
         setNotice(`${String(result["status"] ?? "Saved")}.`);
         setSelected(null);
@@ -220,7 +227,7 @@ function DatabasePage() {
       {q.isPending && <p role="status">Checking database access…</p>}
       {data && !data.storageConfigured && (
         <p className="rounded-lg border border-gold/60 p-2 text-xs text-gold">
-          S3 storage and backup encryption are not configured. Backup actions are unavailable.
+          Backup encryption is not configured. Backup actions are unavailable.
         </p>
       )}
       {notice && (
@@ -230,7 +237,7 @@ function DatabasePage() {
       )}
       {link && Date.now() < link.until && (
         <Button asChild className="btn-glow">
-          <a href={link.url} rel="noreferrer" download>
+          <a href={link.url} rel="noreferrer" download="yonic-backup.ybk">
             <Download />
             Download Encrypted Backup
           </a>

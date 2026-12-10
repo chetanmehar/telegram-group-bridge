@@ -9,7 +9,7 @@ export const DEFAULT_BACKUP_SETTINGS = {
   retentionDays: 30,
   time: "02:00",
   timezone: "UTC",
-  provider: "S3-compatible",
+  provider: "MongoDB Atlas",
   encryption: true,
   notifications: true,
 };
@@ -19,6 +19,7 @@ const EXCLUDED = new Set([
   "login_attempts",
   "telegram_account_jobs",
   "backups",
+  "backup_files",
   "backup_settings",
   "backup_jobs",
   "restore_history",
@@ -89,7 +90,7 @@ export function validateSettings(v) {
     typeof s.enabled !== "boolean" ||
     typeof s.notifications !== "boolean" ||
     s.encryption !== true ||
-    s.provider !== "S3-compatible" ||
+    s.provider !== "MongoDB Atlas" ||
     !["Daily", "Weekly", "Monthly"].includes(s.frequency) ||
     !Number.isInteger(s.retentionDays) ||
     s.retentionDays < 7 ||
@@ -103,6 +104,10 @@ export function validateSettings(v) {
     throw new Error("Invalid timezone");
   }
   return Object.fromEntries(Object.keys(DEFAULT_BACKUP_SETTINGS).map((k) => [k, s[k]]));
+}
+// Normalize only stored provider metadata; incoming settings remain strictly validated.
+export function storedBackupSettings(v) {
+  return validateSettings({ ...v, provider: DEFAULT_BACKUP_SETTINGS.provider });
 }
 export function nextBackupAt(settings, now = new Date()) {
   const s = validateSettings(settings),

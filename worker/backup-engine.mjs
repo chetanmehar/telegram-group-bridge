@@ -1,7 +1,7 @@
 import { ObjectId, BSON } from "mongodb";
 import {
   DEFAULT_BACKUP_SETTINGS,
-  validateSettings,
+  storedBackupSettings,
   nextBackupAt,
   includedCollection,
   restorableCollection,
@@ -79,6 +79,7 @@ export async function createStoredBackup(db, id, actor, kind, storage, key) {
   decryptSnapshot(verify, key);
   const result = {
     object_key,
+    storage_provider: "MongoDB Atlas",
     sha256: checksum(bytes),
     bytes: bytes.length,
     database: db.databaseName,
@@ -192,7 +193,7 @@ export function backupEngine(
   {
     workerId,
     clock = () => Date.now(),
-    storageFactory = () => backupStorage(),
+    storageFactory = () => backupStorage(db),
     keyFactory = () => encryptionKey(),
     notify = safeAutoNotify,
     beforeRestore = async () => {},
@@ -230,7 +231,7 @@ export function backupEngine(
           .catch(() => {});
       }, 30000);
       const now = new Date(clock()),
-        settings = validateSettings(
+        settings = storedBackupSettings(
           (await db.collection("backup_settings").findOne({ key: "global" }))?.values ??
             DEFAULT_BACKUP_SETTINGS,
         );

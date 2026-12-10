@@ -87,6 +87,7 @@ export const indexSpecs: Record<string, { key: Record<string, 1 | -1 | "text">; 
   api_integrations: [{ key: { key: 1 }, unique: true }],
   webhooks: [{ key: { name: 1 } }],
   backups: [{ key: { created_at: -1 } }, { key: { status: 1, completed_at: -1 } }],
+  backup_files: [{ key: { updated_at: -1 } }],
   backup_jobs: [{ key: { dedupe_key: 1 }, unique: true }, { key: { status: 1, next_attempt_at: 1, lease_until: 1 } }],
   backup_settings: [{ key: { key: 1 }, unique: true }],
   backup_runtime: [{ key: { key: 1 }, unique: true }],
