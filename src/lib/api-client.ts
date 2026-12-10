@@ -33,6 +33,9 @@ async function ensureSession() {
 
 /** Calls an API route; on 401 signs in once with Telegram initData and retries. */
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  // Telegram shares one browser cookie jar across all accounts on a device, so a cookie left by
+  // another account would open their profile. Inside Telegram, always sign in as the current account first.
+  if (!token && telegramInitData()) await ensureSession();
   try { return (await raw(path, init)) as T; }
   catch (e) {
     if (!(e instanceof ApiError) || e.status !== 401) throw e;
