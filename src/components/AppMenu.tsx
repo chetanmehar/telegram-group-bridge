@@ -4,6 +4,7 @@ import { assetUrl, themeAttributes, useAppearance, useBrand, themeVariables } fr
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useMe } from "@/lib/api-client";
 import { Gift, Bell, Headphones, Wallet, Menu, X, Crown, Send, Home, Users, CalendarDays, Rocket, BarChart3, Settings, Layers, User, Infinity as Inf, CheckCircle2 } from "lucide-react";
 
 const ITEMS = [
@@ -23,6 +24,7 @@ export function AppMenu() {
   const plans = usePlans();
   const limits = effectiveLimits(settings, plans.find(p => p.id === "pro") ?? { accounts: settings.maxAccounts, groups: settings.maxGroups, daily: settings.dailyForwards });
   const [open, setOpen] = useState(false);
+  const isOwner = useMe().data?.isOwner === true;
   return (
     <>
       <button aria-label="Menu" onClick={() => setOpen(true)} className="glass grid size-11 shrink-0 place-items-center rounded-full"><Menu className="size-5" /></button>
@@ -35,7 +37,7 @@ export function AppMenu() {
               <button aria-label="Close menu" onClick={() => setOpen(false)}><X className="size-5" /></button>
             </div>
             <nav className="space-y-2">
-              {ITEMS.filter(item => { const feature = routeFeatures[item.to]; return (!feature || settings.features[feature]) && (item.to !== "/notifications" || settings.systemNotifications); }).map(({ to, l, I }) => (
+              {ITEMS.filter(item => { const feature = routeFeatures[item.to]; if (item.to === "/admin" && !isOwner) return false; return (!feature || settings.features[feature]) && (item.to !== "/notifications" || settings.systemNotifications); }).map(({ to, l, I }) => (
                 <Link key={to} to={to} onClick={() => setOpen(false)} activeOptions={{ exact: true }}
                   className="glass flex items-center gap-3 rounded-xl px-3 py-3 text-sm" activeProps={{ className: "btn-glow" }}>
                   <I className="size-5" />{l}
