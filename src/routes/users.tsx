@@ -22,9 +22,9 @@ const searchSchema = z.object({ q: z.string().max(100).catch(""), tab: z.enum(["
 export const Route = createFileRoute("/users")({
   validateSearch: (input: Record<string, unknown>): { q?: string; tab?: Tab; plan?: "All" | typeof planCodes[number] } => searchSchema.parse(input),
   head: () => ({ meta: [
-    { title: "User Management & Permissions — Yonic Forward Pro" },
+    { title: "User Management — Yonic Forward Pro" },
     { name: "description", content: "Yonic Forward Pro admin user management preview, profiles, wallet adjustments and security actions." },
-    { property: "og:title", content: "User Management & Permissions — Yonic Forward Pro" },
+    { property: "og:title", content: "User Management — Yonic Forward Pro" },
     { property: "og:description", content: "Admin user profiles, subscription controls and activity." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
@@ -140,7 +140,7 @@ function UsersPage() {
       <nav className="space-y-2">{nav.map(({ to, label, icon: Icon }) => <Button key={to} asChild variant="outline" className={`w-full justify-start px-2 text-xs ${to === "/users" ? "btn-glow" : "glass"}`}><Link to={to}><Icon/>{label}</Link></Button>)}</nav>
     </aside>
     <div className="mx-auto w-full min-w-0 max-w-[1500px] space-y-4 p-3 md:p-5">
-      <header className="flex flex-wrap items-center gap-3"><div className="lg:hidden"><AppMenu/></div><ShieldCheck className="hidden size-9 shrink-0 text-primary sm:block"/><div className="min-w-0 flex-1"><h1 className="text-xl font-black italic md:text-2xl">User Management & Permissions</h1><p className="mt-1 text-xs text-muted-foreground">Yonic Forward Pro · Admin Panel</p></div><span className={`rounded-md border px-2 py-1 text-xs font-bold ${list.isSuccess ? "border-success text-success" : "border-gold text-gold"}`}>{list.isSuccess ? "LIVE DATABASE" : list.isLoading ? "CONNECTING…" : "NOT CONNECTED"}</span></header>
+      <header className="flex flex-wrap items-center gap-3"><div className="lg:hidden"><AppMenu/></div><ShieldCheck className="hidden size-9 shrink-0 text-primary sm:block"/><div className="min-w-0 flex-1"><h1 className="text-xl font-black italic md:text-2xl">User Management</h1><p className="mt-1 text-xs text-muted-foreground">Yonic Forward Pro · Admin Panel</p></div><span className={`rounded-md border px-2 py-1 text-xs font-bold ${list.isSuccess ? "border-success text-success" : "border-gold text-gold"}`}>{list.isSuccess ? "LIVE DATABASE" : list.isLoading ? "CONNECTING…" : "NOT CONNECTED"}</span></header>
       {list.isError && <p role="alert" className="rounded-md border border-destructive/60 bg-card p-3 text-sm text-destructive">Users could not load: {errText(list.error)}</p>}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">{[
         { label: "Total Users", value: stats?.total, icon: Users, style: "stat-blue" }, { label: "Active Users", value: stats?.active, icon: UserRound, style: "stat-green" },
