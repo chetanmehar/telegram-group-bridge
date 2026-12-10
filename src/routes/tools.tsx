@@ -75,7 +75,8 @@ function ToolsPage() {
               <Pick I={Layers} l="Threads" v={s.threads} o={["10 Threads", "25 Threads", "50 Threads"]} on={(v) => set("threads", v)} c={sel} />
               <Pick I={Clock} l="Delay" v={s.delay} o={["1 Second", "2 Seconds", "5 Seconds"]} on={(v) => set("delay", v)} c={sel} />
               <Pick I={Languages} l="Language" v={s.lang} o={["English", "हिंदी"]} on={(v) => set("lang", v)} c={sel} />
-              <label className="flex items-center gap-1"><Type className="size-4 shrink-0" /><input disabled aria-label="Default Caption" value={s.caption} onChange={(e) => set("caption", e.target.value)} className="w-full rounded-lg border border-border bg-input px-1.5 py-1 text-[10px]" /></label>
+              {/* Telegram adds an inline caret style to disabled inputs before hydration. */}
+              <label className="flex items-center gap-1"><Type className="size-4 shrink-0" /><input disabled suppressHydrationWarning aria-label="Default Caption" value={s.caption} onChange={(e) => set("caption", e.target.value)} className="w-full rounded-lg border border-border bg-input px-1.5 py-1 text-[10px]" /></label>
             </div>
           </div>
         </section>

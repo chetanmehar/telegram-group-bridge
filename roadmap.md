@@ -3,7 +3,8 @@
 - [x] Stages 1–3: functionality, security/database and worker source audits.
 - [x] Stage 4: real Dashboard/Analytics/Profile reads, honest Tools controls, generic-write restrictions, notification batch/result fencing and restore drain fixes; tests, browser checks and Git.
 - [ ] Shared notification gates and shared Telegram cooldown: deferred by Owner (small fixes only); require separate estimate/approval.
-- [ ] Stage 5: final integration audit report and full-system verification after approved fixes.
+- [x] Stage 5: final report, 567 app + 70 worker tests, typecheck/build, 14 real signed-out phone/desktop screen checks and 25 API rejection checks; narrow Telegram attribute compatibility fixes.
+- [ ] Live API & Integrations manager: existing non-secret preview only; awaits separate Owner scope/approval.
 - [ ] Live acceptance for Steps 1–17: requires MongoDB Atlas, Telegram, account credentials, private S3/encryption settings and deployed single Koyeb worker; Owner db-init required. Backup snapshot cap remains 12 MiB.
 
 Steps 1–17 remain intact. No Step 19 work.

@@ -110,7 +110,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // Telegram's SDK intentionally adds viewport CSS variables before hydration.
+    // Only the document element permits this external attribute difference.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
         <script src="https://telegram.org/js/telegram-web-app.js" />
