@@ -31,8 +31,8 @@ use the editor.
 
 - Admin UI at `/users` uses labeled, in-memory demo records; presentation role drafts never authorize real operations because authenticated server-side roles are not connected.
 - Validate admin demo edits and imported records with `src/lib/admin-demo.ts`; prepare Excel blobs before showing the download action to preserve browser user activation.
-- User profile previews use in-memory edits and scoped theme tokens; security and login actions remain explicitly unavailable until authenticated services exist, so presentation controls never imply real account protection.
-- Owner Notifications and Mini App share validated in-memory notification-store templates, targeted previews, pin/read state and settings; push/scheduled/automatic alerts never claim delivery without connected authenticated services, and historical preview messages retain their snapshots.
+- Profile reads useMe/activity APIs; unsupported edits remain unavailable. Why: identity and money require authenticated records.
+- Notification expansion/submission serialize on the parent; outcomes require sending leases. Why: fence controls and stale results.
 - Referral previews keep commission calculations in a tested browser-safe module; sample rewards never credit wallets, redeem bonuses or fund subscriptions without connected services.
 - Admin and Mini App referral previews share referral-store settings; prospective rates and bonuses update immediately while recorded earnings retain their original amounts, and sample approvals never credit money.
 - Owner Admin Panel lives at /admin with its own sidebar; sections without a page yet show a 'coming next' notice instead of fake controls.
@@ -49,6 +49,8 @@ use the editor.
 - Logs & Reports reads real collections through logs.server.ts SPECS (activity_logs, forwarding_logs, broadcasts, task_execution_logs as scheduler log, task_retries, security_logs, system_error_logs, system_logs, transactions) via Owner-only /api/admin/logs{,/summary,/export}; every row passes sanitize() and CSV cells are formula-escaped. Worker log writes are best-effort with unique dedupe_key; retention purge runs hourly in worker/logs-retention.mjs and never touches money/queue collections. Why: no fabricated stats, no credential leaks, logging must never block forwarding.
 - Database & Backup uses Owner-only MongoDB APIs and the existing worker with encrypted S3 snapshots; bounded transactional restores require confirmation, unchanged collection metadata, maintenance and a verified safety backup, preserving audit/security controls and omitting credentials. Why: fail closed rather than partially overwrite production.
 - Integrations preview edits non-secret config only; API keys remain server secrets. Why: never expose credentials in browsers.
+- Dashboard/Analytics read Mongo/scoped APIs; Tools is informational; Support/Content reject generic writes. Why: no fake data or bypasses.
+- Worker lifecycle tracks tasks in finally and drains account jobs for restore. Why: no stale markers or authorization races.
 - Backend lives in TanStack server routes under src/routes/api (Koyeb wraps them in Express); shared logic in src/lib/backend. Errors go through `api()` in http.server.ts for consistent JSON.
 - MongoDB uses the official driver with one client per request (Workers can't reuse sockets across requests); never cache data in server memory.
 - Owner status is recomputed from OWNER_TELEGRAM_ID on every request; sessions are HMAC-signed from verified Telegram initData only. Never store or trust an owner role.

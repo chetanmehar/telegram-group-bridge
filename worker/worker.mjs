@@ -7,6 +7,7 @@ import { broadcastEngine, telegramBroadcastSender } from './broadcast-engine.mjs
 import { notificationEngine, telegramNotificationSender } from './notification-engine.mjs';
 import { schedulerEngine } from './scheduler-engine.mjs';
 import { purgeLogs } from './logs-retention.mjs';
+import { withTrackedTask, drainWorker } from './lifecycle.mjs';
 import { backupEngine } from './backup-engine.mjs';
 const MONGO_URI=process.env.MONGO_URI,BOT_TOKEN=process.env.TELEGRAM_BOT_TOKEN;
 const tick=Math.max(1000,Number(process.env.WORKER_TICK_MS??5000));
@@ -27,7 +28,7 @@ let notifyBusy=false,notifyBeat=0;
 const notifyTimer=setInterval(()=>{if(notifyBusy||stopping||restorePaused)return;notifyBusy=true;void appGates().then(async g=>{if(g.notifications)await notifications.tick();if(Date.now()-notifyBeat>15000){notifyBeat=Date.now();await notifications.heartbeat();}}).catch(async()=>{await db.collection('notification_logs').insertOne({event:'worker_error',message:'Notification operation failed; leases will be recovered',created_at:new Date()}).catch(()=>{});}).finally(()=>{notifyBusy=false;});},1200);
 let schedBusy=false,schedBeat=0;const scheduler=schedulerEngine(db,{workerId,stopping:()=>stopping||restorePaused});
 const schedTimer=setInterval(()=>{if(schedBusy||stopping||restorePaused)return;schedBusy=true;void appGates().then(g=>g.restoring?undefined:scheduler.tick()).then(async()=>{if(Date.now()-schedBeat>15000){schedBeat=Date.now();await scheduler.heartbeat();}}).catch(async()=>{await db.collection('system_logs').insertOne({level:'error',source:'scheduler-worker',message:'Scheduler operation failed; leases will be recovered',createdAt:new Date()}).catch(()=>{});}).finally(()=>{schedBusy=false;});},2000);
-const backups=backupEngine(db,{workerId,beforeRestore:async()=>{restorePaused=true;const until=Date.now()+120000;while(broadcastBusy||tickBusy||notifyBusy||schedBusy||purgeBusy||currentTask){if(Date.now()>until)throw new Error('Delivery queues did not drain; restore aborted');await sleep(100);}},afterRestore:async()=>{restorePaused=false;}});let backupBusy=false;const backupTimer=setInterval(()=>{if(backupBusy||stopping)return;backupBusy=true;void backups.tick().catch(()=>{}).finally(()=>{backupBusy=false;});},10000);
+const backups=backupEngine(db,{workerId,beforeRestore:async()=>{restorePaused=true;await drainWorker(()=>broadcastBusy||tickBusy||notifyBusy||schedBusy||purgeBusy||!!currentTask||accounts.isBusy());},afterRestore:async()=>{restorePaused=false;}});let backupBusy=false;const backupTimer=setInterval(()=>{if(backupBusy||stopping)return;backupBusy=true;void backups.tick().catch(()=>{}).finally(()=>{backupBusy=false;});},10000);
 let purgeBusy=false;const purgeTimer=setInterval(()=>{if(purgeBusy||stopping||restorePaused)return;purgeBusy=true;void purgeLogs(db).catch(()=>{}).finally(()=>{purgeBusy=false;});},3600000);
 let healthBusy=false;const healthTimer=setInterval(()=>{if(healthBusy||stopping||restorePaused)return;healthBusy=true;const began=Date.now();void db.command({ping:1}).then(()=>db.collection('worker_health').updateOne({_id:'database'},{$set:{kind:'database',status:'connected',response_ms:Date.now()-began,lastSeenAt:new Date()}},{upsert:true})).catch(()=>db.collection('system_logs').insertOne({level:'error',source:'database',message:'Database connectivity check failed',createdAt:new Date()}).catch(()=>{})).finally(()=>{healthBusy=false;});},60000);
 let tickBusy=false;
@@ -39,7 +40,7 @@ for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>{stopping=true;})
 try {
  await heartbeat();
  while(!stopping){
-  try{await engine.recover();if(!(await appGates()).forwarding){await sleep(tick);continue;}const task=await engine.claimTask();if(task){currentTask=String(task._id);await engine.process(task);currentTask=null;}else await sleep(tick);}
+  try{await engine.recover();if(!(await appGates()).forwarding){await sleep(tick);continue;}const task=await engine.claimTask();if(task){await withTrackedTask(String(task._id),value=>{currentTask=value;},()=>engine.process(task));}else await sleep(tick);}
   catch{await db.collection('system_logs').insertOne({level:'error',source:'worker',message:'Forwarding worker operation failed; pending claims will be recovered',createdAt:new Date()}).catch(()=>{});await sleep(tick);}
  }
 }finally{clearInterval(healthTimer);clearInterval(backupTimer);clearInterval(purgeTimer);clearInterval(timer);clearInterval(broadcastTimer);clearInterval(notifyTimer);clearInterval(schedTimer);while(healthBusy||backupBusy||broadcastBusy||tickBusy||notifyBusy||schedBusy)await sleep(100);await notifications.heartbeat('stopped').catch(()=>{});await scheduler.heartbeat('stopped').catch(()=>{});await broadcasts.heartbeat('stopped').catch(()=>{});await heartbeat('stopping').catch(()=>{});await accounts.close();await heartbeat('stopped').catch(()=>{});await client.close();}

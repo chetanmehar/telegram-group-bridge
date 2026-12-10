@@ -18,14 +18,14 @@ function apply(d: Row, u: Row) {
   for (const [k, v] of Object.entries(u.$inc ?? {})) d[k] = (d[k] ?? 0) + (v as number);
   for (const k of Object.keys(u.$unset ?? {})) delete d[k];
 }
-function fakeDb(rows: Record<string, Row[]>) {
+function fakeDb(rows: Record<string, Row[]>, afterRead?: (name: string) => void) {
   const match = (d: Row, f: Row) => new Query(f).test(d);
   const dup = (name: string, d: Row) => (UNIQUE[name] ?? []).some(keys => keys.every(k => d[k] != null) && rows[name]!.some(o => keys.every(k => String(o[k]) === String(d[k]))));
-  const db = { collection(name: string) {
+  const db = { client: { startSession: () => ({ withTransaction: async (fn: () => unknown) => fn(), endSession: async () => {} }) }, collection(name: string) {
     rows[name] ??= []; const data = rows[name]!;
     return {
       findOne: async (f: Row = {}) => { const d = data.find(x => match(x, f)); return d ? { ...d } : null; },
-      find(f: Row = {}) { let out = data.filter(x => match(x, f)); const c = { sort(o: Row) { const [k, v] = Object.entries(o)[0]!; out.sort((a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * (v as number)); return c; }, limit(n: number) { out = out.slice(0, n); return c; }, toArray: async () => out.map(x => ({ ...x })) }; return c; },
+      find(f: Row = {}) { let out = data.filter(x => match(x, f)); const c = { sort(o: Row) { const [k, v] = Object.entries(o)[0]!; out.sort((a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * (v as number)); return c; }, limit(n: number) { out = out.slice(0, n); return c; }, toArray: async () => { afterRead?.(name); return out.map(x => ({ ...x })); } }; return c; },
       countDocuments: async (f: Row = {}) => data.filter(x => match(x, f)).length,
       distinct: async (k: string, f: Row = {}) => [...new Set(data.filter(x => match(x, f)).map(x => x[k]))],
       aggregate: (p: Row[]) => ({ toArray: async () => new Aggregator(p).run(data) }),
@@ -186,6 +186,40 @@ describe("worker delivery", () => {
     const unknown = q.filter(j => j.status === "unknown"); expect(unknown).toHaveLength(1);
     time += 5000; await e.sendOne(); time += 5000; await e.sendOne();
     expect(sends).toBe(q.length); expect(unknown[0]!.attempts).toBe(1); expect(unknown[0]!.status).toBe("unknown");
+  });
+  it("expands the next full batch on the next tick without waiting for lease expiry", async () => {
+    rows['users'] = Array.from({length: 501}, (_, i) => user(i+1));
+    const e = engine(); await e.expand();
+    expect(rows['notification_recipients']).toHaveLength(500);
+    expect(rows['notifications']![0]!.status).toBe('Queued');
+    await e.expand(); expect(rows['notification_recipients']).toHaveLength(501);
+    expect(rows['notifications']![0]!.status).toBe('Sent');
+  });
+  it("a paused parent blocks a previously claimed Telegram copy", async () => {
+    rows['notifications']![0]!.channel = 'Both'; rows['notifications']![0]!.notification_type = 'General';
+    const e = engine(); await e.expand(); rows['notifications']![0]!.status='Paused'; await e.sendOne();
+    expect(sends).toBe(0); expect(rows['notification_queue']![0]!.status).toBe('pending');
+  });
+  it("cancellation between audience lookup and expansion commits no recipients", async () => {
+    const db = fakeDb(rows, name => { if(name==='users') rows['notifications']![0]!.status='Cancelled'; });
+    const e = notificationEngine(db,{workerId:'w',clock:()=>time,send:async()=>{sends++;return {ok:true,result:{message_id:1}};}});
+    await e.expand();expect(rows['notification_recipients']??[]).toHaveLength(0);expect(rows['notifications']![0]!.status).toBe('Cancelled');
+  });
+  it("a cancelled parent cancels unsent copies instead of sending", async () => {
+    rows['notifications']![0]!.channel = 'Both'; rows['notifications']![0]!.notification_type = 'General';
+    const e = engine();await e.expand();rows['notifications']![0]!.status='Cancelled';await e.sendOne();
+    expect(sends).toBe(0);expect(rows['notification_queue']!.filter(j=>j.status==='cancelled')).toHaveLength(1);
+  });
+  it("late acknowledgement cannot overwrite an interrupted unknown send", async () => {
+    rows['notifications']![0]!.channel = 'Both'; rows['notifications']![0]!.notification_type = 'General';
+    let affected: Row;
+    const e = notificationEngine(fakeDb(rows), {workerId:'w',clock:()=>time,send:async()=>{
+      const j=rows['notification_queue']!.find(j=>j.status==='sending')!; affected=j; j.status='unknown'; delete j.lease_owner;
+      rows['notification_recipients']!.find(r=>String(r._id)===j.recipient_id)!.telegram_status='unknown';
+      return {ok:true,result:{message_id:99}};
+    }});
+    await e.expand();await e.sendOne();expect(affected).toBeDefined(); expect(affected.status).toBe('unknown');
+    expect(rows['notification_recipients']!.find(r=>String(r._id)===affected.recipient_id)!.telegram_status).toBe('unknown');
   });
   it("paused queue jobs are not sent", async () => {
     rows["notifications"]![0]!.channel = "Both"; rows["notifications"]![0]!.notification_type = "General";

@@ -141,7 +141,7 @@ async function runJob(db, job, workerId, controller = new AbortController()) {
 export function accountJobRunner(db, workerId) {
   const active = new Set();
   const controllers = new Set();
-  return { async tick() {
+  return { isBusy: () => active.size > 0, async tick() {
     if (!process.env.TELEGRAM_API_ID || !process.env.TELEGRAM_API_HASH || !process.env.ACCOUNT_SESSION_KEY) return;
     // A crashed QR flow is not resumed using a guessed status. It must be explicitly restarted.
     await db.collection('telegram_account_jobs').updateMany({ status: { $in: ['running', 'qr', 'password_required'] }, expires_at: { $lte: new Date() } }, { $set: { status: 'failed', error: 'Authorization request expired; reconnect' }, $unset: { qr_url: '', encrypted_challenge: '' } });

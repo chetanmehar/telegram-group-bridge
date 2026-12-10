@@ -134,7 +134,7 @@ export async function notificationAction(db: Db, actor: number, id: string, body
     if (cur["send_mode"] === "schedule" && runAt.getTime() <= now.getTime()) throw new HttpError(400, "The scheduled time has passed; edit the schedule first");
     await set(["Draft"], { status: cur["send_mode"] === "schedule" ? "Scheduled" : "Queued", next_run_at: runAt });
   }
-  if (a.action === "pause") { await set(["Queued", "Scheduled", "Running"], { status: "Paused" }); await db.collection(N).updateOne({ _id }, { $unset: { lock_owner: "", locked_until: "" } }); await db.collection(Q).updateMany({ notification_id: id, status: { $in: ["pending", "retry"] } }, { $set: { paused: true } }); }
+  if (a.action === "pause") { await set(["Queued", "Scheduled", "Running"], { status: "Paused" }); await db.collection(N).updateOne({ _id }, { $unset: { lock_owner: "", locked_until: "" } }); await db.collection(Q).updateMany({ notification_id: id, status: { $in: ["pending", "retry", "claimed"] } }, { $set: { paused: true } }); }
   if (a.action === "resume") { const next = cur["next_run_at"] as Date | null; await set(["Paused"], { status: next && next.getTime() > now.getTime() ? "Scheduled" : "Queued", pause_reason: "" }); await db.collection(Q).updateMany({ notification_id: id }, { $unset: { paused: "" } }); }
   if (a.action === "cancel") { await set(["Draft", "Queued", "Scheduled", "Running", "Paused"], { status: "Cancelled" }); await db.collection(N).updateOne({ _id }, { $unset: { lock_owner: "", locked_until: "" } }); await db.collection(Q).updateMany({ notification_id: id, status: { $in: ["pending", "retry", "claimed"] } }, { $set: { status: "cancelled", updated_at: now } }); }
   if (a.action === "retry") {

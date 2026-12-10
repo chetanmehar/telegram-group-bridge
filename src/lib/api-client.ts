@@ -42,7 +42,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 }
 
 export type MeResponse = {
-  user: { telegram_id: number; username: string | null; first_name: string | null; account_status: string; subscription_id: string; subscription_expires_at: string | null;
+  user: { registration_date?: string | null; subscription_name?: string | null; connected_accounts?: number; joined_groups?: number; forwarding_used?: number; telegram_id: number; username: string | null; first_name: string | null; account_status: string; subscription_id: string; subscription_expires_at: string | null;
     forwarding_limits: { daily: number; groups: number; speed: number }; wallet_balance: number };
   access: { ok: true } | { ok: false; reason: "banned" | "inactive" | "missing" };
   wallet: { balance: number; held: number }; isOwner: boolean;
