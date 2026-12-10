@@ -1,8 +1,10 @@
 # Web service (Owner Admin Panel + User Mini App + /api). Koyeb: builder = Dockerfile.
 FROM node:22-slim AS build
 WORKDIR /app
-COPY package.json package-lock.json* bun.lock* ./
-RUN npm install --no-audit --no-fund
+# Install with bun from the committed bun.lock (npm install crashes on this dependency tree).
+RUN npm install -g bun@1.3.3 --no-audit --no-fund
+COPY package.json bun.lock bunfig.toml ./
+RUN bun install --frozen-lockfile
 COPY . .
 RUN npm run build:koyeb
 
