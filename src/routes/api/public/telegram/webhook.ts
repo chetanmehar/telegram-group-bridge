@@ -52,6 +52,17 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
             { $set: { botContactAllowed: contact.allowed, botBlocked: !contact.allowed, bot_contact_update_id: contact.updateId,
               ...(contact.from ? { bot_contact_verified_at: now, bot_contact_chat_id: contact.telegramId } : {}), updated_at: now } });
         }
+        // Reply to /start in private chat with a button that opens the Mini App.
+        const text = u.message?.text ?? "";
+        const fromId = u.message?.from?.id;
+        if (fromId && /^\/start(@\w+)?(\s|$)/i.test(text)) {
+          const host = request.headers.get("x-forwarded-host") ?? new URL(request.url).host;
+          const appUrl = process.env["PUBLIC_APP_URL"] || `https://${host}/`;
+          try {
+            await telegramApi("sendMessage", { chat_id: fromId, text: "Welcome to Yonic Forward Pro! Tap the button below to open the app.",
+              reply_markup: { inline_keyboard: [[{ text: "Open App", web_app: { url: appUrl } }]] } });
+          } catch (e) { console.error("Welcome reply failed:", e instanceof Error ? e.message : e); }
+        }
         const sp = u.message?.successful_payment;
         if (sp) {
           const id = asObjectId(sp.invoice_payload);
