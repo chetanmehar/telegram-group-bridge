@@ -9,7 +9,31 @@ export const binding = a => `account:${a.user_id}:${a.telegram_user_id}`;
 export const authFailure = e => /AUTH_KEY_UNREGISTERED|AUTH_KEY_INVALID|AUTH_KEY_DUPLICATED|SESSION_REVOKED|SESSION_EXPIRED|USER_DEACTIVATED/.test(e?.errorMessage ?? e?.message ?? '');
 // The SDK counts total attempts, not retries: 1 sends once, 0 would send nothing.
 export const mtprotoOptions = { connectionRetries: 2, requestRetries: 1, floodSleepThreshold: 0, autoReconnect: false };
-export const safeError = e => authFailure(e) ? 'Telegram session is expired or revoked' : e?.seconds ? `Telegram FloodWait: ${e.seconds} seconds` : /PASSWORD_HASH_INVALID/.test(e?.errorMessage ?? '') ? 'Incorrect Telegram two-step verification password' : /PHONE_CODE_(INVALID|EMPTY)/.test(e?.errorMessage ?? '') ? 'Incorrect Telegram login code' : /PHONE_CODE_EXPIRED/.test(e?.errorMessage ?? '') ? 'Telegram login code expired; try again' : /PHONE_NUMBER_(INVALID|BANNED|UNOCCUPIED)/.test(e?.errorMessage ?? '') ? 'Telegram did not accept this phone number' : 'Telegram account operation failed; retry or reconnect';
+const code = e => String(e?.errorMessage ?? e?.message ?? '');
+// Known, non-secret causes are shown to the user; anything else stays generic.
+const KNOWN = [
+  [/^API_ID_(INVALID|PUBLISHED_FLOOD)$/, 'Telegram rejected TELEGRAM_API_ID / TELEGRAM_API_HASH on the Worker; copy both again from my.telegram.org'],
+  [/^SESSION_KEY_MISMATCH$/, 'Worker ACCOUNT_SESSION_KEY does not match the Web Service; set the exact same value on both and redeploy'],
+  [/ACCOUNT_SESSION_KEY must encode exactly 32 bytes/, 'Worker ACCOUNT_SESSION_KEY is not a valid 32-byte base64 key'],
+  [/^MTProto authorization credentials missing$/, 'Worker is missing TELEGRAM_API_ID, TELEGRAM_API_HASH or ACCOUNT_SESSION_KEY'],
+  [/^TELEGRAM_CONNECT_FAILED$/, 'Worker could not connect to Telegram servers; try again in a minute'],
+  [/^PHONE_NUMBER_FLOOD$|^PHONE_PASSWORD_FLOOD$/, 'Telegram blocked new login attempts for now; wait and try later'],
+  [/^PHONE_NUMBER_(INVALID|BANNED|UNOCCUPIED)$/, 'Telegram did not accept this phone number; use full number with country code, e.g. +91...'],
+  [/^PHONE_CODE_(INVALID|EMPTY)$/, 'Incorrect Telegram login code'],
+  [/^PHONE_CODE_EXPIRED$/, 'Telegram login code expired; try again'],
+  [/^PASSWORD_HASH_INVALID$/, 'Incorrect Telegram two-step verification password'],
+  [/^AUTH_TOKEN_(EXPIRED|INVALID)$/, 'QR code expired; tap Add via QR again'],
+  [/^AUTH_USER_CANCEL$|^Authorization expired$/, 'Login timed out; start again'],
+  [/^Account owner unavailable$|^Account authorization is no longer valid$/, 'Your Mini App account is not active; open the Mini App again and retry'],
+  [/^Account already connected$|^Reconnect must use the original Telegram account$|^Telegram identity already connected to another account record$/, null],
+];
+export const safeError = e => {
+  if (authFailure(e)) return 'Telegram session is expired or revoked';
+  if (e?.seconds) return `Telegram FloodWait: ${e.seconds} seconds`;
+  const c = code(e);
+  for (const [re, msg] of KNOWN) if (re.test(c)) return msg ?? c;
+  return 'Telegram account operation failed; retry or reconnect';
+};
 export function authorizedAccount(a, userId, now = Date.now()) {
   return a && !a.removed_at && a.enabled === true && a.owner_enabled !== false && a.forwarding_enabled === true && a.owner_forwarding_enabled !== false && a.account_status === 'active' && a.connection_status === 'connected' &&
     (a.user_id === userId || (a.assigned_user_id === userId && a.authorized_user_ids?.includes(userId))) && new Date(a.last_checked_at).getTime() > now - 900000;
@@ -23,7 +47,8 @@ async function open(session = '') {
   const { apiId, apiHash } = settings();
   const client = new TelegramClient(new StringSession(session), apiId, apiHash, mtprotoOptions);
   client.setLogLevel('none');
-  await client.connect();
+  try { await client.connect(); }
+  catch (e) { console.error('[accounts] Telegram connect failed:', code(e).slice(0, 200)); await client.disconnect().catch(() => {}); throw new Error('TELEGRAM_CONNECT_FAILED'); }
   const invoke = client.invoke.bind(client);
   client.invoke = (request, dcId, options = {}) => invoke(request, dcId, { timeout: 30000, maxRetryCount: 0, ...options });
   return client;
@@ -58,7 +83,7 @@ export async function releaseAccount(db, id, owner) {
 }
 async function runJob(db, job, workerId, controller = new AbortController(), deps = {}) {
   const accounts = db.collection('telegram_accounts'), jobs = db.collection('telegram_account_jobs');
-  let client, newlyAuthorized = false, saved = false;
+  let client, newlyAuthorized = false, saved = false, authError;
   const lease = `${workerId}:job:${job._id}`;
   const timeout = setTimeout(() => controller.abort(), Math.max(1, new Date(job.expires_at).getTime() - Date.now()));
   const account = await leaseAccount(db, job.account_id, lease, 5 * 60000);
@@ -71,8 +96,12 @@ async function runJob(db, job, workerId, controller = new AbortController(), dep
     if (!actor || (!isOwner && job.actor_id !== account.user_id && !(job.action === 'refresh' && account.assigned_user_id === job.actor_id && account.authorized_user_ids?.includes(job.actor_id)))) throw new Error('Account authorization is no longer valid');
     if (job.action === 'connect') {
       if (account.connection_status === 'connected') throw new Error('Account already connected');
-      client = await (deps.open ?? open)();
       const { apiId, apiHash, key } = settings();
+      if (job.key_check) {
+        const ok = await decryptSession(job.key_check, key, `check:${job._id}`).catch(e => { if (/32 bytes/.test(code(e))) throw e; return null; });
+        if (ok !== 'ok') throw new Error('SESSION_KEY_MISMATCH');
+      }
+      client = await (deps.open ?? open)();
       // Waits for a value the user submits through the web API (encrypted per job and purpose).
       const awaitChallenge = async (status, purpose) => {
         await jobs.updateOne({ _id: job._id }, { $set: { status }, $unset: { qr_url: '', encrypted_challenge: '' } });
@@ -89,7 +118,7 @@ async function runJob(db, job, workerId, controller = new AbortController(), dep
           phoneNumber: await decryptSession(job.encrypted_phone, key, `phone:${job._id}`),
           phoneCode: async () => awaitChallenge('code_required', 'code'),
           password,
-          onError: async () => true,
+          onError: async e => { authError = e; return true; },
         })
         : await client.signInUserWithQrCode({ apiId, apiHash }, {
         abortSignal: controller.signal,
@@ -97,7 +126,7 @@ async function runJob(db, job, workerId, controller = new AbortController(), dep
           await jobs.updateOne({ _id: job._id, status: { $in: ['running', 'qr'] } }, { $set: { status: 'qr', qr_url: `tg://login?token=${token.toString('base64url')}`, qr_expires_at: new Date(expires * 1000) } });
         },
         password,
-        onError: async () => true,
+        onError: async e => { authError = e; return true; },
       });
       newlyAuthorized = true;
       if (!me || me.bot || !Number.isSafeInteger(Number(me.id))) throw new Error('Invalid Telegram user identity');
@@ -137,7 +166,9 @@ async function runJob(db, job, workerId, controller = new AbortController(), dep
     }
     await jobs.updateOne({ _id: job._id }, { $set: { status: 'completed' }, $unset: { qr_url: '', encrypted_challenge: '', encrypted_phone: '' } });
     await activity(db, job, `${job.action}:completed`);
-  } catch (error) {
+  } catch (caught) {
+    const error = caught?.message === 'AUTH_USER_CANCEL' && authError && !controller.signal.aborted ? authError : caught;
+    console.error(`[accounts] job ${job._id} (${job.action}/${job.method ?? 'qr'}) failed: ${code(error).slice(0, 200)}`);
     if (newlyAuthorized && !saved && client) await client.invoke(new Api.auth.LogOut()).catch(() => {});
     await failAccount(db, account, error);
     await accounts.updateOne({ _id: account._id }, { $set: { last_error: safeError(error), updated_at: new Date(), ...(error.seconds ? { next_available_at: new Date(Date.now() + error.seconds * 1000) } : {}) } });

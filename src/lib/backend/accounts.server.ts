@@ -93,6 +93,8 @@ export async function actOnAccount(db: Db, actor: Actor, id: string, input: unkn
   const jobOid = new ObjectId();
   const phoneLogin = action === 'connect' && method === 'phone' && phone;
   const encryptedPhone = phoneLogin ? await encryptSession(phone.startsWith('+') ? phone : `+${phone}`, process.env['ACCOUNT_SESSION_KEY']!, `phone:${String(jobOid)}`) : undefined;
+  // Lets the worker prove it holds the same ACCOUNT_SESSION_KEY before it touches Telegram.
+  const keyCheck = action === 'connect' ? await encryptSession('ok', process.env['ACCOUNT_SESSION_KEY']!, `check:${String(jobOid)}`) : undefined;
   const session = db.client.startSession();
   let jobId = '';
   try { await session.withTransaction(async () => {
@@ -100,7 +102,7 @@ export async function actOnAccount(db: Db, actor: Actor, id: string, input: unkn
     await db.collection('telegram_accounts').updateOne({ _id: doc._id }, { $inc: { job_version: 1 } }, { session });
     const pending = await db.collection('telegram_account_jobs').findOne({ account_id: id, status: { $in: ['queued', 'running', 'qr', 'code_required', 'password_required'] }, expires_at: { $gt: now } }, { session });
     if (pending) throw new HttpError(409, 'An account operation is already in progress');
-    const job = { _id: jobOid, account_id: id, user_id: Number(doc['user_id']), actor_id: actor.tgId, action, method: phoneLogin ? 'phone' : 'qr', ...(encryptedPhone ? { encrypted_phone: encryptedPhone } : {}), status: 'queued', created_at: now, expires_at: new Date(Date.now() + 5 * 60_000) };
+    const job = { _id: jobOid, account_id: id, user_id: Number(doc['user_id']), actor_id: actor.tgId, action, method: phoneLogin ? 'phone' : 'qr', ...(encryptedPhone ? { encrypted_phone: encryptedPhone } : {}), ...(keyCheck ? { key_check: keyCheck } : {}), status: 'queued', created_at: now, expires_at: new Date(Date.now() + 5 * 60_000) };
     await db.collection('telegram_account_jobs').insertOne(job, { session });
     jobId = String(job._id);
     if (action === 'revoke' || action === 'remove') {

@@ -113,3 +113,27 @@ test('phone login: worker sends the code request, waits for the user code, then 
   assert.equal(job().encrypted_phone, undefined);
   await runner.close();
 });
+
+test('a Worker with a different ACCOUNT_SESSION_KEY than the web fails clearly before contacting Telegram', async () => {
+  const { encryptSession } = await import('./session-crypto.mjs');
+  job().key_check = await encryptSession('ok', Buffer.alloc(32, 9).toString('base64'), `check:${jobId}`);
+  let opened = false;
+  const runner = accountJobRunner(db, 'w1', { open: async () => { opened = true; return {}; } });
+  await runner.tick();
+  await until(() => job().status === 'failed');
+  assert.equal(opened, false);
+  assert.match(job().error, /ACCOUNT_SESSION_KEY does not match/);
+  await runner.close();
+});
+
+test('a matching key check passes and a Telegram API_ID_INVALID reported through onError is shown, not hidden', async () => {
+  const { encryptSession } = await import('./session-crypto.mjs');
+  job().key_check = await encryptSession('ok', process.env.ACCOUNT_SESSION_KEY, `check:${jobId}`);
+  const client = { session: { save: () => 's' }, disconnect: async () => {}, invoke: async () => {},
+    signInUserWithQrCode: async (_c, h) => { const err = Object.assign(new Error('API_ID_INVALID'), { errorMessage: 'API_ID_INVALID' }); if (await h.onError(err)) throw new Error('AUTH_USER_CANCEL'); } };
+  const runner = accountJobRunner(db, 'w1', { open: async () => client });
+  await runner.tick();
+  await until(() => job().status === 'failed');
+  assert.match(job().error, /TELEGRAM_API_ID \/ TELEGRAM_API_HASH/);
+  await runner.close();
+});
