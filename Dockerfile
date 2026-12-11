@@ -15,5 +15,7 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/.output ./.output
 COPY --from=build /app/server ./server
+COPY --from=build /app/worker ./worker
 EXPOSE 8000
-CMD ["node", "server/express.mjs"]
+# SERVICE_ROLE=worker runs the background worker from this same image.
+CMD ["node", "server/start.mjs"]

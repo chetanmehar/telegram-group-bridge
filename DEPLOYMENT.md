@@ -29,7 +29,7 @@ Dockerfile.worker    Worker service image
 
 ## 3. Koyeb worker service
 1. Create Service → same repository → service type **Worker**.
-2. Builder: Dockerfile, path `Dockerfile.worker`. Same `MONGO_URI`, `MONGO_DB_NAME`, `TELEGRAM_BOT_TOKEN`, `OWNER_TELEGRAM_ID`, `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `ACCOUNT_SESSION_KEY` as the web service.
+2. Builder: Dockerfile, path `Dockerfile.worker` (start command `node worker/worker.mjs`). If the worker service was built from the web `Dockerfile` instead, set `SERVICE_ROLE=worker` on it (the logs must say "background worker starting", never "web listening on :8000"). Same `MONGO_URI`, `MONGO_DB_NAME`, `TELEGRAM_BOT_TOKEN`, `OWNER_TELEGRAM_ID`, `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `ACCOUNT_SESSION_KEY` as the web service.
 3. Run **one** instance (task claiming is atomic, but one instance keeps Telegram rates predictable).
 
 ## 4. Telegram

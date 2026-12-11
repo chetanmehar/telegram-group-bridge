@@ -56,7 +56,7 @@ export async function leaseAccount(db, id, owner, ms = 60000) {
 export async function releaseAccount(db, id, owner) {
   await db.collection('telegram_accounts').updateOne({ _id: new ObjectId(id), lease_owner: owner }, { $unset: { lease_owner: '', lease_until: '' } });
 }
-async function runJob(db, job, workerId, controller = new AbortController()) {
+async function runJob(db, job, workerId, controller = new AbortController(), deps = {}) {
   const accounts = db.collection('telegram_accounts'), jobs = db.collection('telegram_account_jobs');
   let client, newlyAuthorized = false, saved = false;
   const lease = `${workerId}:job:${job._id}`;
@@ -71,7 +71,7 @@ async function runJob(db, job, workerId, controller = new AbortController()) {
     if (!actor || (!isOwner && job.actor_id !== account.user_id && !(job.action === 'refresh' && account.assigned_user_id === job.actor_id && account.authorized_user_ids?.includes(job.actor_id)))) throw new Error('Account authorization is no longer valid');
     if (job.action === 'connect') {
       if (account.connection_status === 'connected') throw new Error('Account already connected');
-      client = await open();
+      client = await (deps.open ?? open)();
       const { apiId, apiHash, key } = settings();
       const me = await client.signInUserWithQrCode({ apiId, apiHash }, {
         abortSignal: controller.signal,
@@ -138,7 +138,8 @@ async function runJob(db, job, workerId, controller = new AbortController()) {
     await releaseAccount(db, job.account_id, lease);
   }
 }
-export function accountJobRunner(db, workerId) {
+// deps.open lets tests supply a Telegram client; production always uses the real MTProto client.
+export function accountJobRunner(db, workerId, deps = {}) {
   const active = new Set();
   const controllers = new Set();
   return { isBusy: () => active.size > 0, async tick() {
@@ -149,7 +150,7 @@ export function accountJobRunner(db, workerId) {
     const job = await db.collection('telegram_account_jobs').findOneAndUpdate({ status: 'queued', expires_at: { $gt: new Date() } }, { $set: { status: 'running', claimed_by: workerId } }, { returnDocument: 'after' });
     if (!job) return;
     const controller = new AbortController(); controllers.add(controller);
-    const promise = runJob(db, job, workerId, controller).catch(() => {});
+    const promise = runJob(db, job, workerId, controller, deps).catch(() => {});
     active.add(promise); promise.finally(() => { active.delete(promise); controllers.delete(controller); });
   }, async close() { for (const controller of controllers) controller.abort(); await Promise.allSettled(active); } };
 }

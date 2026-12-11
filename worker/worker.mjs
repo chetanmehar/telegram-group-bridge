@@ -9,6 +9,7 @@ import { schedulerEngine } from './scheduler-engine.mjs';
 import { purgeLogs } from './logs-retention.mjs';
 import { withTrackedTask, drainWorker } from './lifecycle.mjs';
 import { backupEngine } from './backup-engine.mjs';
+console.log('Yonic Forward Pro background worker starting (not the web server)');
 const MONGO_URI=process.env.MONGO_URI,BOT_TOKEN=process.env.TELEGRAM_BOT_TOKEN;
 const tick=Math.max(1000,Number(process.env.WORKER_TICK_MS??5000));
 if(!MONGO_URI||!BOT_TOKEN){console.error('Worker not started: MONGO_URI and TELEGRAM_BOT_TOKEN must be set in Koyeb environment variables.');process.exit(1);}
