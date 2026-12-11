@@ -24,8 +24,8 @@ export function usePublicPlans() {
   return useQuery({ queryKey: ["public-plans"], queryFn: () => apiFetch<PlanDTO[]>("/api/public/plans"), refetchInterval: 15000, retry: false });
 }
 export function useMySubscription() {
-  return useQuery({ queryKey: ["my-subscription"], queryFn: () => apiFetch<MySubscription>("/api/me/subscription"), enabled: inTelegram(), refetchInterval: 15000, retry: false });
+  return useQuery({ queryKey: ["my-subscription"], queryFn: () => apiFetch<MySubscription>("/api/me/subscription"), enabled: inTelegram(), refetchInterval: 1000, retry: false });
 }
 export function useMyWallet() {
-  return useQuery({ queryKey: ["my-wallet"], queryFn: () => apiFetch<MyWallet>("/api/me/wallet"), enabled: inTelegram(), refetchInterval: 15000, retry: false });
+  return useQuery({ queryKey: ["my-wallet"], queryFn: () => apiFetch<MyWallet>("/api/me/wallet"), enabled: inTelegram(), refetchInterval: 1000, retry: false });
 }

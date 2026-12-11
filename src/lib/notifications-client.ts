@@ -25,8 +25,8 @@ export function uploadNotificationImageApi(file: File) { const f = new FormData(
 
 // Mini App (own notifications only)
 const signedIn = () => typeof window !== "undefined" && !!telegramInitData();
-export const useMyNotifications = (p: { view: string; type: string; q: string }) => useQuery({ queryKey: ["notifications", "me", p], queryFn: () => apiFetch<{ items: UserNotification[]; unread: number }>(`/api/me/notifications?${new URLSearchParams(p)}`), enabled: signedIn(), refetchInterval: 20000, retry: false });
-export const useUnreadCount = () => useQuery({ queryKey: ["notifications", "unread"], queryFn: () => apiFetch<{ unread: number }>("/api/me/notifications/unread"), enabled: signedIn(), refetchInterval: 30000, retry: false });
+export const useMyNotifications = (p: { view: string; type: string; q: string }) => useQuery({ queryKey: ["notifications", "me", p], queryFn: () => apiFetch<{ items: UserNotification[]; unread: number }>(`/api/me/notifications?${new URLSearchParams(p)}`), enabled: signedIn(), refetchInterval: 1000, retry: false });
+export const useUnreadCount = () => useQuery({ queryKey: ["notifications", "unread"], queryFn: () => apiFetch<{ unread: number }>("/api/me/notifications/unread"), enabled: signedIn(), refetchInterval: 1000, retry: false });
 export const markReadApi = (body: { ids: string[] } | { all: true }) => apiFetch<{ updated: number; unread: number }>("/api/me/notifications/read", json("POST", body));
 export const deleteMyNotificationApi = (id: string) => apiFetch<{ deleted: string; unread: number }>(`/api/me/notifications/${id}`, { method: "DELETE" });
 export const useMyNotificationPrefs = () => useQuery({ queryKey: ["notifications", "prefs"], queryFn: () => apiFetch<NotificationPrefs>("/api/me/notifications/preferences"), enabled: signedIn(), retry: false });

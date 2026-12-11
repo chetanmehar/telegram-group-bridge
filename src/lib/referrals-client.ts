@@ -15,7 +15,7 @@ export const errText = (e: unknown) => (e instanceof ApiError || e instanceof Er
 
 /** Mini App referrals; refreshes every 15s so Owner settings and decisions appear without reload. */
 export function useMyReferrals() {
-  return useQuery({ queryKey: ["referrals", "me"], queryFn: () => apiFetch<MyReferrals>("/api/me/referrals"), refetchInterval: 15000, retry: false });
+  return useQuery({ queryKey: ["referrals", "me"], queryFn: () => apiFetch<MyReferrals>("/api/me/referrals"), refetchInterval: 1000, retry: false });
 }
 export function useOwnerReferrals(q: string) {
   return useQuery({ queryKey: ["referrals", "owner", q], queryFn: () => apiFetch<OwnerReferrals>(`/api/admin/referrals${q ? `?q=${encodeURIComponent(q)}` : ""}`), retry: false });

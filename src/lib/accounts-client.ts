@@ -14,7 +14,7 @@ export function useAccountsApi(admin = false) {
  const query = useQuery({ queryKey: ['accounts', admin], queryFn: async () => {
    let page = 1; const items: AccountRecord[] = [];
    for (;;) { const data = await apiFetch<{ items: AccountRecord[]; pages: number }>(`${base}/?page=${page}&limit=100`); items.push(...data.items); if (page >= data.pages) return items; page++; }
- }, retry: false, refetchInterval: 15000 });
+ }, retry: false, refetchInterval: 1000 });
  const refresh = () => qc.invalidateQueries({ queryKey: ['accounts'] });
  const request = async <T,>(path: string, method: string, body?: unknown) => { const result = await apiFetch<T>(path, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }); await refresh(); return result; };
  return { query, accounts: (query.data ?? []).map(view), refresh,

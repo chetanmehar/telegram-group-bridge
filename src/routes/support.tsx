@@ -37,11 +37,11 @@ function SupportPage() {
   const cfgQ = useQuery({ queryKey: ["support", "config"], queryFn: supportConfig, enabled: inTelegram, refetchInterval: 30000, retry: false });
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
-  const listQ = useQuery({ queryKey: ["support", "tickets", filter, search], queryFn: () => myTickets(filter, search), enabled: inTelegram && !!cfgQ.data, refetchInterval: 20000, retry: false });
+  const listQ = useQuery({ queryKey: ["support", "tickets", filter, search], queryFn: () => myTickets(filter, search), enabled: inTelegram && !!cfgQ.data, refetchInterval: 1000, retry: false });
   const [faqQuery, setFaqQuery] = useState("");
   const faqQ = useQuery({ queryKey: ["support", "faqs", faqQuery], queryFn: () => faqsApi(faqQuery), enabled: inTelegram && !!cfgQ.data, retry: false });
   const [activeId, setActiveId] = useState<string | null>(null);
-  const detailQ = useQuery({ queryKey: ["support", "ticket", activeId], queryFn: () => myTicket(activeId!), enabled: inTelegram && !!activeId, refetchInterval: 15000, retry: false });
+  const detailQ = useQuery({ queryKey: ["support", "ticket", activeId], queryFn: () => myTicket(activeId!), enabled: inTelegram && !!activeId, refetchInterval: 1000, retry: false });
   const cfg = cfgQ.data;
   const tickets = listQ.data ?? [];
   const faqs = faqQ.data ?? [];

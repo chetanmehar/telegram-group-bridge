@@ -50,7 +50,7 @@ function SchedulePage() {
   const [key, setKey] = useState(newKey);
   const [note, setNote] = useState("");
   const [open, setOpen] = useState<string | null>(null);
-  const listQ = useQuery({ queryKey: ["my-schedule", tab], queryFn: () => listTasksApi(false, { status: TAB_STATUS[tab] ?? "all" }), enabled: inTg, refetchInterval: 15000, retry: false });
+  const listQ = useQuery({ queryKey: ["my-schedule", tab], queryFn: () => listTasksApi(false, { status: TAB_STATUS[tab] ?? "all" }), enabled: inTg, refetchInterval: 1000, retry: false });
   const srcQ = useQuery({ queryKey: ["my-schedule-sources"], queryFn: () => sourcesApi(false), enabled: inTg, retry: false });
   const logsQ = useQuery({ queryKey: ["my-schedule-logs", open], queryFn: () => taskLogsApi(false, open!), enabled: inTg && !!open, retry: false });
   const tasks = listQ.data?.tasks ?? [], st = listQ.data?.stats;

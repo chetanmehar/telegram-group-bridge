@@ -54,5 +54,5 @@ export type MeResponse = {
 /** Signed-in user's own record; refreshes every 15s so Owner changes reach the Mini App. Disabled outside Telegram. */
 export function useMe() {
   const enabled = typeof window !== "undefined" && !!telegramInitData();
-  return useQuery({ queryKey: ["me"], queryFn: () => apiFetch<MeResponse>("/api/me"), enabled, refetchInterval: 15000, retry: false });
+  return useQuery({ queryKey: ["me"], queryFn: () => apiFetch<MeResponse>("/api/me"), enabled, refetchInterval: 1000, retry: false });
 }

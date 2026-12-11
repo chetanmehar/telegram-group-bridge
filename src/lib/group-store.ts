@@ -34,7 +34,7 @@ export async function fetchGroupCatalogue(owner = false, exporting = false) {
 }
 export function useGroupState(owner = false) {
   const client = useQueryClient();
-  const query = useQuery({ queryKey: ["groups", owner], queryFn: () => fetchGroupCatalogue(owner), refetchInterval: 15000, retry: false });
+  const query = useQuery({ queryKey: ["groups", owner], queryFn: () => fetchGroupCatalogue(owner), refetchInterval: 1000, retry: false });
   const groups = query.data?.items.map(managedGroup) ?? [];
   useEffect(() => { snapshot = query.data?.items.map(managedGroup) ?? []; }, [query.data]);
   return { groups, stats: query.data?.stats, error: query.error?.message ?? "", loading: query.isPending,
