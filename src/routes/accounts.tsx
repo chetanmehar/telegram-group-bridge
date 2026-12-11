@@ -42,7 +42,9 @@ function AccountsPage() {
   const run = (fn: () => Promise<unknown>) => { setNotice(''); void fn().catch(e => setNotice(e instanceof Error ? e.message : 'Account request failed')); };
   const operate = (id: string, action: string) => run(async () => { const job = await api.action(id, action); setJobId(job.job_id); });
   const toggle = (id: string) => { const account = accs.find(a => a.id === id); if (account) run(async () => { await api.patch([id], { enabled: !account.enabled }); }); };
-  const add = () => { const label = window.prompt('Telegram account label'); if (label?.trim()) run(async () => { const a = await api.add(label.trim()); const job = await api.action(a.id, 'connect'); setJobId(job.job_id); }); };
+  const [phoneForm, setPhoneForm] = useState(false), [phone, setPhone] = useState(''), [busy, setBusy] = useState(false);
+  const start = (method: 'qr' | 'phone', number = '') => { setBusy(true); setNotice(''); void (async () => { const a = await api.add(method === 'phone' ? number : `QR account ${new Date().toLocaleString()}`); const job = await api.action(a.id, 'connect', method === 'phone' ? { method, phone: number } : { method }); setJobId(job.job_id); setPhoneForm(false); setPhone(''); })().catch(e => setNotice(e instanceof Error ? e.message : 'Account request failed')).finally(() => setBusy(false)); };
+  const add = () => { setPhoneForm(true); setJobId(''); };
   const soon = () => setNotice('Session imports and automatic account rotation are not enabled; connect accounts through Telegram QR authorization.');
 
   const STATS = [
@@ -86,10 +88,16 @@ function AccountsPage() {
 
         <div className="grid grid-cols-4 gap-1.5 text-[11px]">
           <Button onClick={add} className="btn-glow h-auto min-h-9 min-w-0 flex-wrap gap-1 rounded-xl px-1 py-2 text-[11px] whitespace-normal"><Plus className="size-4" />Add Account</Button>
-          <Button onClick={add} className="glass h-auto min-h-9 min-w-0 flex-wrap gap-1 rounded-xl px-1 py-2 text-[11px] whitespace-normal"><QrCode className="size-4" />Add via QR</Button>
+          <Button disabled={busy} onClick={() => { setPhoneForm(false); start('qr'); }} className="glass h-auto min-h-9 min-w-0 flex-wrap gap-1 rounded-xl px-1 py-2 text-[11px] whitespace-normal"><QrCode className="size-4" />Add via QR</Button>
           <Button disabled title="Session imports are blocked; authorize with Telegram QR" onClick={soon} className="glass h-auto min-h-9 min-w-0 flex-wrap gap-1 rounded-xl px-1 py-2 text-[11px] whitespace-normal"><FileText className="size-4" />Import Session</Button>
           <Button onClick={() => run(async () => { for (const a of accs) { const job = await api.action(a.id, 'refresh'); setJobId(job.job_id); } })} className="glass h-auto min-h-9 min-w-0 flex-wrap gap-1 rounded-xl px-1 py-2 text-[11px] whitespace-normal"><Settings className="size-4" />Bulk<ChevronDown className="size-3" /></Button>
         </div>
+        {phoneForm && <form className="space-y-2 border-y border-primary py-3" onSubmit={e => { e.preventDefault(); start('phone', phone.trim()); }}>
+          <label htmlFor="tg-phone" className="block text-sm font-bold">Telegram phone number</label>
+          <input id="tg-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" value={phone} onChange={e => setPhone(e.target.value)} required maxLength={20} className="w-full rounded-md border border-border bg-input p-2 text-sm" />
+          <p className="text-xs text-muted-foreground">Telegram will send a login code to this number.</p>
+          <div className="flex gap-2"><Button type="submit" disabled={busy} className="btn-glow flex-1">{busy ? 'Sending…' : 'Send code'}</Button><Button type="button" variant="ghost" onClick={() => setPhoneForm(false)}>Cancel</Button></div>
+        </form>}
         {jobId && <AccountAuthorization jobId={jobId} onClose={() => setJobId('')} />}
         {api.query.error && <p role="alert" className="break-words text-xs text-destructive">{api.query.error.message}</p>}
         <input aria-label="Search Telegram accounts" placeholder="Search username, name or Telegram ID" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="w-full rounded-md border border-border bg-input p-2 text-sm" />

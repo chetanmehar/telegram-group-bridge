@@ -95,3 +95,21 @@ test('expired jobs are not claimed and stale QR flows are failed', async () => {
   await accountJobRunner(db, 'w1', { open: async () => { throw new Error('should not open'); } }).tick();
   assert.equal(job().status, 'failed');
 });
+
+test('phone login: worker sends the code request, waits for the user code, then saves the session', async () => {
+  const { encryptSession } = await import('./session-crypto.mjs');
+  const key = process.env.ACCOUNT_SESSION_KEY;
+  job().method = 'phone'; job().encrypted_phone = await encryptSession('+919876543210', key, `phone:${jobId}`);
+  let seen;
+  const client = { session: { save: () => 'session-string' }, disconnect: async () => {}, invoke: async () => {},
+    signInUser: async (_c, h) => { seen = h.phoneNumber; const code = await h.phoneCode(); assert.equal(code, '24680'); return { id: 777n, username: 'p', bot: false }; } };
+  const runner = accountJobRunner(db, 'w1', { open: async () => client });
+  await runner.tick();
+  await until(() => job().status === 'code_required');
+  assert.equal(seen, '+919876543210');
+  job().encrypted_challenge = await encryptSession('24680', key, `code:${jobId}`);
+  await until(() => job().status === 'completed');
+  assert.equal(account().telegram_user_id, 777);
+  assert.equal(job().encrypted_phone, undefined);
+  await runner.close();
+});

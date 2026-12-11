@@ -9,7 +9,7 @@ export const binding = a => `account:${a.user_id}:${a.telegram_user_id}`;
 export const authFailure = e => /AUTH_KEY_UNREGISTERED|AUTH_KEY_INVALID|AUTH_KEY_DUPLICATED|SESSION_REVOKED|SESSION_EXPIRED|USER_DEACTIVATED/.test(e?.errorMessage ?? e?.message ?? '');
 // The SDK counts total attempts, not retries: 1 sends once, 0 would send nothing.
 export const mtprotoOptions = { connectionRetries: 2, requestRetries: 1, floodSleepThreshold: 0, autoReconnect: false };
-export const safeError = e => authFailure(e) ? 'Telegram session is expired or revoked' : e?.seconds ? `Telegram FloodWait: ${e.seconds} seconds` : /PASSWORD_HASH_INVALID/.test(e?.errorMessage ?? '') ? 'Incorrect Telegram two-step verification password' : 'Telegram account operation failed; retry or reconnect';
+export const safeError = e => authFailure(e) ? 'Telegram session is expired or revoked' : e?.seconds ? `Telegram FloodWait: ${e.seconds} seconds` : /PASSWORD_HASH_INVALID/.test(e?.errorMessage ?? '') ? 'Incorrect Telegram two-step verification password' : /PHONE_CODE_(INVALID|EMPTY)/.test(e?.errorMessage ?? '') ? 'Incorrect Telegram login code' : /PHONE_CODE_EXPIRED/.test(e?.errorMessage ?? '') ? 'Telegram login code expired; try again' : /PHONE_NUMBER_(INVALID|BANNED|UNOCCUPIED)/.test(e?.errorMessage ?? '') ? 'Telegram did not accept this phone number' : 'Telegram account operation failed; retry or reconnect';
 export function authorizedAccount(a, userId, now = Date.now()) {
   return a && !a.removed_at && a.enabled === true && a.owner_enabled !== false && a.forwarding_enabled === true && a.owner_forwarding_enabled !== false && a.account_status === 'active' && a.connection_status === 'connected' &&
     (a.user_id === userId || (a.assigned_user_id === userId && a.authorized_user_ids?.includes(userId))) && new Date(a.last_checked_at).getTime() > now - 900000;
@@ -73,20 +73,30 @@ async function runJob(db, job, workerId, controller = new AbortController(), dep
       if (account.connection_status === 'connected') throw new Error('Account already connected');
       client = await (deps.open ?? open)();
       const { apiId, apiHash, key } = settings();
-      const me = await client.signInUserWithQrCode({ apiId, apiHash }, {
+      // Waits for a value the user submits through the web API (encrypted per job and purpose).
+      const awaitChallenge = async (status, purpose) => {
+        await jobs.updateOne({ _id: job._id }, { $set: { status }, $unset: { qr_url: '', encrypted_challenge: '' } });
+        while (!controller.signal.aborted) {
+          const challenge = await jobs.findOneAndUpdate({ _id: job._id, status, encrypted_challenge: { $exists: true } }, { $unset: { encrypted_challenge: '' } }, { returnDocument: 'before' });
+          if (challenge) return decryptSession(challenge.encrypted_challenge, key, `${purpose}:${job._id}`);
+          await sleep(400);
+        }
+        throw new Error('AUTH_USER_CANCEL');
+      };
+      const password = async () => awaitChallenge('password_required', 'challenge');
+      const me = job.method === 'phone' && job.encrypted_phone
+        ? await client.signInUser({ apiId, apiHash }, {
+          phoneNumber: await decryptSession(job.encrypted_phone, key, `phone:${job._id}`),
+          phoneCode: async () => awaitChallenge('code_required', 'code'),
+          password,
+          onError: async () => true,
+        })
+        : await client.signInUserWithQrCode({ apiId, apiHash }, {
         abortSignal: controller.signal,
         qrCode: async ({ token, expires }) => {
           await jobs.updateOne({ _id: job._id, status: { $in: ['running', 'qr'] } }, { $set: { status: 'qr', qr_url: `tg://login?token=${token.toString('base64url')}`, qr_expires_at: new Date(expires * 1000) } });
         },
-        password: async () => {
-          await jobs.updateOne({ _id: job._id }, { $set: { status: 'password_required' }, $unset: { qr_url: '', encrypted_challenge: '' } });
-          while (!controller.signal.aborted) {
-            const challenge = await jobs.findOneAndUpdate({ _id: job._id, status: 'password_required', encrypted_challenge: { $exists: true } }, { $unset: { encrypted_challenge: '' } }, { returnDocument: 'before' });
-            if (challenge) return decryptSession(challenge.encrypted_challenge, key, `challenge:${job._id}`);
-            await sleep(500);
-          }
-          throw new Error('AUTH_USER_CANCEL');
-        },
+        password,
         onError: async () => true,
       });
       newlyAuthorized = true;
@@ -125,13 +135,13 @@ async function runJob(db, job, workerId, controller = new AbortController(), dep
       }
       await accounts.updateOne({ _id: account._id, lease_owner: lease }, { $set: { account_status: 'inactive', connection_status: 'revoked', enabled: false, forwarding_enabled: false, assigned_user_id: null, authorized_user_ids: [], updated_at: new Date(), ...(job.action === 'remove' ? { removed_at: new Date() } : {}) }, $unset: { encrypted_session_reference: '' } });
     }
-    await jobs.updateOne({ _id: job._id }, { $set: { status: 'completed' }, $unset: { qr_url: '', encrypted_challenge: '' } });
+    await jobs.updateOne({ _id: job._id }, { $set: { status: 'completed' }, $unset: { qr_url: '', encrypted_challenge: '', encrypted_phone: '' } });
     await activity(db, job, `${job.action}:completed`);
   } catch (error) {
     if (newlyAuthorized && !saved && client) await client.invoke(new Api.auth.LogOut()).catch(() => {});
     await failAccount(db, account, error);
     await accounts.updateOne({ _id: account._id }, { $set: { last_error: safeError(error), updated_at: new Date(), ...(error.seconds ? { next_available_at: new Date(Date.now() + error.seconds * 1000) } : {}) } });
-    await jobs.updateOne({ _id: job._id }, { $set: { status: 'failed', error: safeError(error) }, $unset: { qr_url: '', encrypted_challenge: '' } });
+    await jobs.updateOne({ _id: job._id }, { $set: { status: 'failed', error: safeError(error) }, $unset: { qr_url: '', encrypted_challenge: '', encrypted_phone: '' } });
   } finally {
     clearTimeout(timeout);
     await client?.disconnect().catch(() => {});
@@ -145,7 +155,7 @@ export function accountJobRunner(db, workerId, deps = {}) {
   return { isBusy: () => active.size > 0, async tick() {
     if (!process.env.TELEGRAM_API_ID || !process.env.TELEGRAM_API_HASH || !process.env.ACCOUNT_SESSION_KEY) return;
     // A crashed QR flow is not resumed using a guessed status. It must be explicitly restarted.
-    await db.collection('telegram_account_jobs').updateMany({ status: { $in: ['running', 'qr', 'password_required'] }, expires_at: { $lte: new Date() } }, { $set: { status: 'failed', error: 'Authorization request expired; reconnect' }, $unset: { qr_url: '', encrypted_challenge: '' } });
+    await db.collection('telegram_account_jobs').updateMany({ status: { $in: ['running', 'qr', 'code_required', 'password_required'] }, expires_at: { $lte: new Date() } }, { $set: { status: 'failed', error: 'Authorization request expired; reconnect' }, $unset: { qr_url: '', encrypted_challenge: '', encrypted_phone: '' } });
     if (active.size >= 4) return;
     const job = await db.collection('telegram_account_jobs').findOneAndUpdate({ status: 'queued', expires_at: { $gt: new Date() } }, { $set: { status: 'running', claimed_by: workerId } }, { returnDocument: 'after' });
     if (!job) return;

@@ -1,6 +1,6 @@
 import { ObjectId, type Db, type Document, type Filter } from 'mongodb';
 import { z } from 'zod';
-import { accountCreate, accountUpdate, accountAction, accountBulk, accountQuery, accountScope, publicAccount, canUseAccount } from './accounts';
+import { accountCreate, accountUpdate, accountAction, accountJobInput, accountBulk, accountQuery, accountScope, publicAccount, canUseAccount } from './accounts';
 import { HttpError, requireActiveUser } from './http.server';
 import { logActivity } from './mongo.server';
 import { loadSettings } from './app-config.server';
@@ -85,19 +85,22 @@ function configured() {
   for (const key of ['TELEGRAM_API_ID', 'TELEGRAM_API_HASH', 'ACCOUNT_SESSION_KEY']) if (!process.env[key]) throw new HttpError(503, `Telegram account authorization is not configured (${key} missing)`);
 }
 export async function actOnAccount(db: Db, actor: Actor, id: string, input: unknown) {
-  const { action } = accountAction.parse(input);
+  const { action, method, phone } = accountAction.parse(input);
   const doc = await owned(db, actor, id, action !== 'refresh');
   if (action === 'connect' && doc['user_id'] !== actor.tgId) throw new HttpError(403, 'Only the account owner may reconnect');
   configured();
   const now = new Date();
+  const jobOid = new ObjectId();
+  const phoneLogin = action === 'connect' && method === 'phone' && phone;
+  const encryptedPhone = phoneLogin ? await encryptSession(phone.startsWith('+') ? phone : `+${phone}`, process.env['ACCOUNT_SESSION_KEY']!, `phone:${String(jobOid)}`) : undefined;
   const session = db.client.startSession();
   let jobId = '';
   try { await session.withTransaction(async () => {
     // Serialize actions on this account and reject concurrent QR/refresh/revocation jobs.
     await db.collection('telegram_accounts').updateOne({ _id: doc._id }, { $inc: { job_version: 1 } }, { session });
-    const pending = await db.collection('telegram_account_jobs').findOne({ account_id: id, status: { $in: ['queued', 'running', 'qr', 'password_required'] }, expires_at: { $gt: now } }, { session });
+    const pending = await db.collection('telegram_account_jobs').findOne({ account_id: id, status: { $in: ['queued', 'running', 'qr', 'code_required', 'password_required'] }, expires_at: { $gt: now } }, { session });
     if (pending) throw new HttpError(409, 'An account operation is already in progress');
-    const job = { _id: new ObjectId(), account_id: id, user_id: Number(doc['user_id']), actor_id: actor.tgId, action, status: 'queued', created_at: now, expires_at: new Date(Date.now() + 5 * 60_000) };
+    const job = { _id: jobOid, account_id: id, user_id: Number(doc['user_id']), actor_id: actor.tgId, action, method: phoneLogin ? 'phone' : 'qr', ...(encryptedPhone ? { encrypted_phone: encryptedPhone } : {}), status: 'queued', created_at: now, expires_at: new Date(Date.now() + 5 * 60_000) };
     await db.collection('telegram_account_jobs').insertOne(job, { session });
     jobId = String(job._id);
     if (action === 'revoke' || action === 'remove') {
@@ -113,12 +116,14 @@ export async function accountJob(db: Db, actor: Actor, jobId: string, input?: un
   const job = await db.collection('telegram_account_jobs').findOne({ _id: oid(jobId), actor_id: actor.tgId, expires_at: { $gt: new Date() } });
   if (!job) throw new HttpError(404, 'Authorization request expired or not found');
   if (input !== undefined) {
-    const body = z.object({ password: z.string().min(1).max(256) }).strict().parse(input);
-    if (job['status'] !== 'password_required' || job['user_id'] !== actor.tgId) throw new HttpError(409, 'No two-step verification challenge is waiting');
+    const body = accountJobInput.parse(input);
+    const isCode = 'code' in body;
+    const wanted = isCode ? 'code_required' : 'password_required';
+    if (job['status'] !== wanted || job['user_id'] !== actor.tgId) throw new HttpError(409, isCode ? 'No Telegram login code is waiting' : 'No two-step verification challenge is waiting');
     const key = process.env['ACCOUNT_SESSION_KEY'];
     if (!key) throw new HttpError(503, 'Session encryption is not configured');
-    const encrypted = await encryptSession(body.password, key, `challenge:${jobId}`);
-    await db.collection('telegram_account_jobs').updateOne({ _id: job._id, status: 'password_required' }, { $set: { encrypted_challenge: encrypted } });
+    const encrypted = await encryptSession(isCode ? body.code : body.password, key, `${isCode ? 'code' : 'challenge'}:${jobId}`);
+    await db.collection('telegram_account_jobs').updateOne({ _id: job._id, status: wanted }, { $set: { encrypted_challenge: encrypted } });
   }
   const qrValid = job['qr_expires_at'] instanceof Date && job['qr_expires_at'].getTime() > Date.now();
   return { job_id: jobId, status: job['status'], qr_url: job['status'] === 'qr' && qrValid ? job['qr_url'] : null, qr_expires_at: job['qr_expires_at'] ?? null, error: job['error'] ?? '', expires_at: job['expires_at'] };
