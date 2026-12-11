@@ -137,3 +137,15 @@ test('a matching key check passes and a Telegram API_ID_INVALID reported through
   assert.match(job().error, /TELEGRAM_API_ID \/ TELEGRAM_API_HASH/);
   await runner.close();
 });
+
+test('login jobs open a login client (DC redirects allowed) and unknown Telegram codes are shown', async () => {
+  let opts;
+  const client = { session: { save: () => 's' }, disconnect: async () => {}, invoke: async () => {},
+    signInUserWithQrCode: async () => { throw Object.assign(new Error('PHONE_MIGRATE_5'), { errorMessage: 'PHONE_MIGRATE_5' }); } };
+  const runner = accountJobRunner(db, 'w1', { open: async (_s, o) => { opts = o; return client; } });
+  await runner.tick();
+  await until(() => job().status === 'failed');
+  assert.deepEqual(opts, { login: true });
+  assert.match(job().error, /Telegram error PHONE_MIGRATE_5/);
+  await runner.close();
+});

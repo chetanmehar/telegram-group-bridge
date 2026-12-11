@@ -9,7 +9,7 @@ export function AccountAuthorization({ jobId, onClose }: { jobId: string; onClos
  const [image, setImage] = useState(''), [password, setPassword] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false);
  const qc = useQueryClient();
  const [stuck, setStuck] = useState(false), [code, setCode] = useState('');
- const job = useQuery({ queryKey: ['account-job', jobId], queryFn: () => apiFetch<AccountJob>(`/api/me/account-jobs/${jobId}`), retry: false, refetchInterval: q => ['completed', 'failed'].includes(q.state.data?.status ?? '') ? false : 1000 });
+ const job = useQuery({ queryKey: ['account-job', jobId], queryFn: () => apiFetch<AccountJob>(`/api/me/account-jobs/${jobId}`), retry: false, refetchInterval: q => ['completed', 'failed'].includes(q.state.data?.status ?? '') ? false : 600 });
  const url = job.data?.qr_url;
  useEffect(() => { let active = true; setImage(''); if (url?.startsWith('tg://login?token=')) void QRCode.toDataURL(url, { width: 224, margin: 2 }).then(data => { if (active) setImage(data); }); return () => { active = false; }; }, [url]);
  useEffect(() => { if (job.data?.status === 'completed') void qc.invalidateQueries({ queryKey: ['accounts'] }); }, [job.data?.status, qc]);

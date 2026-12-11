@@ -32,6 +32,8 @@ export const safeError = e => {
   if (e?.seconds) return `Telegram FloodWait: ${e.seconds} seconds`;
   const c = code(e);
   for (const [re, msg] of KNOWN) if (re.test(c)) return msg ?? c;
+  // Telegram RPC codes (e.g. PHONE_MIGRATE_5) carry no secrets and make unknown failures diagnosable.
+  if (/^[A-Z][A-Z0-9_]{2,60}$/.test(c)) return `Telegram error ${c}; retry or reconnect`;
   return 'Telegram account operation failed; retry or reconnect';
 };
 export function authorizedAccount(a, userId, now = Date.now()) {
@@ -43,14 +45,16 @@ function settings() {
   if (!Number.isSafeInteger(apiId) || apiId < 1 || !apiHash || !key) throw new Error('MTProto authorization credentials missing');
   return { apiId, apiHash, key };
 }
-async function open(session = '') {
+// Login clients allow a few attempts so Telegram's DC redirects (PHONE_MIGRATE_X, USER_MIGRATE_X) can be followed;
+// with a single attempt the SDK throws before switching DC. Session clients keep one attempt to avoid duplicate sends.
+async function open(session = '', { login = false } = {}) {
   const { apiId, apiHash } = settings();
   const client = new TelegramClient(new StringSession(session), apiId, apiHash, mtprotoOptions);
   client.setLogLevel('none');
   try { await client.connect(); }
   catch (e) { console.error('[accounts] Telegram connect failed:', code(e).slice(0, 200)); await client.disconnect().catch(() => {}); throw new Error('TELEGRAM_CONNECT_FAILED'); }
   const invoke = client.invoke.bind(client);
-  client.invoke = (request, dcId, options = {}) => invoke(request, dcId, { timeout: 30000, maxRetryCount: 0, ...options });
+  client.invoke = (request, dcId, options = {}) => invoke(request, dcId, { timeout: 30000, maxRetryCount: login ? 3 : 0, ...options });
   return client;
 }
 export async function openAccount(account) {
@@ -101,14 +105,14 @@ async function runJob(db, job, workerId, controller = new AbortController(), dep
         const ok = await decryptSession(job.key_check, key, `check:${job._id}`).catch(e => { if (/32 bytes/.test(code(e))) throw e; return null; });
         if (ok !== 'ok') throw new Error('SESSION_KEY_MISMATCH');
       }
-      client = await (deps.open ?? open)();
+      client = await (deps.open ?? open)('', { login: true });
       // Waits for a value the user submits through the web API (encrypted per job and purpose).
       const awaitChallenge = async (status, purpose) => {
         await jobs.updateOne({ _id: job._id }, { $set: { status }, $unset: { qr_url: '', encrypted_challenge: '' } });
         while (!controller.signal.aborted) {
           const challenge = await jobs.findOneAndUpdate({ _id: job._id, status, encrypted_challenge: { $exists: true } }, { $unset: { encrypted_challenge: '' } }, { returnDocument: 'before' });
           if (challenge) return decryptSession(challenge.encrypted_challenge, key, `${purpose}:${job._id}`);
-          await sleep(400);
+          await sleep(250);
         }
         throw new Error('AUTH_USER_CANCEL');
       };
